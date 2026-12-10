@@ -17,6 +17,38 @@ def depth_to_points(depth: np.ndarray, cam: Camera) -> np.ndarray:
     return pc @ cam.c2w[:3, :3].T + cam.c2w[:3, 3]
 
 
+# Minimum share of a steep view's new geometry that must face the expected way (orientation gate
+# and QC). Calibrated on the session-3 pre-patch world: see tests/test_orientation_gate.py.
+ORIENT_MIN = {"floor": 0.40, "ceiling": 0.25, "pole": 0.50, "ground": 0.25}
+
+
+def surface_normals(depth: np.ndarray, valid: np.ndarray, cam: Camera) -> np.ndarray:
+    """World-space unit normals (H,W,3) from central differences of the back-projected depth,
+    oriented towards the camera; NaN where a pixel or one of its 4 neighbours is invalid."""
+    H, W = depth.shape
+    P = depth_to_points(np.where(valid, depth, np.nan).astype(np.float64), cam)
+    n = np.full((H, W, 3), np.nan)
+    if H < 3 or W < 3:
+        return n
+    c = np.cross(P[1:-1, 2:] - P[1:-1, :-2], P[2:, 1:-1] - P[:-2, 1:-1])
+    c /= np.linalg.norm(c, axis=-1, keepdims=True) + 1e-12
+    flip = (c * (cam.center - P[1:-1, 1:-1])).sum(-1) < 0
+    c[flip] *= -1
+    n[1:-1, 1:-1] = c
+    return n
+
+
+def orientation_fractions(normals: np.ndarray, region: np.ndarray, expected: np.ndarray, cos_min: float = 0.8) -> dict:
+    """Share of the region's valid normals within ~37 deg of `expected` (e.g. world up for a
+    floor) and of its opposite, and the region's share of valid normals."""
+    d = normals[region] @ np.asarray(expected, np.float64)
+    ok = np.isfinite(d)
+    if not ok.any():
+        return {"up": 0.0, "down": 0.0, "valid": 0.0}
+    return {"up": float(np.mean(d[ok] > cos_min)), "down": float(np.mean(d[ok] < -cos_min)),
+            "valid": float(ok.mean())}
+
+
 def discontinuity_mask(depth: np.ndarray, rel_thresh: float = 0.04) -> np.ndarray:
     """True at pixels that sit on a depth edge (relative jump to any 4-neighbour)."""
     d = np.where(np.isfinite(depth), depth, np.nan)

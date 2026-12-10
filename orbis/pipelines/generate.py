@@ -68,13 +68,13 @@ def expand_world(world: World, plan: ScenePlan, models, s: Settings, steps: int,
 
 def _attempt(world: World, key: str, cam, prompt: str, hint: str, models, s: Settings, seed0: int, retries: int,
              records: list, log, stage, phase: str = "", min_hole_frac: float = 0.01,
-             allow_soft: bool = True) -> bool:
+             allow_soft: bool = True, orient: tuple | None = None) -> bool:
     """Retry rejected predictions; expand_view commits only a gated candidate."""
     for attempt in range(retries + 1):
         seed = seed0 + attempt
         with (stage(f"expand:{key}") if stage else _null()):
             r = expand_view(world, cam, prompt, models, s, seed=seed, hint=hint, min_hole_frac=min_hole_frac,
-                            allow_soft=allow_soft and attempt == retries)
+                            allow_soft=allow_soft and attempt == retries, orient=orient)
         rec = {"phase": phase, "view_key": key, "attempt": attempt, "seed": seed, "hole_frac": round(r.hole_frac, 4),
                "seam_rel_err": round(r.seam_rel_err, 4), "accepted": r.accepted, "seconds": round(r.seconds, 1),
                "note": r.note, "skipped": r.skipped, "soft_accept": r.soft_accept,
@@ -90,6 +90,19 @@ def _attempt(world: World, key: str, cam, prompt: str, hint: str, models, s: Set
         # it is retryable. No rollback is necessary because the world is unchanged.
     log(f"[{phase or 'expand'}] {key}: all attempts rejected by the seam quality gate")
     return False
+
+
+def _orientation(scene_type: str, pitch: float, up: np.ndarray, s: Settings, min_pitch: float = 30.0):
+    """(expected normal, minimum share) for a steep view, or None: floor/ground geometry must face
+    up and ceiling geometry down; the poles look straight at the surface and need more of it.
+    Exterior views looking up see sky, which has no geometry to check."""
+    if abs(pitch) < min_pitch or (scene_type != "interior" and pitch > 0):
+        return None
+    if scene_type != "interior":
+        key = "ground"
+    else:
+        key = "pole" if abs(pitch) >= 60 else ("floor" if pitch < 0 else "ceiling")
+    return (up if pitch < 0 else -up), s.orient_min[key]
 
 
 def complete_world(world: World, plan: ScenePlan, models, s: Settings, max_steps: int = 40, retries: int = 2,
@@ -112,9 +125,20 @@ def complete_world(world: World, plan: ScenePlan, models, s: Settings, max_steps
     records: list[dict] = []
     steps = 0
 
+    up = -base.c2w[:3, 1]  # world up: the text-to-world keyframe camera is level (OpenCV y points down)
+    src_prompt = plan.prompt or plan.keyframe_prompt
+    prompts_used = world.meta.setdefault("expansion_prompts", {})
+
     def run(phase, key, cam, hint, seed0):
         nonlocal steps
-        ok = _attempt(world, key, cam, prompt, hint, models, s, seed0, retries, records, log, stage, phase)
+        # steep views (floor/ceiling rings, poles, steep repair probes) get a surface-specific prompt
+        pitch = float(np.degrees(np.arcsin(np.clip(float(cam.forward @ up), -1.0, 1.0))))
+        dp = ScenePlanner.direction_prompt(src_prompt, plan.scene_type, pitch) if src_prompt else None
+        if dp:
+            surface = ("floor" if pitch < 0 else "ceiling") if plan.scene_type == "interior" else ("ground" if pitch < 0 else "sky")
+            prompts_used.setdefault(surface, dp)
+        ok = _attempt(world, key, cam, dp or prompt, "" if dp else hint, models, s, seed0, retries, records, log, stage,
+                      phase, orient=_orientation(plan.scene_type, pitch, up, s))
         steps += 1
         attempted.add(key)
         if ok:

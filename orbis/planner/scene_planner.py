@@ -28,6 +28,18 @@ EXTERIOR_WORDS = {
     "highway", "road", "alley", "courtyard", "cliff", "waterfall", "volcano", "planet", "farm", "campsite",
 }
 STYLE_SUFFIX = "highly detailed, photorealistic, natural lighting, wide angle, 8k"
+# words that tie a prompt attribute to the surface a steep view looks at (direction_prompt)
+SURFACE_WORDS = {
+    "floor": {"floor", "floors", "flooring", "floorboards", "parquet", "rug", "rugs", "carpet", "carpets", "carpeted",
+              "tile", "tiles", "tiled", "mat", "mats", "marble", "terrazzo", "linoleum"},
+    "ceiling": {"ceiling", "ceilings", "beam", "beams", "rafters", "vaulted", "chandelier", "chandeliers", "skylight",
+                "skylights", "dome", "pendant", "coffered", "stucco"},
+    "ground": {"ground", "grass", "grassy", "lawn", "sand", "sandy", "path", "paths", "road", "roads", "pavement",
+               "cobblestone", "cobblestones", "gravel", "dirt", "moss", "mossy", "snow", "snowy", "water", "mud",
+               "stones", "rocks", "leaves", "street", "streets", "puddles", "trail"},
+    "sky": {"sky", "skies", "cloud", "clouds", "cloudy", "sunset", "sunrise", "dusk", "dawn", "stars", "starry", "moon",
+            "sun", "aurora", "overcast", "fog", "mist"},
+}
 
 
 @dataclass
@@ -182,6 +194,30 @@ class ScenePlanner:
                     continue
                 out.append(p)
         return out
+
+    @staticmethod
+    def direction_prompt(prompt: str, scene_type: str, pitch: float, min_pitch: float = 30.0) -> str | None:
+        """Inpainting prompt for a steep view (|pitch| >= min_pitch), or None to keep the full prompt.
+
+        A floor view prompted with the whole room ("... a sofa, wooden floor and large windows")
+        makes the inpainter paint a complete room, windows included, into the floor. Keep only the
+        attributes about the surface the view looks at, and name that surface explicitly.
+        """
+        if abs(pitch) < min_pitch:
+            return None
+        down = pitch < 0
+        surface = ("floor" if down else "ceiling") if scene_type == "interior" else ("ground" if down else "sky")
+        text = prompt.strip().rstrip(".")
+        m = re.search(r"\s+with\s+", text)
+        head, rest = (text[:m.start()], text[m.end():]) if m else (text, "")
+        clauses = [c.strip() for c in head.split(",")]
+        base, attrs = clauses[0], clauses[1:] + re.split(r",|\s+and\s+", rest)
+        words = SURFACE_WORDS[surface]
+        keep = [a.strip() for a in attrs if a.strip() and set(re.findall(r"[a-z]+", a.lower())) & words]
+        lead = ", ".join(keep) if keep else f"the {surface}"
+        look = f"looking {'down' if down else 'up'} at the {surface}"
+        where = f"sky above {base}" if surface == "sky" else f"{surface} of {base}"
+        return f"{lead}, {look}, {where}, {STYLE_SUFFIX}"
 
     @staticmethod
     def direction_hint(key: str, scene_type: str) -> str:

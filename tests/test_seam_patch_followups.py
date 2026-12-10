@@ -92,7 +92,7 @@ def test_regenerate_edit_retries_and_soft_accepts_on_the_last_attempt(monkeypatc
     # uses the same retry policy as world building: new seeds, soft accept only on the last try.
     calls = []
 
-    def expand(world, cam, prompt, models, s, seed=0, min_hole_frac=0.01, hint="", allow_soft=False):
+    def expand(world, cam, prompt, models, s, seed=0, min_hole_frac=0.01, hint="", allow_soft=False, orient=None):
         calls.append((seed, allow_soft))
         if allow_soft:
             return core.ExpandResult(SimpleNamespace(id=1, meta={}), 0.2, {}, 0.22, True, 0.0, soft_accept=True)

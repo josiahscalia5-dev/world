@@ -15,7 +15,8 @@ import numpy as np
 
 from ..camera import Camera
 from ..geometry.align import fit_scale_shift, harmonic_fill, smooth_correction_field
-from ..geometry.backproject import background_layer, depth_to_mesh, depth_to_points, discontinuity_mask
+from ..geometry.backproject import (ORIENT_MIN, background_layer, depth_to_mesh, depth_to_points,
+                                   discontinuity_mask, orientation_fractions, surface_normals)
 from ..geometry.gaussians import GaussianCloud, gaussians_from_rgbd
 from ..geometry.raster import render_mesh
 from ..memory.spatial_memory import SpatialMemory
@@ -42,6 +43,10 @@ class Settings:
     expand_fov_min: float = 70.0  # expansion views use at least this horizontal FOV (fewer, larger steps)
     crack_px: int = 2  # holes narrower than ~2*crack_px+1 px are filled from context, not generated
     negative_prompt: str = "text, watermark, logo, people, person, blurry, lowres, distorted, frame, border"
+    # steep views: minimum share of new geometry facing the expected way (up for floor/ground,
+    # down for ceiling) - calibrated on the session-3 pre-patch world, see tests/test_orientation_gate.py
+    orient_gate: bool = True
+    orient_min: dict = field(default_factory=lambda: dict(ORIENT_MIN))
     extra: dict = field(default_factory=dict)
 
 
@@ -312,7 +317,14 @@ class ExpandResult:
 
 
 def expand_view(world: World, cam: Camera, prompt: str, models, s: Settings, seed: int = 0,
-                min_hole_frac: float = 0.01, hint: str = "", allow_soft: bool = False) -> ExpandResult:
+                min_hole_frac: float = 0.01, hint: str = "", allow_soft: bool = False,
+                orient: tuple | None = None) -> ExpandResult:
+    """Render, inpaint the holes, estimate and align depth, gate, then fuse (only if accepted).
+
+    orient = (expected_normal, min_share) for steep views: at least min_share of the new geometry
+    must face expected_normal (world up for a floor, down for a ceiling), else the candidate is
+    rejected before fusion like a bad seam.
+    """
     t0 = time.time()
     rgb, rdepth, cover, rsky = render_world(world, cam)
     holes_raw = ~cover
@@ -377,6 +389,13 @@ def expand_view(world: World, cam: Camera, prompt: str, models, s: Settings, see
             fit.update(field_hole_shift_p95=float(np.percentile(shift, 95)), field_hole_shift_max=float(shift.max()))
     new_depth = np.where(known, rdepth, aligned * np.exp(np.where(fill, corr, 0.0)))
     valid = (known | (fill & pred_valid)) & np.isfinite(new_depth)
+    if orient is not None and s.orient_gate:
+        o = orientation_fractions(surface_normals(new_depth, valid, cam), fill & valid, orient[0])
+        fit.update(orient_frac=round(o["up"], 4), orient_min=orient[1], orient_valid=round(o["valid"], 4))
+        if o["up"] < orient[1]:
+            return ExpandResult(None, hole_frac, fit, seam, False, time.time() - t0,
+                                f"implausible orientation: {o['up']:.2f} of new geometry faces the expected way "
+                                f"(< {orient[1]:.2f})")
     # If depth shape changed, use normals derived from the corrected points.
     normals = None if fit["field_used"] else r.normals
     v = lift_view(world, out, cam, new_depth.astype(np.float32), valid, normals, "generated", full_prompt, s,

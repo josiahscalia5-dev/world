@@ -236,6 +236,41 @@ def splat_provenance(world: World, rel_tol: float = 1e-3) -> dict:
             "inconsistent_frac": round(bad / max(n + orphans, 1), 6), "per_view": per_view}
 
 
+def orientation_plausibility(world: World, mins: dict | None = None, min_pitch: float = 30.0) -> dict:
+    """Steep generated views (|pitch| >= min_pitch against the level keyframe): share of each
+    view's own new geometry (pixels its surface splats came from) that faces the expected way -
+    up for a floor or the ground, down for a ceiling. Rooms or windows painted into a floor view
+    show up as low shares (STATUS 5.5). Thresholds as in the expansion orientation gate."""
+    from ..geometry.backproject import ORIENT_MIN, orientation_fractions, surface_normals
+    from ..world import LABEL_NONE
+    mins = mins or ORIENT_MIN
+    if not world.views:
+        return {"n_views": 0, "below_threshold": 0, "views": []}
+    up = -world.views[0].camera.c2w[:3, 1]
+    scene_type = (world.meta.get("plan") or {}).get("scene_type", world.meta.get("scene_type", "interior"))
+    g = world.gaussians
+    rows = []
+    for v in world.views[1:]:
+        pitch = float(np.degrees(np.arcsin(np.clip(float(v.camera.forward @ up), -1.0, 1.0))))
+        if abs(pitch) < min_pitch or (scene_type != "interior" and pitch > 0):
+            continue
+        surface = ("floor" if pitch < 0 else "ceiling") if scene_type == "interior" else "ground"
+        key = "pole" if scene_type == "interior" and abs(pitch) >= 60 else surface
+        H, W = v.depth.shape
+        new = np.zeros(H * W, bool)
+        new[g.pix[(g.view_id == v.id) & (g.label == LABEL_NONE)]] = True
+        if not new.any():
+            continue
+        o = orientation_fractions(surface_normals(v.depth, v.valid, v.camera), new.reshape(H, W), up if pitch < 0 else -up)
+        rows.append({"view": int(v.id), "pitch": round(pitch, 1), "surface": surface, "threshold_key": key,
+                     "frac": round(o["up"], 4), "min": mins[key], "pass": bool(o["up"] >= mins[key])})
+    by = {}
+    for r in rows:
+        by.setdefault(r["surface"], []).append(r["frac"])
+    return {"n_views": len(rows), "below_threshold": sum(not r["pass"] for r in rows),
+            "mean_by_surface": {k: round(float(np.mean(v)), 4) for k, v in by.items()}, "views": rows}
+
+
 def evaluate(world: World, models=None, prompt: str = "") -> dict:
     captured = world.meta.get("mode") == "video-to-world"
     rep = {
@@ -250,6 +285,7 @@ def evaluate(world: World, models=None, prompt: str = "") -> dict:
     else:
         rep["completeness"] = completeness(world)
         rep["provenance"] = splat_provenance(world)
+        rep["orientation"] = orientation_plausibility(world)
     if world.memory is not None:
         rep["memory"] = world.memory.stats()
     if models is not None and prompt:

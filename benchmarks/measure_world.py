@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-from orbis.qc.metrics import splat_provenance
+from orbis.qc.metrics import orientation_plausibility, splat_provenance
 from orbis.viz import contact_sheet, gallery
 from orbis.world import World
 
@@ -99,6 +99,7 @@ def measure(run_dir: str, tag: str, results: str) -> dict:
         "walk_probes": {"n": len(walk), "mean": round(float(np.mean(list(walk.values()))), 4) if walk else None,
                         "per_probe": walk},
         "provenance": splat_provenance(w),
+        "orientation": orientation_plausibility(w),
         "fidelity": qc.get("fidelity", {}).get("psnr_mean"), "coverage_mean": qc.get("coverage", {}).get("coverage_mean"),
         "floater_frac": qc.get("splats", {}).get("floater_frac"),
         "seam_rel_err_max": qc.get("consistency", {}).get("seam_rel_err_max"),
@@ -111,6 +112,7 @@ def measure(run_dir: str, tag: str, results: str) -> dict:
     (res / f"{tag}.json").write_text(json.dumps(out, indent=1, default=str))
     brief = {k: out[k] for k in ("tag", "status", "actual_min", "views", "gaussians", "gallery", "completeness",
                                  "rotation_probes", "provenance")}
+    brief["orientation"] = {k: out["orientation"][k] for k in ("n_views", "below_threshold", "mean_by_surface")}
     brief["expansion"] = {k: v for k, v in summary.items() if k != "per_view"}
     print(json.dumps(brief, indent=1, default=str)[:8000])
     return out
