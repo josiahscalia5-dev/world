@@ -82,6 +82,33 @@ def track_motion(g0: np.ndarray, g1: np.ndarray, ignore: np.ndarray | None = Non
     return float(ok.mean()), float(np.median(disp))
 
 
+def _motion_ignore(small: list[np.ndarray], ignore: np.ndarray | None = None) -> np.ndarray | None:
+    """Pixels to keep out of motion estimates: the caller's mask plus pixels that never change over the video
+    (HUD, letterbox), unless most of the frame is static (a tripod shot: then nothing is left out)."""
+    ign = None
+    if ignore is not None:
+        ign = cv2.resize(ignore.astype(np.uint8), small[0].shape[1::-1], interpolation=cv2.INTER_NEAREST) > 0
+    if len(small) >= 3:
+        raw = np.stack([cv2.cvtColor(s, cv2.COLOR_RGB2GRAY) for s in small]).astype(np.float32)
+        static = raw.std(0) <= STATIC_STD
+        if static.mean() < 0.5:
+            ign = static if ign is None else (ign | static)
+    return ign
+
+
+def sequence_motion(frames: list[np.ndarray]) -> float:
+    """Median camera motion between consecutive frames, in full-resolution pixels (0 when unmeasurable)."""
+    if len(frames) < 2:
+        return 0.0
+    small = [_small(f) for f in frames]
+    scale = small[0][1]
+    ign = _motion_ignore([s for s, _ in small])
+    greys = [_grey(s) for s, _ in small]
+    d = [tr[1] / scale for a, b in zip(greys, greys[1:]) if (tr := track_motion(a, b, ign)) is not None]
+    d = [x for x in d if np.isfinite(x)]
+    return float(np.median(d)) if d else 0.0
+
+
 def _budgets(motion: list[float], counts: list[int], total: int) -> list[int]:
     """Split `total` keyframes over segments in proportion to their motion, capped by their usable frames."""
     m = np.asarray(motion, float)
@@ -106,14 +133,7 @@ def select_keyframes(frames: list[np.ndarray], max_frames: int, min_frames: int 
     small = [_small(f) for f in frames]
     scale = small[0][1]
     width = frames[0].shape[1]
-    ign = None
-    if ignore is not None:
-        ign = cv2.resize(ignore.astype(np.uint8), small[0][0].shape[1::-1], interpolation=cv2.INTER_NEAREST) > 0
-    if n >= 3:  # pixels that never change (HUD, letterbox) cannot measure camera motion
-        raw = np.stack([cv2.cvtColor(s, cv2.COLOR_RGB2GRAY) for s, _ in small]).astype(np.float32)
-        static = raw.std(0) <= STATIC_STD
-        if static.mean() < 0.5:  # most of the frame static: a tripod shot, keep everything
-            ign = static if ign is None else (ign | static)
+    ign = _motion_ignore([s for s, _ in small], ignore)
     greys = [_grey(s) for s, _ in small]
     sharp = np.array([sharpness(g) for g in greys])
     blur = []
@@ -179,3 +199,75 @@ def select_keyframes(frames: list[np.ndarray], max_frames: int, min_frames: int 
     if len(indices) < min_frames:  # the checks rejected too much: fall back to the sharpest frames
         indices = sorted(np.argsort(-sharp)[: min(n, max_frames)].tolist())
     return KeyframeSelection(indices, segments, {"blur": blur, "duplicate": duplicate})
+
+
+# ---- static overlays (HUD) and letterbox -----------------------------------------------------------------
+
+OVERLAY_MIN_FRAMES, OVERLAY_MIN_MOTION_PX = 8, 2.0
+LETTERBOX_LUMA, LETTERBOX_FRAC = 16, 0.98
+OVERLAY_STD, OVERLAY_MIN_PX, OVERLAY_EDGE, OVERLAY_DILATE = 3.0, 25, 20.0, 2
+
+
+@dataclass
+class OverlayMask:
+    mask: np.ndarray  # (H, W) bool, True = overlay pixel, never scene
+    letterbox: tuple[int, int, int, int]  # black bars in px: top, bottom, left, right
+    area_frac: float
+
+
+def _border_run(flags: np.ndarray) -> int:
+    k = 0
+    while k < len(flags) and flags[k]:
+        k += 1
+    return k
+
+
+def overlay_mask(frames: list[np.ndarray]) -> OverlayMask:
+    """Pixels that belong to a static overlay (HUD, logo, cockpit, letterbox) rather than to the scene.
+
+    A pixel is a candidate when its colour never changes (temporal std <= 3 of 255) although the camera moves
+    (median motion >= 2 px over >= 8 frames; otherwise nothing can be told apart and the mask is empty). A
+    candidate region is kept if it touches the letterbox or has crisp fixed edges: the mean Sobel magnitude of the
+    temporal-median image on its inner boundary is >= 20. A uniform scene region (a wall) fails that test, because
+    the pixels just outside it are covered by it most of the time as its edges move, so the median does not step
+    there. Known limit: a uniform region whose outline does not move in the image (a horizon during a level pan)
+    looks exactly like an overlay. Sky carries no geometry, so excluding it costs nothing."""
+    H, W = frames[0].shape[:2]
+    empty = OverlayMask(np.zeros((H, W), bool), (0, 0, 0, 0), 0.0)
+    if len(frames) < OVERLAY_MIN_FRAMES or not sequence_motion(frames) >= OVERLAY_MIN_MOTION_PX:
+        return empty
+    greys = np.stack([cv2.cvtColor(f, cv2.COLOR_RGB2GRAY) for f in frames])
+    dark = greys <= LETTERBOX_LUMA
+    rows, cols = dark.mean(2).min(0) >= LETTERBOX_FRAC, dark.mean(1).min(0) >= LETTERBOX_FRAC
+    top, bottom, left, right = _border_run(rows), _border_run(rows[::-1]), _border_run(cols), _border_run(cols[::-1])
+    box = np.zeros((H, W), bool)
+    box[:top], box[H - bottom:], box[:, :left], box[:, W - right:] = True, bottom > 0, True, right > 0
+
+    s1, s2 = np.zeros((H, W, 3)), np.zeros((H, W, 3))
+    for f in frames:
+        x = f.astype(np.float64)
+        s1 += x
+        s2 += x * x
+    n = len(frames)
+    std = np.sqrt(np.maximum(s2 / n - (s1 / n) ** 2, 0.0)).max(2)
+    med = np.median(greys, 0).astype(np.float32)
+    edge = np.hypot(cv2.Sobel(med, cv2.CV_32F, 1, 0, ksize=3), cv2.Sobel(med, cv2.CV_32F, 0, 1, ksize=3))
+    near_box = cv2.dilate(box.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    count, lab, stats, _ = cv2.connectedComponentsWithStats((std <= OVERLAY_STD).astype(np.uint8), connectivity=8)
+    keep = box.copy()
+    for k in range(1, count):
+        x, y, w, h, area = stats[k]
+        if area < OVERLAY_MIN_PX:
+            continue
+        y0, y1, x0, x1 = max(y - 1, 0), min(y + h + 1, H), max(x - 1, 0), min(x + w + 1, W)
+        comp = lab[y0:y1, x0:x1] == k
+        if (comp & near_box[y0:y1, x0:x1]).any():
+            keep[y0:y1, x0:x1] |= comp
+            continue
+        inner = comp & ~(cv2.erode(comp.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0)
+        if inner.any() and float(edge[y0:y1, x0:x1][inner].mean()) >= OVERLAY_EDGE:
+            keep[y0:y1, x0:x1] |= comp
+    if keep.any():
+        r = 2 * OVERLAY_DILATE + 1
+        keep = cv2.dilate(keep.astype(np.uint8), np.ones((r, r), np.uint8)) > 0
+    return OverlayMask(keep, (top, bottom, left, right), float(keep.mean()))

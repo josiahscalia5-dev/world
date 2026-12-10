@@ -65,3 +65,52 @@ def test_keyframes_are_spread_evenly_over_the_motion():
     sel = select_keyframes(sc.frames, max_frames=12)
     gaps = np.diff(sel.indices)
     assert gaps.max() <= 3, sel.indices
+
+
+# ---- Task 5: static overlays (HUD) and letterbox ----------------------------------------------------
+
+import pytest
+
+from orbis.pipelines.video_prep import overlay_mask
+
+
+def _iou(a, b):
+    return (a & b).sum() / max((a | b).sum(), 1)
+
+
+def test_hud_overlay_is_found():
+    sc = build("hud", n=24, width=480, height=360)
+    ov = overlay_mask(sc.frames)
+    assert _iou(ov.mask, sc.masks["hud"][0]) >= 0.8
+    bar = int(round(0.08 * 360))
+    assert ov.letterbox[:2] == (bar, bar)  # top and bottom bars
+
+
+def test_clean_video_has_no_overlay():
+    sc = build("clean", n=24, width=W, height=H)
+    assert overlay_mask(sc.frames).area_frac < 0.005
+
+
+@pytest.mark.parametrize("name", ["cel", "lowtex"])
+def test_flat_shaded_and_low_texture_videos_have_no_overlay(name):
+    sc = build(name, n=24, width=W, height=H)
+    assert overlay_mask(sc.frames).area_frac < 0.01
+
+
+def test_tripod_video_has_no_overlay():
+    sc = build("clean", n=1, width=W, height=H)
+    assert not overlay_mask([sc.frames[0]] * 8).mask.any()
+
+
+def test_uniform_region_with_moving_edges_is_not_an_overlay():
+    rng = np.random.default_rng(0)
+    tex = cv2.GaussianBlur((rng.random((H + 60, W + 60, 3)) * 255).astype(np.uint8), (0, 0), 1.5)
+    frames = []
+    for i in range(12):
+        f = tex[3 * i:3 * i + H, 3 * i:3 * i + W].copy()  # the textured background moves 3 px per frame
+        x0, y0 = 50 + 3 * i, 30 + 3 * i  # a flat region whose edges move 3 px per frame
+        f[y0:y0 + 90, x0:x0 + 110] = (200, 180, 150)
+        frames.append(f)
+    core = np.zeros((H, W), bool)
+    core[63:120, 83:160] = True  # covered by the flat region in every frame
+    assert overlay_mask(frames).mask[core].mean() < 0.05
