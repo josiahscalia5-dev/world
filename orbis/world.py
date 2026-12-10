@@ -12,7 +12,7 @@ from PIL import Image
 from .camera import Camera
 from .geometry.gaussians import GaussianCloud
 
-LABEL_NONE, LABEL_SKY = -1, 1
+LABEL_NONE, LABEL_SKY, LABEL_LAYER = -1, 1, 2  # LAYER: hidden background behind occluding edges
 
 
 @dataclass

@@ -22,6 +22,8 @@ def main(argv=None):
         p.add_argument("--no-eval", action="store_true")
         p.add_argument("--no-export", action="store_true")
         p.add_argument("--dry-run", action="store_true", help="only estimate cost and check budget")
+        p.add_argument("--greedy", action="store_true", help="legacy greedy next-best-view expansion instead of "
+                       "complete coverage (ring + floor/ceiling + walk-in + QC repair)")
 
     p = sub.add_parser("text2world"); p.add_argument("prompt"); common(p, None)
     p = sub.add_parser("image2world"); p.add_argument("image"); p.add_argument("--prompt", default=""); common(p, 0)
@@ -65,7 +67,8 @@ def main(argv=None):
     from .orchestrator import Engine
     eng = Engine(cfg)
     if a.cmd in ("text2world", "image2world", "video2world", "expand"):
-        kw = dict(steps=a.steps, seed=a.seed, evaluate=not a.no_eval, export=not a.no_export, dry_run=a.dry_run)
+        kw = dict(steps=a.steps, seed=a.seed, evaluate=not a.no_eval, export=not a.no_export, dry_run=a.dry_run,
+                  complete=not getattr(a, "greedy", False))
         if a.cmd == "text2world":
             r = eng.run("text2world", a.out, prompt=a.prompt, **kw)
         elif a.cmd == "image2world":

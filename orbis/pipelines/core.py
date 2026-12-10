@@ -15,11 +15,11 @@ import numpy as np
 
 from ..camera import Camera
 from ..geometry.align import fit_scale_shift, harmonic_fill
-from ..geometry.backproject import depth_to_mesh, depth_to_points, discontinuity_mask
+from ..geometry.backproject import background_layer, depth_to_mesh, depth_to_points, discontinuity_mask
 from ..geometry.gaussians import GaussianCloud, gaussians_from_rgbd
 from ..geometry.raster import render_mesh
 from ..memory.spatial_memory import SpatialMemory
-from ..world import LABEL_NONE, LABEL_SKY, MeshData, View, World
+from ..world import LABEL_LAYER, LABEL_NONE, LABEL_SKY, MeshData, View, World
 
 
 @dataclass
@@ -35,6 +35,12 @@ class Settings:
     geometry_resolution_level: int = 7
     memory_voxel: float | None = None  # default: scene-adaptive
     seam_max_rel_err: float = 0.15  # quality gate for an expansion step
+    seam_soft_max: float = 0.30  # last-attempt fallback limit (flagged as soft_accept in reports)
+    bg_layer_px: int = 24  # hidden background continued behind occluding edges (0 = off)
+    sky_dilate_px: int = 24  # sky dome continued behind silhouettes against the sky
+    color_harmonize: bool = True  # Poisson-style colour/exposure seam correction for inpainted regions
+    expand_fov_min: float = 70.0  # expansion views use at least this horizontal FOV (fewer, larger steps)
+    crack_px: int = 2  # holes narrower than ~2*crack_px+1 px are filled from context, not generated
     negative_prompt: str = "text, watermark, logo, people, person, blurry, lowres, distorted, frame, border"
     extra: dict = field(default_factory=dict)
 
@@ -65,11 +71,22 @@ def lift_view(world: World, image: np.ndarray, cam: Camera, depth: np.ndarray, v
     P = depth_to_points(d_full, cam)
 
     pieces, gpieces = [], []
-    for label, region in ((LABEL_NONE, valid & new_mask), (LABEL_SKY, sky & new_mask)):
+    sky_region = sky & new_mask
+    sky_img, sky_depth = image, d_full
+    if s.sky_dilate_px > 0 and sky.any() and valid.any():
+        # continue the far sky dome a little behind silhouettes (trees, roofs) so small camera
+        # moves never look through to black; colours come only from sky pixels
+        k = 2 * s.sky_dilate_px + 1
+        band = cv2.dilate(sky.astype(np.uint8), np.ones((k, k), np.uint8)).astype(bool) & ~sky
+        if band.any():
+            sky_img = cv2.inpaint(image, (~sky).astype(np.uint8), 5, cv2.INPAINT_TELEA)
+            sky_depth = (sky_r * cosz).astype(np.float32)
+            sky_region = (sky | band) & new_mask
+    for label, region in ((LABEL_NONE, valid & new_mask), (LABEL_SKY, sky_region)):
         if not region.any():
             continue
-        V, F, C, pix = depth_to_mesh(d_full, image, cam, region | (new_mask & ~region & False),
-                                     rel_thresh=s.mesh_rel_thresh, face_mask=region)
+        dd, im = (d_full, image) if label == LABEL_NONE else (sky_depth, sky_img)
+        V, F, C, pix = depth_to_mesh(dd, im, cam, region, rel_thresh=s.mesh_rel_thresh, face_mask=region)
         if len(F):
             pieces.append(MeshData(V, F, C, np.full(len(F), vid, np.int32), np.full(len(F), label, np.int16)))
         gm = region.copy()
@@ -79,10 +96,24 @@ def lift_view(world: World, image: np.ndarray, cam: Camera, depth: np.ndarray, v
         if normals_cam is not None and label == LABEL_NONE:
             n_world = normals_cam.reshape(-1, 3) @ cam.c2w[:3, :3].T
             n_world = n_world.reshape(H, W, 3)
-        g = gaussians_from_rgbd(P, image, gm, cam, view_id=vid, normals=n_world, stride=s.gauss_stride,
+        Pg = P if label == LABEL_NONE else depth_to_points(sky_depth, cam)
+        g = gaussians_from_rgbd(Pg, im, gm, cam, view_id=vid, normals=n_world, stride=s.gauss_stride,
                                 sigma_scale=s.gauss_sigma, label=label,
                                 thickness=0.15 if label == LABEL_NONE else 0.02)
         gpieces.append(g)
+    if s.bg_layer_px > 0 and valid.any():
+        lm, ld, lc = background_layer(np.where(valid, depth, 0.0), image, valid, s.mesh_rel_thresh, s.bg_layer_px)
+        lm &= new_mask
+        if lm.any():
+            lc8 = lc.astype(np.uint8)
+            ldf = np.where(lm, ld, 1.0).astype(np.float32)
+            V, F, C, pix = depth_to_mesh(ldf, lc8, cam, lm, rel_thresh=s.mesh_rel_thresh, face_mask=lm)
+            if len(F):
+                pieces.append(MeshData(V, F, C, np.full(len(F), vid, np.int32), np.full(len(F), LABEL_LAYER, np.int16)))
+            gpieces.append(gaussians_from_rgbd(depth_to_points(np.where(lm, ld, 1.0), cam), lc8, lm, cam, view_id=vid,
+                                               stride=s.gauss_stride, sigma_scale=s.gauss_sigma, label=LABEL_LAYER))
+            world.meta.setdefault("layer_pixels", 0)
+            world.meta["layer_pixels"] += int(lm.sum())
     world.mesh = MeshData.concat([world.mesh] + pieces)
     world.gaussians = GaussianCloud.concat([world.gaussians] + gpieces)
     v = View(vid, cam, image, np.where(valid, depth, np.inf).astype(np.float32), valid, kind, prompt, meta or {})
@@ -108,14 +139,99 @@ def image_to_world_view(world: World, image: np.ndarray, models, s: Settings, pr
     return v
 
 
-def render_world(world: World, cam: Camera):
+def solid_faces(world: World) -> np.ndarray:
+    """Mesh faces excluding hidden background layers (cached per mesh object). Layers are a
+    fallback for small camera moves; planning and expansion treat them as *not yet known*
+    so real content is generated there and then supersedes the layer."""
+    m = world.mesh
+    c = getattr(world, "_solid_cache", None)
+    if c is not None and c[0] is m:
+        return c[1]
+    f = m.faces[m.face_label != LABEL_LAYER] if m.n_faces else m.faces
+    world._solid_cache = (m, f)
+    return f
+
+
+def render_world(world: World, cam: Camera, include_layers: bool = False):
     """Mesh render used for hole detection (exact, crisp disocclusion boundaries)."""
     m = world.mesh
-    rgb, depth, mask, fid = render_mesh(m.verts, m.faces, m.colors, cam)
+    faces = m.faces if include_layers else solid_faces(world)
+    rgb, depth, mask, fid = render_mesh(m.verts, faces, m.colors, cam)
     sky = np.zeros_like(mask)
-    if m.n_faces:
-        sky[mask] = m.face_label[fid[mask]] == LABEL_SKY
+    if m.n_faces and len(faces):
+        lab = m.face_label if include_layers else m.face_label[m.face_label != LABEL_LAYER]
+        sky[mask] = lab[fid[mask]] == LABEL_SKY
     return rgb, depth, mask, sky
+
+
+def drop_superseded_layers(world: World, cam: Camera, new_region: np.ndarray, new_depth: np.ndarray,
+                           behind: float = 1.25) -> int:
+    """Remove layer faces/Gaussians that a newly generated view now explains: they project
+    into its new region and lie in front of, on, or just behind the new surface."""
+    def hit(points):
+        uv, z = cam.project(points)
+        ok = (z > 1e-6) & np.isfinite(uv).all(1)
+        u = np.zeros(len(points), np.int64)
+        v = np.zeros(len(points), np.int64)
+        u[ok], v[ok] = np.floor(uv[ok, 0]).astype(np.int64), np.floor(uv[ok, 1]).astype(np.int64)
+        ok &= (u >= 0) & (v >= 0) & (u < cam.width) & (v < cam.height)
+        res = np.zeros(len(points), bool)
+        iu, iv = u[ok], v[ok]
+        res[ok] = new_region[iv, iu] & (z[ok] < behind * new_depth[iv, iu])
+        return res
+    removed = 0
+    m = world.mesh
+    lf = np.nonzero(m.face_label == LABEL_LAYER)[0]
+    if len(lf):
+        cen = m.verts[m.faces[lf]].mean(1)
+        kill = lf[hit(cen)]
+        if len(kill):
+            keep = np.ones(m.n_faces, bool)
+            keep[kill] = False
+            world.mesh = m.keep_faces(keep)
+            removed += len(kill)
+    g = world.gaussians
+    lg = np.nonzero(g.label == LABEL_LAYER)[0]
+    if len(lg):
+        kill = lg[hit(g.means[lg])]
+        if len(kill):
+            keep = np.ones(len(g), bool)
+            keep[kill] = False
+            world.gaussians = g.subset(keep)
+            removed += len(kill)
+    return removed
+
+
+def harmonize_colors(gen: np.ndarray, ref: np.ndarray, region: np.ndarray, known: np.ndarray,
+                     max_offset: float = 40.0) -> tuple[np.ndarray, dict]:
+    """Poisson-style seam correction for an inpainted image.
+
+    The inpainter re-synthesises the whole frame, so its output drifts in colour/exposure
+    from the rendered context we keep. We measure that drift (ref - gen) on the known ring
+    around `region` and spread it smoothly into the region by solving Laplace's equation
+    (harmonic fill), at half resolution since the offset is low-frequency. Returns the
+    corrected image and seam colour errors before/after (mean abs, 0..255).
+    """
+    H, W = region.shape
+    ring = cv2.dilate(region.astype(np.uint8), np.ones((11, 11), np.uint8)).astype(bool) & ~region & known
+    if ring.sum() < 50:
+        return gen, {}
+    g, r = gen.astype(np.float32), ref.astype(np.float32)
+    before = float(np.abs(g[ring] - r[ring]).mean())
+    h2, w2 = max(8, H // 2), max(8, W // 2)
+    reg2 = cv2.resize(region.astype(np.uint8), (w2, h2), interpolation=cv2.INTER_NEAREST).astype(bool)
+    ring2 = cv2.resize(ring.astype(np.uint8), (w2, h2), interpolation=cv2.INTER_NEAREST).astype(bool) & ~reg2
+    res = cv2.resize(cv2.GaussianBlur(r - g, (5, 5), 0), (w2, h2), interpolation=cv2.INTER_AREA)
+    off = np.zeros((h2, w2, 3), np.float32)
+    for c in range(3):
+        off[..., c] = harmonic_fill(np.where(ring2, res[..., c], 0.0), ring2, reg2)
+    off = cv2.resize(np.clip(off, -max_offset, max_offset), (W, H), interpolation=cv2.INTER_LINEAR)
+    out = np.where(region[..., None], np.clip(g + off, 0, 255), g).astype(np.uint8)
+    inner = cv2.dilate(region.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool) & region
+    edge_in = inner & ~cv2.erode(region.astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool)
+    after = float(np.abs(out[ring].astype(np.float32) - r[ring]).mean())
+    return out, {"color_seam_before": round(before, 2), "color_seam_after": round(after, 2),
+                 "color_offset_mean": round(float(np.abs(off[edge_in]).mean()) if edge_in.any() else 0.0, 2)}
 
 
 @dataclass
@@ -133,22 +249,27 @@ def expand_view(world: World, cam: Camera, prompt: str, models, s: Settings, see
                 min_hole_frac: float = 0.01, hint: str = "") -> ExpandResult:
     t0 = time.time()
     rgb, rdepth, cover, rsky = render_world(world, cam)
-    holes = ~cover
-    # close single-pixel cracks between mesh pieces instead of hallucinating content there
-    small = cv2.morphologyEx(holes.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)).astype(bool)
-    holes = small
+    holes_raw = ~cover
+    # only regions at least ~5 px wide are *generated*; thin cracks (mesh cuts at grazing
+    # angles) are filled from their surroundings instead - generating content into a comb of
+    # cracks interleaves two inconsistent surfaces (zebra artefacts)
+    holes = cv2.morphologyEx(holes_raw.astype(np.uint8), cv2.MORPH_OPEN,
+                             np.ones((2 * s.crack_px + 1,) * 2, np.uint8)).astype(bool)
     hole_frac = float(holes.mean())
     if hole_frac < min_hole_frac:
         return ExpandResult(None, hole_frac, {}, 0.0, False, time.time() - t0, "nothing to reveal")
     img = (np.clip(rgb, 0, 1) * 255).astype(np.uint8)
     # fill pinholes in the render for inpainting context
-    pin = (~cover) & ~holes
+    pin = holes_raw & ~holes
     if pin.any():
         img = cv2.inpaint(img, pin.astype(np.uint8), 3, cv2.INPAINT_TELEA)
     k = s.inpaint_dilate
     inpaint_mask = cv2.dilate(holes.astype(np.uint8), np.ones((2 * k + 1, 2 * k + 1), np.uint8)).astype(bool)
     full_prompt = f"{prompt}, {hint}" if hint else prompt
     gen = models.get("inpaint")(img, inpaint_mask, full_prompt, negative=s.negative_prompt, seed=seed, steps=s.inpaint_steps)
+    color_info = {}
+    if s.color_harmonize:
+        gen, color_info = harmonize_colors(gen, img, inpaint_mask, cover)
     # keep every pixel we already know; only the (dilated) hole region is generated
     blend = cv2.GaussianBlur(inpaint_mask.astype(np.float32), (2 * k + 1, 2 * k + 1), 0)[..., None]
     blend = np.where(holes[..., None], 1.0, blend)
@@ -171,12 +292,16 @@ def expand_view(world: World, cam: Camera, prompt: str, models, s: Settings, see
     # harmonic correction of the log-depth residual -> continuous with existing geometry
     with np.errstate(divide="ignore", invalid="ignore"):
         res = np.where(known & np.isfinite(aligned), np.log(rdepth) - np.log(aligned), 0.0)
-    corr = harmonic_fill(res, known & np.isfinite(aligned), holes & r.valid)
-    new_depth = np.where(known, rdepth, aligned * np.exp(np.where(holes, corr, 0.0)))
-    valid = (known | (holes & r.valid)) & np.isfinite(new_depth)
+    fill = holes | pin  # generated holes + context-filled cracks both become geometry
+    corr = harmonic_fill(res, known & np.isfinite(aligned), fill & r.valid)
+    new_depth = np.where(known, rdepth, aligned * np.exp(np.where(fill, corr, 0.0)))
+    valid = (known | (fill & r.valid)) & np.isfinite(new_depth)
     final_img = np.where(cover[..., None], img, out)
     v = lift_view(world, final_img, cam, new_depth.astype(np.float32), valid, r.normals, "generated", full_prompt, s,
-                  new_mask=holes, meta={"seed": seed, "align": fit, "seam_rel_err": seam, "hole_frac": hole_frac})
+                  new_mask=fill, meta={"seed": seed, "align": fit, "seam_rel_err": seam, "hole_frac": hole_frac,
+                                        **color_info})
+    n_drop = drop_superseded_layers(world, cam, fill & valid, np.where(valid, new_depth, np.inf))
+    v.meta["layers_superseded"] = n_drop
     world.log("expand", view=v.id, seed=seed, hole_frac=round(hole_frac, 4), seam_rel_err=round(seam, 4),
               align_scale=round(fit["scale"], 4), align_err=round(fit["inlier_rel_err"], 4))
     return ExpandResult(v, hole_frac, fit, seam, seam <= s.seam_max_rel_err, time.time() - t0)

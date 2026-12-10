@@ -32,6 +32,69 @@ def discontinuity_mask(depth: np.ndarray, rel_thresh: float = 0.04) -> np.ndarra
     return m
 
 
+_NB8 = ((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1))
+
+
+def _shift(a: np.ndarray, dy: int, dx: int, fill=0):
+    """out[y, x] = a[y + dy, x + dx] (zero/fill outside)."""
+    out = np.full_like(a, fill)
+    H, W = a.shape[:2]
+    ys, yd = (slice(0, H - dy), slice(dy, H)) if dy >= 0 else (slice(-dy, H), slice(0, H + dy))
+    xs, xd = (slice(0, W - dx), slice(dx, W)) if dx >= 0 else (slice(-dx, W), slice(0, W + dx))
+    out[ys, xs] = a[yd, xd]
+    return out
+
+
+def background_layer(depth: np.ndarray, rgb: np.ndarray, valid: np.ndarray, rel_thresh: float = 0.04,
+                     width: int = 24) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Layered-depth extension: continue the *background* surface behind occluding edges.
+
+    A single RGB-D view has no information behind foreground silhouettes, so moving the
+    camera opens black cracks there. Like the layered-depth step of 3D-photo methods, we
+    propagate background depth/colour from the far side of every depth edge up to `width`
+    pixels underneath the foreground (only into pixels that are clearly nearer, so the layer
+    always lies behind what the source view sees). Returns (mask, depth, rgb) of the hidden
+    layer; the caller turns it into extra mesh faces and Gaussians.
+    """
+    H, W = depth.shape
+    d = np.where(valid & np.isfinite(depth), depth, 0.0).astype(np.float32)
+    col = rgb.astype(np.float32)
+    lay_m = np.zeros((H, W), bool)
+    lay_d = np.zeros((H, W), np.float32)
+    lay_c = np.zeros((H, W, 3), np.float32)
+    src_d, src_c = d, col  # first sources: every visible pixel
+    thr = 1.0 + 2.0 * rel_thresh
+    eligible = d > 0
+    for _ in range(width):
+        best = np.zeros((H, W), np.float32)
+        best_c = np.zeros((H, W, 3), np.float32)
+        for dy, dx in _NB8:
+            nd = _shift(src_d, dy, dx)
+            take = eligible & ~lay_m & (nd > d * thr) & (nd > best)
+            if take.any():
+                best[take] = nd[take]
+                best_c[take] = _shift(src_c, dy, dx)[take]
+        new = best > 0
+        if not new.any():
+            break
+        lay_m |= new
+        lay_d[new] = best[new]
+        lay_c[new] = best_c[new]
+        src_d = np.where(new, best, 0.0).astype(np.float32)
+        src_c = best_c
+    if lay_m.any():
+        # soften copy streaks: normalised blur of colour and depth inside the layer
+        import cv2
+        w = cv2.GaussianBlur(lay_m.astype(np.float32), (7, 7), 0)
+        ok = w > 1e-3
+        for k in range(3):
+            lay_c[..., k] = np.where(ok, cv2.GaussianBlur(lay_c[..., k] * lay_m, (7, 7), 0) / np.maximum(w, 1e-3), 0)
+        ld = np.where(ok, cv2.GaussianBlur(lay_d * lay_m, (5, 5), 0) /
+                      np.maximum(cv2.GaussianBlur(lay_m.astype(np.float32), (5, 5), 0), 1e-3), 0)
+        lay_d = np.where(lay_m, np.maximum(ld, d * thr), 0).astype(np.float32)
+    return lay_m, lay_d, np.clip(lay_c, 0, 255)
+
+
 def depth_to_mesh(depth: np.ndarray, rgb: np.ndarray, cam: Camera, valid: np.ndarray | None = None,
                   rel_thresh: float = 0.04, stride: int = 1, face_mask: np.ndarray | None = None):
     """Grid-triangulate a depth map, cutting triangles across depth discontinuities.

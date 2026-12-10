@@ -8,7 +8,7 @@ import numpy as np
 
 from ..camera import Camera
 from ..geometry.gaussians import GaussianCloud
-from ..world import LABEL_SKY, World
+from ..world import LABEL_LAYER, LABEL_SKY, World
 from .core import expand_view
 
 
@@ -34,11 +34,11 @@ def select(world: World, models=None, query: str | None = None, box=None, thresh
             if not mask.any():
                 continue
             H, W = mask.shape
-            mv = (g.view_id == v.id) & (g.label != LABEL_SKY)
+            mv = (g.view_id == v.id) & (g.label != LABEL_SKY) & (g.label != LABEL_LAYER)
             hit = np.zeros(len(g), bool)
             hit[mv] = mask.reshape(-1)[g.pix[mv]]
             gsel |= hit
-            fv = (m.face_view == v.id) & (m.face_label != LABEL_SKY)
+            fv = (m.face_view == v.id) & (m.face_label != LABEL_SKY) & (m.face_label != LABEL_LAYER)
             uv, z = v.camera.project(cen[fv])
             u = np.clip(uv[:, 0].astype(int), 0, W - 1)
             vv = np.clip(uv[:, 1].astype(int), 0, H - 1)

@@ -267,6 +267,45 @@ holdout every 6th frame. Output: `results/video_bench.json`.
 | Held-out novel views, mesh | PSNR 25.3, SSIM 0.844, coverage 0.994 |
 | Total time | 145 s (MoGe per frame 126 s, SfM 3.4 s, TSDF 1.1 s) |
 
+## 5b. Work completed 2026-12-10 (session 2): unverified until a real run is reported in 5.5
+
+- **Complete-coverage planner** (`pipelines/generate.py: complete_world`, `planner.coverage_schedule`).
+  - Order: horizon ring, alternating left and right from the keyframe; floor ring and nadir; ceiling ring and
+    zenith; walk-in views from free space; then a QC repair loop on the worst probe of the standard probe suite.
+  - Candidates are scored by the exact empty-pixel fraction of a mesh render. Expansion views use at least a 70°
+    FOV.
+  - It is the default now; `--greedy` restores the old next-best-view loop.
+- **Background layers** (`geometry/backproject.py: background_layer`, label 2).
+  - The background surface continues up to 24 px behind every occluding edge (layered-depth idea), so small
+    camera moves show no black cracks.
+  - Layers count as *unknown* for planning, so real content is generated there. A layer is deleted once a
+    generated view explains it (`drop_superseded_layers`).
+  - The sky dome continues 24 px behind silhouettes.
+- **Colour seam harmonization** (`pipelines/core.py: harmonize_colors`). The inpainter's colour/exposure drift,
+  measured on the known ring, is spread over the generated region by a harmonic (Laplace) solve: a
+  Poisson-style seamless blend.
+- **Crack handling.**
+  - Only holes at least about 5 px wide are generated. Thinner cracks are filled from context and fused.
+  - This fixes the zebra artefacts that appeared where content was generated into combs of grazing-angle cracks.
+- **Gate robustness.** Three attempts per coverage view. If the last attempt fails, it is soft-accepted when its
+  seam error is ≤ 0.30, and reports flag it as `soft_accept`.
+- **QC.** A `completeness` probe suite: 8 horizon yaws, 8 tilted views, 2 poles, plus walk probes in free space.
+  It reports coverage and solid coverage (layers excluded). Gate: ≥ 0.95.
+- **Oracle tests** (`tests/test_completion.py`). Exact renders of a synthetic room stand in for the models.
+  - Coverage of the probe suite went from 0.14 to 0.984 in 38 steps (planner and fusion logic only; not
+    generated content).
+  - The tests also cover layers, harmonization and schedule balance. 18/18 tests pass.
+- **Web preview.**
+  - `orbis/export/viewer/index.html` is our own WebGL2 Gaussian splat renderer: instanced quads, worker
+    counting sort, front-to-back blending.
+  - A three.js GLB mode adds textured and wireframe views.
+  - Controls: 6DoF fly with WASD/QE/ZC, mouse or touch, presets and a tour.
+  - `orbis/export/web.py` writes 32-byte splat records and thins large worlds.
+  - Verified in headless Chromium: splat and mesh modes agree in pose, and the output matches the CPU renderer.
+- **Known artefact.** Unoptimized per-pixel surfels show striping on surfaces seen at very different angles than
+  their source view. Thickening the normal axis did not help measurably. The fix is photometric optimization
+  on GPU, or a frontal-view resolution upgrade (open work).
+
 ## 6. Open work, in priority order
 
 1. **Coverage planner** (in progress):

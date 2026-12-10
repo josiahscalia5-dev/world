@@ -56,6 +56,71 @@ def probe_cameras(world: World, n_yaw: int = 8, pitches=(0.0,), step: float = 0.
     return cams
 
 
+def scene_scale(world: World) -> float:
+    v = world.views[0]
+    d = v.depth[v.valid & np.isfinite(v.depth)]
+    return float(np.median(d)) if d.size else 3.0
+
+
+def probe_suite(world: World, move_frac: float = 0.35, max_move: float = 2.0) -> list[tuple[str, Camera]]:
+    """Standard QC probes: 8 horizon yaws, 8 tilted (+-40 deg), both poles, and walk probes
+    (4 directions, looking along and against the motion) placed only in carved free space.
+    The same suite measures completeness before/after any change, so numbers are comparable."""
+    from ..memory.spatial_memory import FREE
+    base = world.views[0].camera
+    out = []
+    for y in range(0, 360, 45):
+        out.append((f"rot_y{y}_p0", base.with_pose(base.c2w @ yaw_pitch_pose([0, 0, 0], y, 0))))
+    for p in (40, -40):
+        for y in (0, 90, 180, 270):
+            out.append((f"rot_y{y}_p{p}", base.with_pose(base.c2w @ yaw_pitch_pose([0, 0, 0], y, p))))
+    for p in (90, -90):
+        out.append((f"rot_p{p}", base.with_pose(base.c2w @ yaw_pitch_pose([0, 0, 0], 0, p))))
+    r = min(max_move, move_frac * scene_scale(world))
+    for name, y in (("fwd", 0), ("right", 90), ("back", 180), ("left", 270)):
+        a = np.radians(y)
+        pos = np.array([np.sin(a) * r, 0.0, np.cos(a) * r])
+        cw = base.c2w @ yaw_pitch_pose(pos, y, 0)
+        if world.memory is not None and world.memory.state(cw[:3, 3][None])[0] != FREE:
+            continue
+        out.append((f"move_{name}_{r:.2f}m_look_along", base.with_pose(cw)))
+        out.append((f"move_{name}_{r:.2f}m_look_back", base.with_pose(base.c2w @ yaw_pitch_pose(pos, y + 180, -10))))
+    return out
+
+
+def hole_fraction(world: World, cam: Camera, res: int = 128, open_px: int = 1, solid_only: bool = False) -> float:
+    """Fraction of a (low-res) mesh render with no surface at all (black in a viewer).
+    solid_only=True ignores hidden background layers (counts them as holes)."""
+    c = cam.resized(res, max(8, int(round(res * cam.height / cam.width))))
+    m = world.mesh
+    if not m.n_faces:
+        return 1.0
+    if solid_only:
+        from ..pipelines.core import solid_faces
+        faces = solid_faces(world)
+    else:
+        faces = m.faces
+    _, _, mask, _ = render_mesh(m.verts, faces, m.colors, c)
+    holes = ~mask
+    if open_px:
+        import cv2
+        holes = cv2.morphologyEx(holes.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2 * open_px + 1,) * 2, np.uint8)).astype(bool)
+    return float(holes.mean())
+
+
+def completeness(world: World, res: int = 160) -> dict:
+    """Completeness over the standard probe suite: mean/min covered fraction + worst probes."""
+    probes = probe_suite(world)
+    rows = [(n, 1.0 - hole_fraction(world, c, res, open_px=0)) for n, c in probes]
+    solid = np.array([1.0 - hole_fraction(world, c, res, open_px=0, solid_only=True) for _, c in probes])
+    cov = np.array([c for _, c in rows])
+    worst = sorted(rows, key=lambda t: t[1])[:5]
+    return {"n_probes": len(rows), "coverage_mean": round(float(cov.mean()), 4), "coverage_min": round(float(cov.min()), 4),
+            "solid_coverage_mean": round(float(solid.mean()), 4), "solid_coverage_min": round(float(solid.min()), 4),
+            "probes_ge_99": int((cov >= 0.99).sum()), "worst": [(n, round(c, 3)) for n, c in worst],
+            "per_probe": {n: round(c, 4) for n, c in rows}}
+
+
 def coverage(world: World, cams: list[Camera] | None = None) -> dict:
     cams = cams or probe_cameras(world)
     m = world.mesh
@@ -146,6 +211,8 @@ def evaluate(world: World, models=None, prompt: str = "") -> dict:
     }
     if captured:
         rep["holdout"] = holdout(world)
+    else:
+        rep["completeness"] = completeness(world)
     if world.memory is not None:
         rep["memory"] = world.memory.stats()
     if models is not None and prompt:
@@ -159,6 +226,7 @@ def evaluate(world: World, models=None, prompt: str = "") -> dict:
 DEFAULT_GATES = {
     "fidelity.psnr_mean": (">=", 24.0),
     "coverage.coverage_mean": (">=", 0.80),
+    "completeness.coverage_mean": (">=", 0.95),
     "splats.floater_frac": ("<=", 0.02),
     "consistency.seam_rel_err_max": ("<=", 0.15),
 }

@@ -92,7 +92,8 @@ class Engine:
     # ---- job runner ----------------------------------------------------------------------
     def run(self, kind: str, out_dir: str, *, prompt: str = "", image: str | np.ndarray | None = None,
             video: str | None = None, steps: int | None = None, seed: int = 0, frames: int = 24,
-            evaluate: bool = True, export: bool = True, world=None, dry_run: bool = False) -> dict:
+            evaluate: bool = True, export: bool = True, world=None, dry_run: bool = False,
+            complete: bool = True) -> dict:
         from .export.exporters import export_all
         from .qc.metrics import evaluate as qc_eval, quality_gate
 
@@ -116,12 +117,13 @@ class Engine:
         try:
             if kind == "text2world":
                 from .pipelines.generate import text_to_world
-                world, plan = text_to_world(prompt, self.models, s, expand_steps=n_steps, seed=seed, log=self.log, stage=self.stage)
+                world, plan = text_to_world(prompt, self.models, s, expand_steps=n_steps, seed=seed, log=self.log, stage=self.stage,
+                                            complete=complete)
             elif kind == "image2world":
                 from .pipelines.generate import image_to_world
                 img = np.asarray(Image.open(image).convert("RGB")) if isinstance(image, str) else image
                 world, plan = image_to_world(img, self.models, s, prompt=prompt, expand_steps=n_steps, seed=seed,
-                                             log=self.log, stage=self.stage)
+                                             log=self.log, stage=self.stage, complete=complete)
             elif kind == "video2world":
                 from .pipelines.video import video_to_world
                 world = video_to_world(video, self.models, s, max_frames=frames, log=self.log, stage=self.stage)
@@ -130,7 +132,11 @@ class Engine:
                 from .planner.scene_planner import ScenePlan
                 plan = ScenePlan(**world.meta["plan"])
                 plan.seed = seed
-                expand_world(world, plan, self.models, s, n_steps, log=self.log, stage=self.stage)
+                if complete:
+                    from .pipelines.generate import complete_world
+                    complete_world(world, plan, self.models, s, max_steps=n_steps, log=self.log, stage=self.stage)
+                else:
+                    expand_world(world, plan, self.models, s, n_steps, log=self.log, stage=self.stage)
             else:
                 raise ValueError(kind)
             report["status"] = "ok"

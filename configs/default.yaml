@@ -26,6 +26,7 @@ settings:
 gates:                  # quality gate thresholds: metric: [op, threshold]
   fidelity.psnr_mean: [">=", 24.0]
   coverage.coverage_mean: [">=", 0.80]
+  completeness.coverage_mean: [">=", 0.95]   # standard probe suite (rotations, tilts, poles, walk probes)
   splats.floater_frac: ["<=", 0.02]
   consistency.seam_rel_err_max: ["<=", 0.15]
 

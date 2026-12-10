@@ -7,6 +7,7 @@ can replace prompt analysis later without touching the pipelines.
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import asdict, dataclass, field
 
@@ -135,9 +136,56 @@ class ScenePlanner:
             return None, None, table
         return cands[idx][0], cands[idx][1], table
 
+    # --- coverage planning (complete worlds) -------------------------------------------
+    @staticmethod
+    def coverage_schedule(scene_type: str, fov_x: float, fov_y: float, overlap: float = 0.45) -> list[tuple]:
+        """Ordered (phase, key, yaw, pitch) views that tile the whole sphere around the origin.
+
+        Order matters for consistency: every view is adjacent to already-built content, the
+        horizontal ring grows alternately left/right from the keyframe (no one-sided worlds),
+        then the floor/ground ring, the ceiling/sky ring, and finally the two poles.
+        """
+        def ring(pitch: float, phase: str):
+            step = (1 - overlap) * fov_x / max(math.cos(math.radians(abs(pitch))), 0.2)
+            n = max(3, int(math.ceil(360.0 / step)))
+            yaws = [k * 360.0 / n for k in range(n)]
+            yaws = [y if y <= 180 else y - 360 for y in yaws]
+            order = sorted(yaws, key=lambda y: (abs(y), -y))  # 0, +s, -s, +2s, -2s, ..., 180
+            return [(phase, f"yaw{int(round(y))}_pitch{int(round(pitch))}", float(y), float(pitch)) for y in order]
+
+        elev = min(45.0, (1 - overlap) * fov_y)  # ring elevation keeps ~overlap with the horizon ring
+        sched = ring(0.0, "ring")
+        down, up = ring(-elev, "floor" if scene_type == "interior" else "ground"), ring(elev, "ceiling" if scene_type == "interior" else "sky")
+        nadir = [("floor" if scene_type == "interior" else "ground", "yaw0_pitch-90", 0.0, -90.0)]
+        zenith = [("ceiling" if scene_type == "interior" else "sky", "yaw0_pitch90", 0.0, 90.0)]
+        sched += down + nadir + up + zenith
+        return sched
+
+    @staticmethod
+    def walk_positions(memory, base: Camera, scale: float, radii=(0.3, 0.55), n_dir: int = 8,
+                       clearance: float | None = None, max_radius: float = 2.0) -> list[np.ndarray]:
+        """Camera centres inside carved free space around the origin (for walk-in views that
+        fill disocclusions). Uses spatial memory: FREE cell and no occupied cell nearby."""
+        from ..memory.spatial_memory import FREE
+        clearance = clearance or max(0.15, 0.06 * scale)
+        R = base.c2w[:3, :3]
+        out = []
+        for rf in radii:
+            r = min(max_radius, rf * scale)
+            for k in range(n_dir):
+                a = 2 * math.pi * k / n_dir
+                p = base.center + R @ np.array([math.sin(a) * r, 0.0, math.cos(a) * r])
+                if memory.state(p[None])[0] != FREE:
+                    continue
+                if memory.check_path([base.with_pose(np.block([[np.eye(3), p[:, None]], [np.zeros((1, 3)), np.ones((1, 1))]]))],
+                                     radius=clearance):
+                    continue
+                out.append(p)
+        return out
+
     @staticmethod
     def direction_hint(key: str, scene_type: str) -> str:
-        m = re.match(r"yaw(-?\d+)_pitch(-?\d+)", key)
+        m = re.search(r"yaw(-?\d+)_pitch(-?\d+)", key)
         y, p = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
         if p > 20:
             return "ceiling" if scene_type == "interior" else "sky"
