@@ -14,9 +14,9 @@ The pipeline is `orbis/pipelines/video.py: video_to_world`, run by `python -m or
 
 | Stage | Today | Status | Evidence |
 |---|---|---|---|
-| Frame extraction | `load_frames`: `max_frames` (24) frames sampled **uniformly** from a video or frame folder; resized to ≤ 640 px | ✅ basic | used by every benchmark run |
-| Keyframe selection | none: blurred, duplicate or static frames are used as-is | ❌ | |
-| Camera tracking | pycolmap SIFT + exhaustive (≤ 40 frames) or sequential matching, one PINHOLE camera, incremental mapping; the largest model wins, unregistered frames are dropped; **no fallback**: SfM failure aborts the run | ✅ on texture-rich synthetic video only | synthetic benchmark: 24/24 frames registered (STATUS 5.4, 5c) |
+| Frame extraction | `load_frames`: frames sampled uniformly from a video or frame folder, resized to ≤ 640 px; with preparation, 4× `max_frames` candidates for keyframe selection | ✅ | every benchmark run; `test_load_frames_samples_candidates_and_keeps_short_videos_whole` |
+| Keyframe selection | `video_prep.select_keyframes` (V2): blurred frames, pauses and cuts detected; keyframes spread evenly over the camera motion; after a cut the largest segment is reconstructed with the whole budget; blurred frames that only fill an unused budget give depth but no colour | ✅ | 13 tests; suite: exactly the 6 blurred and 4 paused frames rejected, the cut found (STATUS §5e) |
+| Camera tracking | pycolmap SIFT + exhaustive (≤ 40 frames) or sequential matching, one PINHOLE camera, incremental mapping; overlay masks keep features off the HUD; the largest model with ≥ 2 frames and ≥ 50 points wins, else a clear error; **no fallback tracker** | ✅ textured video; ❌ rotation, flat-shaded, low-texture, cut segments | suite: 24/24 on clean, hud, exposure, moving_object; cel, rotation, lowtex and cut fail (STATUS §5e) |
 | Depth | MoGe-2 ViT-S per frame with the SfM focal length; global metric scale from MoGe/SfM; per-frame scale fit to the sparse points | ✅ | AbsRel 0.052, δ1 0.9997 on the synthetic room |
 | SfM-anchored correction field | `depth_field=True` | 🧪 opt-in | benchmark: worse held-out PSNR (28.3 → 23.8 dB) (STATUS 5c) |
 | Multi-view consistency | a pixel survives if ≥ 1 of ±2 neighbouring frames agrees within 5 % | ✅ | |
@@ -24,8 +24,8 @@ The pipeline is `orbis/pipelines/video.py: video_to_world`, run by `python -m or
 | Held-out evaluation | every 6th frame excluded from fusion; splat PSNR/SSIM/coverage on held-out frames | ✅ | held-out PSNR 28.3 dB, SSIM 0.858 |
 | Spatial memory | voxel occupancy + colour, saved with the world | ✅ | unit tests |
 | Moving objects | none: people/cars/characters are fused as static geometry and corrupt SfM | ❌ | |
-| Game HUD / letterbox / overlays | none: a HUD is reconstructed as a floating slab | ❌ | |
-| Exposure / white-balance drift | none: per-frame colours are fused as-is | ❌ | |
+| Game HUD / letterbox / overlays | `video_prep.overlay_mask` (V2): static pixels with crisp fixed edges or touching the letterbox; masked out of SfM and of every fused pixel | ✅ | 8 tests; suite hud: 8,116 → 0 splats from HUD pixels, ATE 10.7 → 5.0 mm (STATUS §5e) |
+| Exposure / white-balance drift | `video_prep.exposure_gains` (V2): per-frame colour gains from SfM tracks (alternating medians, clipped samples dropped), divided out before depth and fusion | ✅ | 5 unit tests; suite exposure: gains 0.748–1.250 recovered (true 0.75–1.25), held-out PSNR 17.65 → 28.33 dB (STATUS §5e) |
 | Completion of unseen areas | the generic `expand` command can run on a saved world, but no video-aware planner and **no test on a captured world** | ❌ | |
 | Reconstructed vs generated labels | views carry `kind` (captured / holdout / generated) and every splat its `view_id`, but exports and viewer do not expose it | ❌ | |
 | Defect detection | QC: floaters, coverage, held-out fidelity; mesh repair removes small components and slivers | 🧪 | |
@@ -35,9 +35,9 @@ The pipeline is `orbis/pipelines/video.py: video_to_world`, run by `python -m or
 | Viewer | Spark-based `viewer.html` (orbit + W/S) and an own WebGL2 viewer with tours; no walk mode with collision | 🧪 | |
 | Modes | one generic `video2world` | ❌ gameplay / animation / game-ready / editable-scene | |
 
-**Benchmarks today:** one synthetic room (`benchmarks/synthetic.py`) with a smooth 24-frame camera track. No real video, no
-moving objects, no HUD, no stylized footage, no pure rotation, no scene cuts. A real-video benchmark with ground truth is
-needed before any quality claim.
+**Benchmarks:** the V1 suite (`benchmarks/run_video_suite.py`, STATUS §5e) runs nine ground-truth scenarios rendered by our
+own code: clean, moving object, HUD + letterbox, cel-shaded, pure rotation, scene cut, low texture, exposure flicker, blur and
+pauses. Still missing: real video with ground truth (TUM RGB-D, CC BY 4.0, not yet attempted), exteriors, water, mirrors.
 
 ## 2. Gaps against the owner's requirements
 
