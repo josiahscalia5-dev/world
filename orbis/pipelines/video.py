@@ -86,12 +86,13 @@ def run_sfm(frames: list[np.ndarray], work: Path, log=print):
         M[:3, :4] = im.cam_from_world().matrix()
         poses[fi] = np.linalg.inv(M)
         K = rec.cameras[im.camera_id].calibration_matrix()
-        uv, xyz = [], []
+        uv, xyz, pid = [], [], []
         for p2 in im.points2D:
             if p2.has_point3D():
                 uv.append(p2.xy)
                 xyz.append(rec.points3D[p2.point3D_id].xyz)
-        sparse[fi] = (np.array(uv).reshape(-1, 2), np.array(xyz).reshape(-1, 3))
+                pid.append(p2.point3D_id)
+        sparse[fi] = (np.array(uv).reshape(-1, 2), np.array(xyz).reshape(-1, 3), np.array(pid, np.int64))
     pts = np.array([p.xyz for p in rec.points3D.values()])
     cols = np.array([p.color for p in rec.points3D.values()]) / 255.0
     return poses, np.asarray(K, np.float64), sparse, pts, cols
@@ -135,7 +136,7 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
     # world frame := first registered camera (OpenCV), as everywhere else in orbis
     T0 = np.linalg.inv(poses[ids[0]])
     poses = {i: T0 @ poses[i] for i in ids}
-    sparse = {i: (uv, xyz @ T0[:3, :3].T + T0[:3, 3]) for i, (uv, xyz) in sparse.items()}
+    sparse = {i: (uv, xyz @ T0[:3, :3].T + T0[:3, 3], pid) for i, (uv, xyz, pid) in sparse.items()}
     geo = models.get("geometry")
     fov_x = float(np.degrees(2 * np.arctan(0.5 * W / K[0, 0])))
     preds, ratios = {}, []
@@ -144,7 +145,7 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
             r = geo(frames[i], fov_x=fov_x, resolution_level=s.geometry_resolution_level)
             preds[i] = r
             cam = Camera(K, poses[i], W, H)
-            uv, xyz = sparse[i]
+            uv, xyz, _ = sparse[i]
             if len(uv) < 10:
                 continue
             _, z = cam.project(xyz)
@@ -158,8 +159,8 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
     for i in ids:
         poses[i] = poses[i].copy()
         poses[i][:3, 3] *= metric
-        uv, xyz = sparse[i]
-        sparse[i] = (uv, xyz * metric)
+        uv, xyz, pid = sparse[i]
+        sparse[i] = (uv, xyz * metric, pid)
     pts = pts @ T0[:3, :3].T + T0[:3, 3]
     pts *= metric
 
@@ -169,7 +170,7 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
     for i in ids:
         cam = Camera(K, poses[i], W, H)
         r = preds[i]
-        uv, xyz = sparse[i]
+        uv, xyz, _ = sparse[i]
         sp = np.full((H, W), np.nan)
         if len(uv):
             _, z = cam.project(xyz)

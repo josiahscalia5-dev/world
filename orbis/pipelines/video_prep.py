@@ -271,3 +271,75 @@ def overlay_mask(frames: list[np.ndarray]) -> OverlayMask:
         r = 2 * OVERLAY_DILATE + 1
         keep = cv2.dilate(keep.astype(np.uint8), np.ones((r, r), np.uint8)) > 0
     return OverlayMask(keep, (top, bottom, left, right), float(keep.mean()))
+
+
+# ---- exposure normalization from SfM tracks --------------------------------------------------------------
+
+EXPOSURE_RANGE = (8, 247)  # samples with any channel outside are clipped or noise: dropped
+EXPOSURE_ITERS, EXPOSURE_MIN_SAMPLES = 8, 20
+
+
+def _group_median(values: np.ndarray, groups: np.ndarray, n_groups: int) -> np.ndarray:
+    order = np.argsort(groups, kind="stable")
+    g, v = groups[order], values[order]
+    cuts = np.flatnonzero(np.diff(g)) + 1
+    out = np.zeros((n_groups, values.shape[1]))
+    for ids, chunk in zip(np.split(g, cuts), np.split(v, cuts)):
+        if len(ids):
+            out[ids[0]] = np.median(chunk, axis=0)
+    return out
+
+
+def exposure_gains(frames: list[np.ndarray], sparse: dict) -> np.ndarray:
+    """Per-frame colour gains (n_frames, 3) from SfM tracks, with median log gain 0 per channel.
+
+    Every observation of a 3D point samples the 3x3 mean colour around its pixel. log colour = log albedo + log
+    gain is solved by alternating medians over points and frames. Points seen in only one frame carry no
+    information and are dropped; frames with fewer than 20 usable samples keep gain 1."""
+    n = len(frames)
+    fs, ps, cs = [], [], []
+    for fi, obs in sparse.items():
+        uv, _, pid = obs
+        if len(uv) == 0:
+            continue
+        img = frames[fi].astype(np.float32)
+        box = cv2.blur(img, (3, 3), borderType=cv2.BORDER_REFLECT)
+        H, W = img.shape[:2]
+        x = np.clip(np.floor(uv[:, 0]).astype(int), 0, W - 1)
+        y = np.clip(np.floor(uv[:, 1]).astype(int), 0, H - 1)
+        c = box[y, x]
+        ok = np.all((c >= EXPOSURE_RANGE[0]) & (c <= EXPOSURE_RANGE[1]), axis=1)
+        fs.append(np.full(int(ok.sum()), fi))
+        ps.append(np.asarray(pid)[ok])
+        cs.append(c[ok])
+    gains = np.ones((n, 3))
+    if not fs:
+        return gains
+    f, p, logc = np.concatenate(fs), np.concatenate(ps), np.log(np.concatenate(cs).astype(np.float64))
+    for _ in range(2):  # dropping frames can leave points seen once, and the reverse
+        multi = np.bincount(np.unique(np.stack([p, f], 1), axis=0)[:, 0])[p] >= 2 if len(p) else np.zeros(0, bool)
+        f, p, logc = f[multi], p[multi], logc[multi]
+        enough = np.bincount(f, minlength=n)[f] >= EXPOSURE_MIN_SAMPLES if len(f) else np.zeros(0, bool)
+        f, p, logc = f[enough], p[enough], logc[enough]
+    if len(f) == 0:
+        return gains
+    _, pi = np.unique(p, return_inverse=True)
+    log_g = np.zeros((n, 3))
+    for _ in range(EXPOSURE_ITERS):
+        log_a = _group_median(logc - log_g[f], pi, int(pi.max()) + 1)
+        log_g = _group_median(logc - log_a[pi], f, n)
+    solved = np.unique(f)
+    log_g[solved] -= np.median(log_g[solved], axis=0)
+    gains[solved] = np.exp(log_g[solved])
+    return gains
+
+
+def apply_gains(frames: list[np.ndarray], gains: np.ndarray) -> list[np.ndarray]:
+    """Divide each frame by its gain: every frame then has the median exposure."""
+    out = []
+    for img, g in zip(frames, gains):
+        if np.allclose(g, 1.0):
+            out.append(img)
+            continue
+        out.append(np.clip(np.round(img.astype(np.float32) / np.asarray(g, np.float32)), 0, 255).astype(np.uint8))
+    return out
