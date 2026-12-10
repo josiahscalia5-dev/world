@@ -343,3 +343,43 @@ def apply_gains(frames: list[np.ndarray], gains: np.ndarray) -> list[np.ndarray]
             continue
         out.append(np.clip(np.round(img.astype(np.float32) / np.asarray(g, np.float32)), 0, 255).astype(np.uint8))
     return out
+
+
+# ---- the preparation step of video_to_world ---------------------------------------------------------------
+
+
+@dataclass
+class VideoPrep:
+    keyframes: bool = True  # keyframe selection: blur, pauses, cuts, even spacing over the camera motion
+    overlay: bool = True  # static overlays (HUD, letterbox) never become scene
+    exposure: bool = True  # per-frame gains from SfM tracks, divided out before depth and fusion
+    candidates_per_frame: int = 4  # a video is sampled at max_frames x this, then keyframes are selected
+
+
+def prepare_frames(frames: list[np.ndarray], prep: VideoPrep, max_frames: int,
+                   log=print) -> tuple[list[np.ndarray], list[int], np.ndarray | None, dict]:
+    """Frames to reconstruct, their numbers in the input, the overlay mask (or None) and a report.
+
+    An edited video can show several places; SfM cannot join them, so only the segment with the most keyframes
+    is reconstructed and the log says so."""
+    n = len(frames)
+    info: dict = {"input_frames": n, "overlay_area": 0.0, "letterbox": [0, 0, 0, 0]}
+    mask = None
+    if prep.overlay:
+        ov = overlay_mask(frames)
+        info.update(overlay_area=round(ov.area_frac, 4), letterbox=[int(v) for v in ov.letterbox])
+        mask = ov.mask if ov.mask.any() else None
+    if prep.keyframes:
+        sel = select_keyframes(frames, max_frames, ignore=mask)
+        per_seg = [[i for i in sel.indices if seg[0] <= i <= seg[-1]] for seg in sel.segments]
+        best = max(range(len(per_seg)), key=lambda k: len(per_seg[k]))
+        keep = per_seg[best] if per_seg[best] else sel.indices
+        if len(sel.segments) > 1:
+            log(f"[prep] {len(sel.segments)} segments (cuts before frames {[s[0] for s in sel.segments[1:]]}); "
+                f"reconstructing segment {best + 1}, frames {sel.segments[best][0]}-{sel.segments[best][-1]} "
+                f"({len(keep)} keyframes): SfM cannot join different places")
+        info.update(keyframes=keep, segments=[[s[0], s[-1]] for s in sel.segments], rejected=sel.rejected)
+    else:
+        keep = sorted(set(np.linspace(0, n - 1, min(n, max_frames)).round().astype(int).tolist()))
+    log(f"[prep] {len(keep)}/{n} frames kept; overlay {info['overlay_area'] * 100:.1f} % of the frame")
+    return [frames[i] for i in keep], keep, mask, info

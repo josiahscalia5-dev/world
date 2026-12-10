@@ -93,7 +93,7 @@ class Engine:
     def run(self, kind: str, out_dir: str, *, prompt: str = "", image: str | np.ndarray | None = None,
             video: str | None = None, steps: int | None = None, seed: int = 0, frames: int = 24,
             evaluate: bool = True, export: bool = True, world=None, dry_run: bool = False,
-            complete: bool = True) -> dict:
+            complete: bool = True, prep: bool = True) -> dict:
         from .export.exporters import export_all
         from .qc.metrics import evaluate as qc_eval, quality_gate
 
@@ -126,7 +126,9 @@ class Engine:
                                              log=self.log, stage=self.stage, complete=complete)
             elif kind == "video2world":
                 from .pipelines.video import video_to_world
-                world = video_to_world(video, self.models, s, max_frames=frames, log=self.log, stage=self.stage)
+                from .pipelines.video_prep import VideoPrep
+                world = video_to_world(video, self.models, s, max_frames=frames, log=self.log, stage=self.stage,
+                                       prep=VideoPrep() if prep else None)
             elif kind == "expand":
                 from .pipelines.generate import expand_world
                 from .planner.scene_planner import ScenePlan

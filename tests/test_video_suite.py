@@ -204,3 +204,30 @@ def test_cli_writes_results_after_every_scenario(monkeypatch, tmp_path):
     suite.main(["--scenarios", "clean,hud", "--out", str(out), "--frames", "4"])
     data = json.loads(out.read_text())
     assert seen == ["clean", "hud"] and set(data["scenarios"]) == {"clean", "hud"}
+
+
+def test_reference_frames_show_the_scene_without_overlay_flicker_or_blur():
+    hud = build("hud", n=8, width=160, height=120)
+    m = hud.masks["hud"][0]
+    assert all(not np.array_equal(f[m], r[m]) and np.array_equal(f[~m], r[~m]) for f, r in zip(hud.frames, hud.reference))
+    clean = build("clean", n=8, width=160, height=120)
+    assert all(np.array_equal(a, b) for a, b in zip(build("exposure", n=8, width=160, height=120).reference, clean.frames))
+    bd = build("blur_dup", n=24, width=160, height=120)
+    i = bd.notes["blurred"][0]
+    assert np.array_equal(bd.reference[i], build("clean", n=24, width=160, height=120).frames[i])
+
+
+def test_reference_psnr_ignores_masked_pixels_and_a_global_gain(monkeypatch):
+    sc = _tiny_scenario()  # HUD = the top 10 rows
+    world, _ = _perfect_world(sc.cams)
+    world.meta["holdout_views"] = [1, 3]
+
+    def render(gaussians, cam):
+        vid = next(v.id for v in world.views if v.camera is cam)
+        img = sc.frames[vid].astype(np.float64) / 255 * 0.8  # a darker but otherwise exact rendering
+        img[:10] = 1.0  # wrong where the HUD is
+        return img, None, np.ones(img.shape[:2])
+
+    monkeypatch.setattr(suite, "render_gaussians", render)
+    assert suite.holdout_reference_psnr(world, sc.frames, sc.masks) > 40
+    assert suite.holdout_reference_psnr(world, sc.frames, {}) < 30  # the HUD rows count without the mask

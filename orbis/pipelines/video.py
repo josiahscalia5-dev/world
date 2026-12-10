@@ -24,10 +24,14 @@ from ..geometry.mesh_ops import repair_mesh
 from ..geometry.tsdf import TSDFVolume
 from ..memory.spatial_memory import SpatialMemory
 from ..world import LABEL_NONE, View, World
+from .video_prep import VideoPrep, apply_gains, exposure_gains, prepare_frames
 
 
-def load_frames(src: str, max_frames: int = 24, max_side: int = 640) -> list[np.ndarray]:
+def load_frames(src: str, max_frames: int = 24, max_side: int = 640, candidates: int | None = None) -> list[np.ndarray]:
+    """Frames sampled evenly from a video file or a folder of images; with `candidates`, max_frames x candidates
+    of them, for keyframe selection to choose from."""
     p = Path(src)
+    max_frames = max_frames * (candidates or 1)
     imgs = []
     if p.is_dir():
         files = sorted([f for f in p.iterdir() if f.suffix.lower() in (".png", ".jpg", ".jpeg")])
@@ -72,7 +76,8 @@ def pick_sfm_model(recs: dict):
     return max(ok, key=lambda r: (r.num_reg_images(), r.num_points3D()))
 
 
-def run_sfm(frames: list[np.ndarray], work: Path, log=print):
+def run_sfm(frames: list[np.ndarray], work: Path, log=print, mask: np.ndarray | None = None):
+    """COLMAP SfM on the frames. `mask` (H, W; True = overlay) keeps features out of static overlays."""
     import pycolmap
     img_dir = work / "images"
     img_dir.mkdir(parents=True, exist_ok=True)
@@ -81,6 +86,13 @@ def run_sfm(frames: list[np.ndarray], work: Path, log=print):
     db = work / "db.db"
     reader = pycolmap.ImageReaderOptions()
     reader.camera_model = "PINHOLE"
+    if mask is not None:  # COLMAP's convention: masks/<image file name>.png, black = no features
+        mdir = work / "masks"
+        mdir.mkdir(parents=True, exist_ok=True)
+        m = Image.fromarray(np.where(mask, 0, 255).astype(np.uint8))
+        for i in range(len(frames)):
+            m.save(mdir / f"{i:04d}.png.png")
+        reader.mask_path = str(mdir)
     pycolmap.extract_features(db, img_dir, camera_mode=pycolmap.CameraMode.SINGLE, reader_options=reader,
                               device=pycolmap.Device.cpu)
     if len(frames) <= 40:
@@ -136,19 +148,33 @@ def correct_depth_with_sparse(depth: np.ndarray, valid: np.ndarray, uv: np.ndarr
 
 def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int = 6, tsdf_dim: int = 192,
                    log=print, stage=None, frames: list[np.ndarray] | None = None,
-                   depth_field: bool = False) -> World:
+                   depth_field: bool = False, prep: VideoPrep | None = None) -> World:
+    """With `prep` (video_prep.VideoPrep), frames are prepared first: keyframes (blur, pauses, cuts), static
+    overlays masked out of SfM and of every fused pixel, and per-frame exposure divided out after SfM. View ids
+    stay the input frame numbers."""
     from .generate import _null
     st = stage or (lambda name: _null())
     if frames is None:
-        frames = load_frames(src, max_frames)
+        frames = load_frames(src, max_frames, candidates=prep.candidates_per_frame if prep and prep.keyframes else None)
+    fid = list(range(len(frames)))  # input frame number of each frame we reconstruct
+    overlay, prep_info = None, None
+    if prep is not None:
+        with st("video:prep"):
+            frames, fid, overlay, prep_info = prepare_frames(frames, prep, max_frames, log)
     H, W = frames[0].shape[:2]
     work = Path(tempfile.mkdtemp(prefix="orbis_sfm_"))
     try:
         with st("sfm"):
-            poses, K, sparse, pts, cols = run_sfm(frames, work, log)
+            poses, K, sparse, pts, cols = run_sfm(frames, work, log, mask=overlay)
     finally:
         shutil.rmtree(work, ignore_errors=True)
     ids = sorted(poses)
+    if prep is not None and prep.exposure:
+        gains = exposure_gains(frames, sparse)
+        frames = apply_gains(frames, gains)
+        prep_info["exposure_gain_range"] = [round(float(gains.min()), 4), round(float(gains.max()), 4)]
+        log(f"[prep] exposure gains {gains.min():.3f}-{gains.max():.3f} divided out")
+    scene = np.ones((H, W), bool) if overlay is None else ~overlay
     # world frame := first registered camera (OpenCV), as everywhere else in orbis
     T0 = np.linalg.inv(poses[ids[0]])
     poses = {i: T0 @ poses[i] for i in ids}
@@ -198,7 +224,7 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
         if depth_field and len(uv):
             d, finfo = correct_depth_with_sparse(d, r.valid & np.isfinite(d), uv, z)
             fit = {**fit, "field": finfo}
-        aligned[i] = (d, r.valid & np.isfinite(d), fit)
+        aligned[i] = (d, r.valid & np.isfinite(d) & scene, fit)
     if depth_field:
         fi = [aligned[i][2]["field"] for i in ids if aligned[i][2].get("field", {}).get("ok")]
         if fi:
@@ -209,6 +235,8 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
     else:
         world_field = {"frames_corrected": 0}
     world.meta["depth_field"] = world_field
+    if prep_info is not None:
+        world.meta["video_prep"] = prep_info
     # multi-view consistency filter (neighbouring frames must agree within 5%)
     holdout = set(ids[holdout_every // 2::holdout_every]) if holdout_every else set()
     fuse_ids = [i for i in ids if i not in holdout]
@@ -254,7 +282,7 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
         ins = (z > 0) & (uv[:, 0] >= 0) & (uv[:, 1] >= 0) & (uv[:, 0] < W) & (uv[:, 1] < H)
         upd = ins & (z < bestd)
         best[upd], bestd[upd] = i, z[upd]
-    mesh.face_view = best
+    mesh.face_view = np.asarray(fid, np.int32)[best]
     world.mesh = mesh
     with st("fusion:gaussians"):
         gs = []
@@ -263,7 +291,7 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
             cam = Camera(K, poses[i], W, H)
             d = aligned[i][0]
             P = depth_to_points(np.where(consistent[i], d, 1.0), cam)
-            gs.append(gaussians_from_rgbd(P, frames[i], consistent[i], cam, view_id=i, stride=2, sigma_scale=s.gauss_sigma, label=LABEL_NONE))
+            gs.append(gaussians_from_rgbd(P, frames[i], consistent[i], cam, view_id=fid[i], stride=2, sigma_scale=s.gauss_sigma, label=LABEL_NONE))
             foot.append(np.median(d[consistent[i]]) / K[0, 0] * 2 if consistent[i].any() else 0.01)
         g = GaussianCloud.concat(gs)
         vox = float(np.median(foot)) * 1.5
@@ -277,8 +305,8 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
         d, valid, fit = aligned[i]
         kind = "captured" if i in fuse_ids else "holdout"
         cam = Camera(K, poses[i], W, H)
-        world.views.append(View(i, cam, frames[i], d, valid, kind, "", {"align": fit}))
+        world.views.append(View(fid[i], cam, frames[i], d, valid, kind, "", {"align": fit}))
         if i in fuse_ids:
             world.memory.integrate(np.where(consistent[i], d, np.inf), consistent[i], cam, frames[i], sky=np.zeros_like(valid))
-    world.meta["holdout_views"] = sorted(holdout)
+    world.meta["holdout_views"] = sorted(fid[i] for i in holdout)
     return world

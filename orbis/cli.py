@@ -28,7 +28,9 @@ def main(argv=None):
     p = sub.add_parser("text2world"); p.add_argument("prompt"); common(p, None)
     p = sub.add_parser("image2world"); p.add_argument("image"); p.add_argument("--prompt", default=""); common(p, 0)
     p = sub.add_parser("video2world"); p.add_argument("video", help="video file or folder of frames")
-    p.add_argument("--frames", type=int, default=24); common(p, 0)
+    p.add_argument("--frames", type=int, default=24)
+    p.add_argument("--no-prep", action="store_true", help="skip frame preparation (keyframes, HUD/letterbox masks, exposure normalization)")
+    common(p, 0)
     p = sub.add_parser("expand"); p.add_argument("world", help="saved world dir"); common(p, 4)
 
     p = sub.add_parser("edit", help="edit a saved world")
@@ -74,7 +76,7 @@ def main(argv=None):
         elif a.cmd == "image2world":
             r = eng.run("image2world", a.out, image=a.image, prompt=a.prompt, **kw)
         elif a.cmd == "video2world":
-            r = eng.run("video2world", a.out, video=a.video, frames=a.frames, **kw)
+            r = eng.run("video2world", a.out, video=a.video, frames=a.frames, prep=not a.no_prep, **kw)
         else:
             from .world import World
             r = eng.run("expand", a.out, world=World.load(a.world), **kw)

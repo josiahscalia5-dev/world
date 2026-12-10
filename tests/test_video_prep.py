@@ -183,3 +183,131 @@ def test_apply_gains_divides_out_the_exposure():
     out = apply_gains(frames, np.array([[1.0, 1.0, 1.0], [2.0, 2.0, 2.0]]))
     assert np.array_equal(out[0], frames[0])
     assert np.abs(out[1].astype(int) - np.round(frames[1] / 2.0)).max() <= 1
+
+
+# ---- Task 7: preparation wired into video_to_world (SfM and geometry replaced by ground truth) -------
+
+from pathlib import Path
+from types import SimpleNamespace
+
+import pycolmap
+from PIL import Image
+
+import orbis.pipelines.video as video
+from benchmarks.run_video_suite import count_hud_gaussians
+from benchmarks.video_scenarios import Scenario
+from orbis.config import Config
+from orbis.geometry.backproject import depth_to_points
+from orbis.pipelines.video_prep import VideoPrep
+
+
+class _GroundTruth:
+    """Stands in for COLMAP and the geometry model: answers with the scenario's exact cameras and depths for
+    whichever scenario frame it is shown (frames may be subsampled or exposure-normalized by then)."""
+
+    def __init__(self, sc):
+        self.sc = sc
+        self.stack = np.stack([f.astype(np.float32) for f in sc.frames])
+        self.sfm_frames = None
+
+    def which(self, frame):
+        return int(np.argmin(np.abs(self.stack - frame.astype(np.float32)).mean(axis=(1, 2, 3))))
+
+    def run_sfm(self, frames, work, log=print, mask=None):
+        self.sfm_frames = [self.which(f) for f in frames]
+        rng = np.random.default_rng(0)
+        poses, sparse, pts = {}, {}, []
+        for i, o in enumerate(self.sfm_frames):
+            cam, d = self.sc.cams[o], self.sc.depths[o]
+            ok = np.isfinite(d) if mask is None else np.isfinite(d) & ~mask
+            ys, xs = np.nonzero(ok)
+            k = rng.choice(len(ys), 300, replace=False)
+            P = depth_to_points(np.where(np.isfinite(d), d, 1.0), cam)[ys[k], xs[k]]
+            poses[i] = cam.c2w.copy()
+            sparse[i] = (np.stack([xs[k] + 0.5, ys[k] + 0.5], 1), P, np.arange(300) + 1000 * o)
+            pts.append(P)
+        P = np.concatenate(pts)
+        return poses, self.sc.cams[0].K.copy(), sparse, P, np.full((len(P), 3), 0.5)
+
+    def geometry(self, frame, fov_x=None, resolution_level=None):
+        d = self.sc.depths[self.which(frame)]
+        return SimpleNamespace(depth=np.where(np.isfinite(d), d, np.inf).astype(np.float32), valid=np.isfinite(d))
+
+
+def _reconstruct(monkeypatch, sc, prep, log=lambda *a: None):
+    gt = _GroundTruth(sc)
+    monkeypatch.setattr(video, "run_sfm", gt.run_sfm)
+    world = video.video_to_world(sc.name, SimpleNamespace(get=lambda name: gt.geometry), Config().settings,
+                                 frames=sc.frames, log=log, prep=prep)
+    return world, gt
+
+
+def test_overlay_pixels_never_become_geometry(monkeypatch):
+    sc = build("hud", n=12, width=W, height=H)
+    without, _ = _reconstruct(monkeypatch, sc, prep=None)
+    assert count_hud_gaussians(without, sc.masks["hud"]) > 0  # the HUD is lifted into the room without prep
+    world, _ = _reconstruct(monkeypatch, sc, prep=VideoPrep())
+    assert count_hud_gaussians(world, sc.masks["hud"]) == 0
+    meta = world.meta["video_prep"]
+    bar = int(round(0.08 * H))
+    assert meta["overlay_area"] > 0.15 and meta["letterbox"][:2] == [bar, bar]
+
+
+def test_sfm_masks_are_written(monkeypatch, tmp_path):
+    seen = {}
+
+    def extract(db, img_dir, camera_mode=None, reader_options=None, device=None, **kw):
+        seen["mask_path"] = reader_options.mask_path
+
+    monkeypatch.setattr(pycolmap, "extract_features", extract)
+    monkeypatch.setattr(pycolmap, "match_exhaustive", lambda *a, **k: None)
+    monkeypatch.setattr(pycolmap, "incremental_mapping", lambda *a, **k: {})
+    mask = np.zeros((H, W), bool)
+    mask[:20] = True
+    mask[100:110, 50:90] = True
+    with pytest.raises(RuntimeError):
+        video.run_sfm([np.full((H, W, 3), 128, np.uint8)] * 3, tmp_path, log=lambda *a: None, mask=mask)
+    assert Path(seen["mask_path"]) == tmp_path / "masks"
+    for i in range(3):  # COLMAP's convention: <image file name>.png, black = no features
+        m = np.asarray(Image.open(tmp_path / "masks" / f"{i:04d}.png.png"))
+        assert np.array_equal(m == 0, mask)
+
+
+def test_cut_reconstructs_the_largest_segment_and_says_so(monkeypatch):
+    full = build("cut", n=12, width=W, height=H)  # frames 0-5 in room A, 6-11 in room B
+    keep = list(range(9))  # six frames of room A, three of room B
+    sc = Scenario("cut", [full.frames[i] for i in keep], [full.cams[i] for i in keep], [full.depths[i] for i in keep])
+    logs = []
+    world, gt = _reconstruct(monkeypatch, sc, prep=VideoPrep(), log=logs.append)
+    assert gt.sfm_frames == [0, 1, 2, 3, 4, 5]
+    assert any("segment" in m for m in logs)
+    assert sorted(v.id for v in world.views) == [0, 1, 2, 3, 4, 5]
+
+
+def test_view_ids_stay_the_input_frame_numbers_after_keyframe_selection(monkeypatch):
+    sc = build("blur_dup", n=24, width=W, height=H)
+    world, gt = _reconstruct(monkeypatch, sc, prep=VideoPrep())
+    ids = sorted(v.id for v in world.views)
+    assert set(ids).isdisjoint(sc.notes["blurred"] + sc.notes["duplicates"])
+    assert ids == sorted(gt.sfm_frames) and set(world.gaussians.view_id.tolist()) <= set(ids)
+
+
+def test_video2world_prepares_frames_unless_told_not_to(monkeypatch, tmp_path):
+    import orbis.orchestrator as orchestrator
+    from orbis import cli
+
+    calls = []
+
+    class FakeEngine:
+        def __init__(self, cfg):
+            pass
+
+        def run(self, kind, out, **kw):
+            calls.append((kind, kw))
+            return {"job_id": "j", "status": "ok"}
+
+    monkeypatch.setattr(orchestrator, "Engine", FakeEngine)
+    cli.main(["video2world", "clip.mp4", "--out", str(tmp_path)])
+    cli.main(["video2world", "clip.mp4", "--out", str(tmp_path), "--no-prep"])
+    assert [k for k, _ in calls] == ["video2world", "video2world"]
+    assert calls[0][1]["prep"] is True and calls[1][1]["prep"] is False

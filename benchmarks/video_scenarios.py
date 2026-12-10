@@ -30,6 +30,7 @@ class Scenario:
     depths: list[np.ndarray]
     masks: dict[str, list[np.ndarray]] = field(default_factory=dict)  # "dynamic", "hud": True = not static scene
     notes: dict = field(default_factory=dict)  # what was applied (box positions, cut index, gains, ...)
+    reference: list[np.ndarray] | None = None  # what the scene looks like: frames before HUD, flicker or blur
 
 
 def _concat(meshes: list[MeshData]) -> MeshData:
@@ -56,7 +57,7 @@ def _moving_object(n, w, h):
         dyn.append(mask & (fid >= room.n_faces))
         los.append(lo.tolist())
     return Scenario("moving_object", frames, cams, depths, {"dynamic": dyn},
-                    {"box_lo": los, "box_size": size.tolist()})
+                    {"box_lo": los, "box_size": size.tolist()}, reference=frames)
 
 
 def _hud_mask(w, h) -> tuple[np.ndarray, np.ndarray]:
@@ -112,7 +113,7 @@ def build(name: str, n: int = 24, width: int = 480, height: int = 360) -> Scenar
         cams = [Camera.from_fov(70.0, width, height, yaw_pitch_pose([0, 0, 0], yaw, 0))
                 for yaw in np.linspace(-50, 50, n)]
         frames, depths = render_sequence(make_room(0), cams)
-        return Scenario(name, frames, cams, depths, notes={"yaw_span_deg": 100})
+        return Scenario(name, frames, cams, depths, notes={"yaw_span_deg": 100}, reference=frames)
     cams = camera_track(n, width, height)
     if name == "cut":
         k = n // 2
@@ -120,12 +121,13 @@ def build(name: str, n: int = 24, width: int = 480, height: int = 360) -> Scenar
         b.colors = b.colors[:, [2, 0, 1]].copy()  # a different place: other size, layout scale and palette
         fa, da = render_sequence(a, cams[:k])
         fb, db = render_sequence(b, cams[k:])
-        return Scenario(name, fa + fb, cams, da + db, notes={"cut_index": k})
+        return Scenario(name, fa + fb, cams, da + db, notes={"cut_index": k}, reference=fa + fb)
     texture = {"cel": "flat", "lowtex": "low"}.get(name, "noise")
     frames, depths = render_sequence(make_room(0, texture=texture), cams)
-    sc = Scenario(name, frames, cams, depths)
-    if name == "cel":
+    sc = Scenario(name, list(frames), cams, depths, reference=list(frames))
+    if name == "cel":  # the outlines are the look of cel animation: part of the reference
         sc.frames = [_outlines(f, d) for f, d in zip(frames, depths)]
+        sc.reference = sc.frames
     elif name == "hud":
         over, mask = _hud_mask(width, height)
         sc.frames = [np.where(mask[..., None], over, f) for f in frames]

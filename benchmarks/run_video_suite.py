@@ -3,7 +3,8 @@
 Usage:  python -I benchmarks/run_video_suite.py --scenarios all --out results/video_suite.json [--prep] [--frames 24]
 
 Per scenario: status "ok" or "failed" (a pipeline failure is recorded with its error text, never raised),
-seconds, the reconstruction metrics of benchmarks/video_metrics.py, held-out-view PSNR and two leak counts:
+seconds, the reconstruction metrics of benchmarks/video_metrics.py, held-out-view PSNR (also against the
+scene's reference frames, outside HUD and moving-object masks: holdout_ref_psnr) and two leak counts:
   hud_gaussians    splats whose source pixel lies in the scenario's HUD mask (the overlay baked into the world)
   ghost_gaussians  splats inside the moving object's swept volume (axis-aligned bounds of every position it
                    took), padded 5 cm on the sides and top. The bottom is not padded: the object stands 5 cm
@@ -25,6 +26,7 @@ import numpy as np  # noqa: E402
 
 from benchmarks.video_metrics import align_to_gt, reconstruction_metrics  # noqa: E402
 from benchmarks.video_scenarios import SCENARIOS, build  # noqa: E402
+from orbis.geometry.raster import render_gaussians  # noqa: E402
 from orbis.pipelines.video import video_to_world  # noqa: E402
 
 GHOST_PAD_M = 0.05
@@ -64,6 +66,31 @@ def count_ghost_gaussians(world, cams, box_lo, box_size, pad: float = GHOST_PAD_
     return int(np.all((P >= lo_p) & (P <= hi_p), 1).sum())
 
 
+def holdout_reference_psnr(world, reference, masks: dict) -> float | None:
+    """PSNR of the splat render at every held-out view against what the scene really looks like there (the
+    scenario's reference frame: no HUD, flicker or blur), outside the HUD and moving-object masks, after one
+    least-squares gain per colour channel for the whole world (a world's exposure has no absolute reference).
+    Comparable between runs with and without frame preparation, unlike PSNR against the world's own frames."""
+    ids = world.meta.get("holdout_views", [])
+    if not ids or reference is None:
+        return None
+    rend, refs = [], []
+    for vid in ids:
+        v = world.view(vid)
+        rgb = render_gaussians(world.gaussians, v.camera)[0]
+        ref = reference[vid].astype(np.float64) / 255.0
+        keep = np.ones(ref.shape[:2], bool)
+        for key in ("hud", "dynamic"):
+            if key in masks:
+                keep &= ~masks[key][vid]
+        rend.append(np.asarray(rgb, np.float64)[keep])
+        refs.append(ref[keep])
+    R, G = np.concatenate(rend), np.concatenate(refs)
+    gain = (R * G).sum(0) / np.maximum((R * R).sum(0), 1e-12)
+    mse = float(np.mean((np.clip(R * gain, 0, 1) - G) ** 2))
+    return round(10 * np.log10(1.0 / max(mse, 1e-12)), 2)
+
+
 def run_scenario(name: str, models, settings, prep=None, n: int = 24) -> dict:
     t0 = time.time()
     res = {"scenario": name, "frames": n}
@@ -84,6 +111,8 @@ def run_scenario(name: str, models, settings, prep=None, n: int = 24) -> dict:
         qc = evaluate(world)
         res["holdout"] = {k: v for k, v in qc.get("holdout", {}).items() if k.endswith("_mean")}
         res["fidelity_psnr_mean"] = qc.get("fidelity", {}).get("psnr_mean")
+        res["holdout_ref_psnr"] = holdout_reference_psnr(world, sc.reference, sc.masks)
+        res["video_prep"] = world.meta.get("video_prep")
     except Exception as e:  # the world exists but a metric could not be computed: keep what we have
         res["metrics_error"] = f"{type(e).__name__}: {e}"
     return res
@@ -101,8 +130,8 @@ def _jsonable(o):
 
 
 def _summary(results: dict) -> str:
-    cols = ("status", "registered", "pose_ate_rmse_m", "depth_absrel", "fscore@10cm", "hud_gaussians",
-            "ghost_gaussians", "seconds")
+    cols = ("status", "registered", "pose_ate_rmse_m", "depth_absrel", "fscore@10cm", "holdout_ref_psnr",
+            "hud_gaussians", "ghost_gaussians", "seconds")
     rows = [f"{'scenario':<14}" + "".join(f"{c:>17}" for c in cols)]
     for name, r in results.items():
         rows.append(f"{name:<14}" + "".join(f"{str(r.get(c, '-')):>17}" for c in cols))
