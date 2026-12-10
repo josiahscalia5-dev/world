@@ -1,0 +1,53 @@
+{
+ "frames": 24,
+ "prep": false,
+ "scenarios": {
+  "blur_dup": {
+   "scenario": "blur_dup",
+   "frames": 24,
+   "status": "ok",
+   "seconds": 130.4,
+   "notes": {
+    "blurred": [
+     1,
+     4,
+     7,
+     10,
+     19,
+     22
+    ],
+    "duplicates": [
+     13,
+     14,
+     15,
+     16
+    ]
+   },
+   "registered": 24,
+   "pose_ate_rmse_m": 0.0042,
+   "scale_error": 1.3008,
+   "sim3_scale": 2.3008,
+   "depth_absrel": 0.057,
+   "depth_delta1": 0.9942,
+   "chamfer_acc_m": 0.1305,
+   "chamfer_comp_m": 0.1054,
+   "fscore@5cm": 0.2632,
+   "fscore@10cm": 0.427,
+   "hud_gaussians": 0,
+   "ghost_gaussians": 0,
+   "gaussians": 197032,
+   "mesh_faces": 183757,
+   "holdout": {
+    "splat_psnr_mean": 27.0925,
+    "splat_ssim_mean": 0.8655,
+    "mesh_psnr_mean": 23.3325,
+    "mesh_ssim_mean": 0.8131,
+    "splat_cov_mean": 0.992,
+    "mesh_cov_mean": 0.986
+   },
+   "fidelity_psnr_mean": 27.3,
+   "holdout_ref_psnr": 24.77,
+   "video_prep": null
+  }
+ }
+}

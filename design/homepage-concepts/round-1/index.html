@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbis homepage concepts</title>
+<meta name="claude:search" content="A design review page presenting two homepage concepts for Orbis, an AI tool that builds explorable 3D worlds from text, photos and video. It shows a desktop and phone screenshot of each concept with links to open the live mock-ups, a recommendation, the shared brand identity (palette, Jost type, orb logo), notes on how each reference image was used, and what in the pictures is real. Design presentation, concept chooser, website redesign review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300..700&display=swap">
+<link rel="stylesheet" href="orbis.css">
+<style>
+/* LAYOUT  a design review laid out like a studio presentation board: title, then the two concepts side by side as
+           screenshot pairs (desktop with the phone resting on its corner), then the shared identity, how each reference
+           was used, what is real, and the next steps. Left-aligned, content up to 1240px. Phone: one column. */
+.wrap { width: min(1240px, 100%); margin: 0 auto; padding: 0 var(--gutter); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 76px; }
+.top .when { font-size: 14px; color: var(--ink-3); }
+.intro { padding: clamp(28px, 6vh, 64px) 0 clamp(28px, 5vh, 48px); }
+h1 { margin: 0; max-width: 18ch; font-weight: 500; font-size: clamp(36px, 4.6vw, 52px); line-height: 1.05; letter-spacing: -.03em; text-wrap: balance; }
+.lede { margin: 18px 0 0; max-width: 62ch; font-size: 18px; color: var(--ink-2); }
+
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 3vw, 40px); }
+.concept { display: flex; flex-direction: column; }
+.shot { position: relative; display: block; margin-bottom: 44px; border-radius: 18px; text-decoration: none; }
+.shot .desk { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 18px; box-shadow: 0 0 0 1px var(--line-2), 0 40px 60px -40px rgba(0, 0, 0, .95); }
+.shot .phone { position: absolute; right: 5%; bottom: -44px; width: 21%; aspect-ratio: 390 / 844; object-fit: cover; border-radius: 16px; box-shadow: 0 0 0 1px var(--line-2), 0 0 0 5px var(--ground), 0 26px 40px -18px rgba(0, 0, 0, .95); }
+.shot:hover .desk { box-shadow: 0 0 0 1px rgba(185, 219, 244, .5), 0 40px 60px -40px rgba(0, 0, 0, .95); }
+.meta { display: flex; align-items: center; min-height: 28px; gap: 14px; flex-wrap: wrap; font-size: 15px; color: var(--ink-3); }
+.pick { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px; border-radius: 999px; background: var(--day); color: var(--day-ink); font-size: 13px; font-weight: 500; }
+.concept h2 { margin: 10px 0 0; font-weight: 500; font-size: clamp(26px, 2.4vw, 32px); line-height: 1.1; letter-spacing: -.02em; }
+.concept p { margin: 12px 0 0; max-width: 58ch; color: var(--ink-2); }
+.concept ul { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; color: var(--ink-2); font-size: 16px; }
+.concept li { position: relative; padding-left: 22px; }
+.concept li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 9px; height: 2px; border-radius: 1px; background: var(--ink-3); }
+.concept .btn { align-self: flex-start; margin-top: 22px; }
+
+.why { margin-top: clamp(40px, 6vh, 64px); padding: 22px 26px; border-radius: 18px; background: var(--ground-2); box-shadow: inset 0 0 0 1px var(--line); max-width: 860px; }
+.why p { margin: 0; color: var(--ink-2); }
+.why b { font-weight: 500; color: var(--ink); }
+
+section { padding-top: clamp(56px, 9vh, 96px); }
+section > h2 { margin: 0; font-weight: 500; font-size: clamp(28px, 3vw, 38px); line-height: 1.08; letter-spacing: -.025em; }
+section > .sub { margin: 10px 0 0; max-width: 64ch; color: var(--ink-2); }
+
+.ident { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; margin-top: 28px; }
+.panel { padding: 26px; border-radius: 20px; background: var(--ground-2); box-shadow: inset 0 0 0 1px var(--line); }
+.panel h3 { margin: 0 0 16px; font-size: 16px; font-weight: 500; color: var(--ink-2); }
+.swatches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.sw { display: grid; align-content: start; gap: 8px; font-size: 14px; }
+.sw i { display: block; aspect-ratio: 1; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line-2); }
+.sw b { font-weight: 500; }
+.sw span { color: var(--ink-3); font-size: 13px; }
+.type { display: grid; gap: 4px; margin-top: 26px; }
+.type .big { font-size: clamp(34px, 3.6vw, 46px); font-weight: 500; letter-spacing: -.035em; line-height: 1.05; }
+.type .small { font-size: 15px; color: var(--ink-3); }
+.mark { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 22px; }
+.mark svg { width: 112px; height: 112px; color: var(--ink); }
+.mark p { margin: 0; color: var(--ink-2); }
+.orbrow { display: flex; align-items: center; gap: 16px; margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--line); }
+.orbrow .orb { width: 76px; height: 76px; flex: none; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px var(--line-2), 0 0 40px -6px rgba(185, 219, 244, .3); }
+.orbrow .orb img, .orbrow .orb video { width: 100%; height: 100%; object-fit: cover; }
+.orbrow p { margin: 0; font-size: 15px; color: var(--ink-2); }
+
+.refs { margin: 28px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.refs li { display: grid; grid-template-columns: minmax(150px, .32fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px 28px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.refs .n { font-weight: 500; }
+.refs .n span { display: block; font-weight: 400; font-size: 14px; color: var(--ink-3); }
+.refs p { margin: 0; color: var(--ink-2); font-size: 16px; }
+.refs p b { display: block; margin-bottom: 2px; font-size: 14px; font-weight: 500; color: var(--ink-3); }
+
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+.fact { padding: 22px 24px; border-radius: 18px; background: var(--ground-2); box-shadow: inset 0 0 0 1px var(--line); }
+.fact h3 { margin: 0; font-size: 18px; font-weight: 500; }
+.fact p { margin: 8px 0 0; color: var(--ink-2); font-size: 16px; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 12px; }
+
+.steps { margin: 28px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: s; }
+.steps li { counter-increment: s; padding: 22px 24px; border-radius: 18px; box-shadow: inset 0 0 0 1px var(--line-2); }
+.steps li::before { content: counter(s); display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 14px; border-radius: 50%; background: var(--surface-2); font-weight: 500; font-size: 15px; }
+.steps li:first-child::before { background: var(--day); color: var(--day-ink); }
+.steps h3 { margin: 0; font-size: 18px; font-weight: 500; }
+.steps p { margin: 8px 0 0; color: var(--ink-2); font-size: 16px; }
+
+footer { margin-top: clamp(56px, 9vh, 96px); padding: 22px 0 36px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-3); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+
+@media (max-width: 960px) {
+  .pair, .ident { grid-template-columns: minmax(0, 1fr); }
+  .pair { gap: 56px; }
+  .refs li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .refs .n { grid-column: 1 / -1; }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .top .when { display: none; }
+  .lede { font-size: 17px; }
+  .shot { margin-bottom: 36px; }
+  .shot .phone { width: 26%; bottom: -36px; border-radius: 12px; }
+  .swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mark svg { width: 80px; height: 80px; }
+  .refs li { grid-template-columns: minmax(0, 1fr); }
+  .facts { grid-template-columns: minmax(0, 1fr); }
+  .panel, .fact, .steps li { padding: 20px; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="16" cy="16" r="13" stroke-width="2"/><path d="M4.7 17.4h22.6" stroke-width="1.8"/><path d="M6.4 20.9h19.2" stroke-width="1.55"/><path d="M9.8 25.3h12.4" stroke-width="1.3"/></g></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <span class="brand"><svg aria-hidden="true"><use href="#mark"/></svg>Orbis</span>
+    <span class="when">Homepage design review, December 2026</span>
+  </header>
+
+  <div class="intro">
+    <h1>Two directions for the Orbis homepage</h1>
+    <p class="lede">Both share one new identity and differ in layout. Open each one to scroll, resize and try the prompt box. They are mock-ups: nothing on the live site has changed.</p>
+  </div>
+
+  <div class="pair">
+    <article class="concept">
+      <a class="shot" href="concept-a.html" aria-label="Open concept A">
+        <img class="desk" src="assets/shots/a-desk.jpg" alt="Concept A on a laptop: a centred headline, Describe a place. Step inside, with a round window showing a generated room set into the words, a compact prompt box and a perspective grid below.">
+        <img class="phone" src="assets/shots/a-phone.jpg" alt="Concept A on a phone, with the same headline and a compact prompt box.">
+      </a>
+      <div class="meta"><span>Concept A</span><span class="pick">My recommendation</span></div>
+      <h2>Step inside</h2>
+      <p>Follows the layout of your fourth image: an announcement bar, one centred column, a two-line headline and the prompt box as the first thing to use. Its dashboard would follow your fifth image.</p>
+      <ul>
+        <li>The round window in the headline is a live render of a real Orbis room.</li>
+        <li>A slider below shows the same room as geometry and as splats, so people see there is a real mesh underneath.</li>
+        <li>A plain table of what works today, what is in preview and what is planned.</li>
+      </ul>
+      <a class="btn btn-light" href="concept-a.html">Open concept A</a>
+    </article>
+
+    <article class="concept">
+      <a class="shot" href="concept-b.html" aria-label="Open concept B">
+        <img class="desk" src="assets/shots/b-desk.jpg" alt="Concept B on a laptop: a row of large tiles of a generated room, a grid of capability cards with status labels, and a compact prompt box docked at the bottom.">
+        <img class="phone" src="assets/shots/b-phone.jpg" alt="Concept B on a phone, with one large tile in view and the docked prompt box.">
+      </a>
+      <div class="meta"><span>Concept B</span></div>
+      <h2>Gallery and dock</h2>
+      <p>Follows your first three images: large media tiles first, one feature card and six capability cards, a daylight band with the build steps, and a compact prompt box docked at the bottom of every screen.</p>
+      <ul>
+        <li>Shows the work before the words, the way a creative tool's home does.</li>
+        <li>The prompt box is always in reach, wherever you scroll.</li>
+        <li>It needs a library of strong worlds to shine. Today it has one room, so the tiles repeat it.</li>
+      </ul>
+      <a class="btn btn-ghost" href="concept-b.html">Open concept B</a>
+    </article>
+  </div>
+
+  <div class="why">
+    <p><b>Why A.</b> It holds up with what Orbis makes today: it needs one great room, not a gallery, and every claim on it can be checked. It also gives the dashboard a clear model in your fifth image. If you like B's docked prompt box or the daylight band, either can join A's lower page.</p>
+  </div>
+
+  <section aria-labelledby="ident">
+    <h2 id="ident">One identity for the homepage and the app</h2>
+    <p class="sub">A dark, warm studio where the only light comes through windows into worlds. The daylight blue is kept for the one thing to press.</p>
+    <div class="ident">
+      <div class="panel">
+        <h3>Colour</h3>
+        <div class="swatches">
+          <div class="sw"><i style="background:#1b1612"></i><b>Umber</b><span>#1b1612 ground</span></div>
+          <div class="sw"><i style="background:#2a231d"></i><b>Walnut</b><span>#2a231d surfaces</span></div>
+          <div class="sw"><i style="background:#f4eee6"></i><b>Linen</b><span>#f4eee6 text</span></div>
+          <div class="sw"><i style="background:#9a8e81"></i><b>Stone</b><span>#9a8e81 quiet text</span></div>
+          <div class="sw"><i style="background:#b9dbf4"></i><b>Daylight</b><span>#b9dbf4 the action</span></div>
+        </div>
+        <div class="type">
+          <h3>Type</h3>
+          <span class="big">Describe a place. Step inside.</span>
+          <span class="small">Jost, one family in four sizes. Its round O echoes the orb. Free for commercial use (SIL Open Font License).</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Mark</h3>
+        <div class="mark">
+          <svg aria-hidden="true"><use href="#mark"/></svg>
+          <p>An orb with a horizon inside it: a window you can step through. It doubles as the Generate icon.</p>
+        </div>
+        <div class="orbrow">
+          <div class="orb"><video poster="assets/orb-poster.jpg" autoplay muted loop playsinline aria-label="A generated room turning slowly inside a round window"><source src="assets/orb.webm" type="video/webm"><source src="assets/orb.mp4" type="video/mp4"></video></div>
+          <p>Filled with a real world, the orb becomes the hero picture: a 4-second loop rendered from the same room, 35 KB.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="refs">
+    <h2 id="refs">What I took from your five images</h2>
+    <p class="sub">Layouts, spacing and proportions follow the references closely. Colours, type, logo, icons, pictures and words are Orbis's own.</p>
+    <ul class="refs">
+      <li><div class="n">Image 1<span>Higgsfield, image page</span></div><p><b>Used</b>A composer docked at the bottom with mode chips and one large generate button.</p><p><b>Where</b>Concept B's dock, made slimmer: two rows, with a round button on phones.</p></li>
+      <li><div class="n">Image 2<span>Grok Imagine</span></div><p><b>Used</b>A small floating composer with a segmented choice of what to make.</p><p><b>Where</b>Text, Photo and Video modes in both concepts' prompt boxes.</p></li>
+      <li><div class="n">Image 3<span>Higgsfield, homepage</span></div><p><b>Used</b>Large media tiles titled underneath, a bento of one big and six small cards, a coloured band with floating app cards.</p><p><b>Where</b>Concept B's structure from top to bottom.</p></li>
+      <li><div class="n">Image 4<span>Dovetail, homepage</span></div><p><b>Used</b>Announcement bar, centred hero, a two-line headline with an object set into the words, a patterned ground, a strip at the foot.</p><p><b>Where</b>Concept A. The ratings row and logo strip became product facts and export formats, since Orbis has no reviews or customers to show yet.</p></li>
+      <li><div class="n">Image 5<span>Dovetail, dashboard</span></div><p><b>Used</b>A centred column with a prompt box, suggestion chips and three set-up cards.</p><p><b>Where</b>Next: the dashboard, designed after you choose a concept.</p></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="real">
+    <h2 id="real">What is real in these mock-ups</h2>
+    <div class="facts">
+      <div class="fact"><h3>Every picture is Orbis output</h3><p>One room Orbis generated from the sentence "a cozy scandinavian living room with a sofa, wooden floor and large windows" on a 4-core computer with no graphics card. Cropped and resized only. The crops leave out the edges of the generated views, where some artefacts remain; fixing them is on the work list.</p></div>
+      <div class="fact"><h3>Numbers come from that run</h3><p>The 10.4 MB world.glb, 3.4 million splats and coverage of 0.99 shown in concept B were measured on the same room.</p></div>
+      <div class="fact"><h3>Statuses match the project's status file</h3><p>Video to world, editing with words, walk mode in the browser, outdoor worlds and the Godot scene are marked Preview. Unity and Unreal packages and gameplay video are Planned.</p>
+        <div class="legend"><span class="status av">Available</span><span class="status pv">Preview</span><span class="status pl">Planned</span></div></div>
+      <div class="fact"><h3>Nothing is invented</h3><p>No customer logos, ratings, reviews or user counts. Buttons and links in the mock-ups do not create anything; the prompt box says so when you press Generate.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="next">
+    <h2 id="next">What happens next</h2>
+    <ol class="steps">
+      <li><h3>You choose</h3><p>A, B, or A with parts of B. Tell me anything you would change.</p></li>
+      <li><h3>I design the dashboard</h3><p>In the chosen identity, following your fifth image, shown here as a preview first.</p></li>
+      <li><h3>I build it on your go-ahead</h3><p>Only then does the real site change, without removing anything that works today.</p></li>
+    </ol>
+  </section>
+
+  <footer>
+    <span>Orbis design review. Mock-ups only.</span>
+    <span>Jost by Owen Earl, SIL Open Font License. Pictures: Orbis output.</span>
+  </footer>
+</div>
+<script>
+{
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('video').forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
+}
+</script>
+</body>
+</html>

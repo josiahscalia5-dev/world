@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbis concept B</title>
+<meta name="claude:search" content="Design concept B for the Orbis homepage: a dark, media-first landing page for an AI tool that builds explorable 3D worlds from text, photos and video. A row of large tiles shows a real generated room as splats, as clay geometry and from inside, followed by a grid of capability cards with honest status labels, a pale daylight band showing the build steps and export files, and a compact prompt dock fixed at the bottom. Landing page mock-up, gallery homepage, website concept.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300..700&display=swap">
+<link rel="stylesheet" href="orbis.css">
+<style>
+/* LAYOUT  Images 1-3: a full-width product nav; a rail of large media tiles, each titled underneath; a bento of one tall
+           feature card and six capability cards; a full-width daylight band with floating app fragments; the footer;
+           and a compact prompt dock fixed at the bottom of the screen. Edge-to-edge with 24px gutters, as an app is.
+           Tablet: two tiles in view, cards in two columns. Phone: one tile and a peek, one column, a slimmer dock. */
+body { padding-bottom: 168px; }
+.nav { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 28px; height: 68px; padding: 0 24px; background: rgba(27, 22, 18, .82); border-bottom: 1px solid var(--line); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.nav ul { display: flex; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 15px; }
+.nav li a { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 10px; }
+.nav li a:hover { background: rgba(244, 238, 230, .06); }
+.nav li.sep { width: 1px; height: 18px; margin: 0 8px; background: var(--line-2); }
+.nav .tagp { padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(185, 219, 244, .4); color: var(--day); font-size: 13px; line-height: 1.1; }
+.nav .right { margin-left: auto; display: flex; gap: 10px; }
+.nav .btn { height: 40px; padding: 0 18px; }
+.menu { display: none; }
+
+.rail-wrap { position: relative; padding: 24px 0 0; }
+.rail { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 48px - 60px) / 3.22); gap: 20px; padding: 0 24px 8px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 24px; scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; }
+.tile { scroll-snap-align: start; min-width: 0; }
+.media { position: relative; aspect-ratio: 16 / 10; border-radius: 20px; overflow: hidden; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.media > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .6s ease, transform 1.2s cubic-bezier(.2, .7, .2, 1); }
+.tile:hover .media > img { transform: scale(1.025); }
+.prompt { position: absolute; left: 14px; right: 14px; bottom: 14px; margin: 0; padding: 12px 14px; border-radius: 14px; background: rgba(20, 17, 14, .62); border: 1px solid rgba(244, 238, 230, .12); font-size: 15px; line-height: 1.4; color: var(--ink); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.prompt span { display: block; margin-bottom: 4px; font-size: 13px; color: var(--ink-3); }
+.flip { position: absolute; left: 14px; top: 14px; display: flex; padding: 3px; border-radius: 999px; background: rgba(20, 17, 14, .62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.flip button { height: 32px; padding: 0 13px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); font: 500 13px/1 var(--font); cursor: pointer; }
+.flip button[aria-pressed="true"] { background: var(--ink); color: var(--day-ink); }
+.media .splats { opacity: 0; }
+.media.show-splats .splats { opacity: 1; }
+.tile h2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 2px 0; font-weight: 500; font-size: 20px; letter-spacing: -.015em; line-height: 1.2; }
+.tile > p { margin: 6px 2px 0; font-size: 15px; color: var(--ink-3); max-width: 46ch; }
+.manifest { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 26px 30px; background: radial-gradient(120% 90% at 100% 0%, rgba(185, 219, 244, .09), transparent 60%), var(--surface); }
+.manifest div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.manifest div:last-child { border-bottom: 0; }
+.manifest b { font-weight: 500; font-size: clamp(17px, 1.5vw, 21px); letter-spacing: -.01em; }
+.manifest span { font-size: 14px; color: var(--ink-3); text-align: right; }
+.rail-btn { position: absolute; top: calc(24px + (100vw - 48px - 60px) / 3.22 * .3125 - 22px); width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-2); background: rgba(27, 22, 18, .78); color: var(--ink); cursor: pointer; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: opacity .2s, background-color .2s; }
+.rail-btn:hover { background: var(--surface-2); }
+.rail-btn svg { width: 20px; height: 20px; }
+.rail-btn.prev { left: 10px; } .rail-btn.next { right: 10px; }
+.rail-btn[disabled] { opacity: 0; pointer-events: none; }
+
+.bento { display: grid; grid-template-columns: minmax(0, 1.62fr) repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(200px, auto)); gap: 16px; padding: 56px 24px 0; }
+.feature { grid-row: span 2; position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 32px; border-radius: 24px; background: radial-gradient(90% 70% at 85% 95%, rgba(185, 219, 244, .13), transparent 62%), var(--ground-2); box-shadow: inset 0 0 0 1px var(--line); }
+.feature h2 { margin: 0; max-width: calc(100% - clamp(120px, 10vw, 160px) - 16px); font-weight: 500; font-size: clamp(28px, 2.4vw, 36px); line-height: 1.06; letter-spacing: -.03em; }
+.feature .low { margin-top: auto; padding-top: 24px; }
+.feature p { margin: 0 0 20px; max-width: 44ch; font-size: 17px; color: var(--ink-2); }
+.feature .orb-lg { position: absolute; right: 28px; top: 28px; width: clamp(120px, 10vw, 160px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px rgba(244, 238, 230, .18), 0 40px 70px -30px rgba(0, 0, 0, .95), 0 0 90px -10px rgba(185, 219, 244, .28); }
+.feature .orb-lg img, .feature .orb-lg video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.feature .orb-lg::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, .18), transparent 34%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), inset 0 -18px 34px rgba(0, 0, 0, .4); }
+.card { position: relative; display: flex; flex-direction: column; padding: 22px 22px 20px; border-radius: 18px; background: var(--ground-2); box-shadow: inset 0 0 0 1px var(--line); transition: background-color .25s, box-shadow .25s; }
+.card:hover { background: #261f19; box-shadow: inset 0 0 0 1px var(--line-2); }
+.card .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.card .top svg { width: 26px; height: 26px; color: var(--ink); }
+.card .status { font-size: 13px; }
+.card h3 { margin: auto 0 0; padding-top: 26px; font-weight: 500; font-size: 19px; letter-spacing: -.01em; line-height: 1.2; }
+.card p { margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: var(--ink-3); }
+
+.dayband { margin: 56px 24px 0; padding: clamp(36px, 4.4vw, 64px); border-radius: 28px; background: var(--day); color: var(--day-ink); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: center; overflow: hidden; }
+.dayband h2 { margin: 0; font-weight: 500; font-size: clamp(32px, 3.4vw, 48px); line-height: 1.05; letter-spacing: -.03em; }
+.dayband p { margin: 16px 0 0; max-width: 40ch; font-size: 17px; color: #2c3740; }
+.dayband .btn { margin-top: 28px; background: var(--day-ink); color: var(--ink); }
+.dayband .btn:hover { background: #2a231d; }
+.stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 18px; }
+.ui { padding: 18px; border-radius: 18px; background: var(--ground); color: var(--ink); box-shadow: 0 30px 50px -30px rgba(20, 30, 40, .55), inset 0 0 0 1px rgba(244, 238, 230, .08); }
+.ui h4 { margin: 0 0 12px; font-weight: 500; font-size: 15px; color: var(--ink); }
+.ui ol, .ui ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; font-size: 14px; color: var(--ink-2); }
+.ui li { display: flex; align-items: center; gap: 10px; }
+.ui li svg { width: 16px; height: 16px; flex: none; color: var(--day); }
+.ui li.now { color: var(--ink); }
+.ui li.now svg { animation: spin 1.6s linear infinite; }
+.ui .bar2 { height: 4px; margin-top: 14px; border-radius: 4px; background: rgba(244, 238, 230, .1); overflow: hidden; }
+.ui .bar2 i { display: block; width: 84%; height: 100%; border-radius: 4px; background: var(--day); }
+.ui li b { margin-left: auto; font-weight: 500; color: var(--ink); }
+.ui.files li { justify-content: space-between; }
+.ui.files li span:last-child { color: var(--ink-3); }
+.orb-md { position: relative; width: clamp(120px, 11vw, 168px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 6px rgba(255, 255, 255, .35), 0 30px 50px -24px rgba(20, 30, 40, .7); }
+.orb-md img { width: 100%; height: 100%; object-fit: cover; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.foot { margin-top: 72px; padding: 48px 24px 36px; border-top: 1px solid var(--line); }
+.foot-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 28px; }
+.foot p { margin: 14px 0 0; font-size: 15px; color: var(--ink-3); max-width: 32ch; }
+.foot h3 { margin: 4px 0 12px; font-size: 15px; font-weight: 500; }
+.foot ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 15px; }
+.fine { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-3); }
+
+.dock { position: fixed; left: 50%; bottom: 28px; z-index: 40; transform: translateX(-50%); width: min(760px, calc(100% - 32px)); display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 44px 40px; gap: 6px 12px; padding: 10px; border-radius: 26px; background: rgba(38, 31, 26, .86); border: 1px solid var(--line-2); box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(255, 255, 255, .05); -webkit-backdrop-filter: blur(20px) saturate(1.15); backdrop-filter: blur(20px) saturate(1.15); }
+.dock:focus-within { border-color: rgba(185, 219, 244, .45); }
+.scrim { position: fixed; left: 0; right: 0; bottom: 0; z-index: 39; height: 168px; pointer-events: none; background: linear-gradient(to top, rgba(27, 22, 18, .94) 34%, rgba(27, 22, 18, 0)); }
+.dock .row1 { display: flex; align-items: center; gap: 10px; }
+.dock textarea { flex: 1; resize: none; border: 0; outline: 0; background: transparent; color: var(--ink); font: 400 17px/1.4 var(--font); padding: 10px 4px; height: 44px; overflow: hidden; }
+.dock textarea::placeholder { color: var(--ink-3); }
+.dock .row2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pill { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--ink-2); font: 500 14px/1 var(--font); cursor: pointer; white-space: nowrap; }
+.pill:hover { color: var(--ink); background: rgba(244, 238, 230, .06); }
+.pill svg { width: 16px; height: 16px; }
+.dock .go { grid-row: 1 / 3; grid-column: 2; height: auto; margin: 0; padding: 0 24px; border-radius: 18px; flex-direction: column; justify-content: center; align-items: flex-start; gap: 6px; }
+.dock .go strong { display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: 17px; }
+.dock .go small { font-size: 13px; font-weight: 500; color: rgba(20, 17, 14, .7); }
+.dock .row1, .dock .row2 { grid-column: 1; }
+.toast { position: fixed; left: 50%; bottom: 158px; z-index: 41; transform: translate(-50%, 8px); padding: 10px 16px; border-radius: 12px; background: var(--ink); color: var(--day-ink); font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.concept-tag { left: 50%; right: auto; bottom: 7px; transform: translateX(-50%); padding: 0; border: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; font: 400 12.5px/1.2 var(--font); color: var(--ink-3); white-space: nowrap; z-index: 41; }
+
+@media (max-width: 1180px) {
+  .nav li.hide-md { display: none; }
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .feature { grid-column: 1 / -1; grid-row: auto; min-height: 260px; }
+  .dayband { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 960px) {
+  .rail { grid-auto-columns: calc((100% - 48px - 20px) / 2); }
+  .rail-btn { top: calc(24px + (100vw - 48px - 20px) / 2 * .3125 - 22px); }
+  .nav ul { display: none; }
+  .menu { display: grid; }
+}
+@media (max-width: 600px) {
+  body { padding-bottom: 150px; }
+  .nav { height: 60px; padding: 0 12px 0 16px; gap: 12px; }
+  .nav .right .btn-ghost { display: none; }
+  .rail { grid-auto-columns: 86%; padding: 0 16px 8px; gap: 12px; scroll-padding: 0 16px; }
+  .rail-btn { display: none; }
+  .bento { grid-template-columns: minmax(0, 1fr); padding: 40px 16px 0; gap: 12px; }
+  .feature { min-height: 0; padding: 26px; }
+  .feature h2 { max-width: none; }
+  .feature .orb-lg { position: relative; right: auto; top: auto; width: 168px; margin: 24px auto 0; }
+  .card h3 { padding-top: 18px; }
+  .dayband { margin: 40px 12px 0; padding: 30px 22px; border-radius: 22px; }
+  .stage { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .stage .ui { width: 100%; }
+  .foot { padding: 40px 16px 32px; }
+  .foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .foot-grid > div:first-child { grid-column: 1 / -1; }
+  .dock { bottom: 24px; width: calc(100% - 20px); grid-template-rows: 44px 40px; gap: 6px 8px; padding: 8px; border-radius: 22px; }
+  .dock .row2 { grid-column: 1 / -1; }
+  .dock .go { grid-row: 1; grid-column: 2; width: 44px; height: 44px; padding: 0; border-radius: 50%; align-items: center; }
+  .dock .go strong svg { width: 22px; height: 22px; }
+  .dock .go .lbl, .dock .go small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .scrim { height: 150px; }
+  .concept-tag { bottom: 5px; font-size: 11.5px; }
+  .dock .row2 .pill.opt { display: none; }
+  .toast { bottom: 140px; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="16" cy="16" r="13" stroke-width="2"/><path d="M4.7 17.4h22.6" stroke-width="1.8"/><path d="M6.4 20.9h19.2" stroke-width="1.55"/><path d="M9.8 25.3h12.4" stroke-width="1.3"/></g></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="m4 17 5-5 4 4 2.5-2.5L20 18"/><circle cx="15.5" cy="9.5" r="1.4"/></g></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3z"/></g></symbol>
+  <symbol id="i-grow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="8" height="8" rx="1.5"/><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></g></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></g></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 17a8.5 8.5 0 1 1 15.6 0"/><path d="m12 13 4-4.5"/><circle cx="12" cy="13" r="1.3"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16.2 9.5"/></g></symbol>
+  <symbol id="i-spin" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Orbis home"><svg><use href="#mark"/></svg>Orbis</a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a class="link" href="#make">Explore</a></li>
+      <li class="sep" aria-hidden="true"></li>
+      <li><a class="link" href="#cards">Text to world</a></li>
+      <li><a class="link" href="#cards">Photo to world</a></li>
+      <li><a class="link" href="#cards">Video to world <span class="tagp">Preview</span></a></li>
+      <li class="sep hide-md" aria-hidden="true"></li>
+      <li class="hide-md"><a class="link" href="#how">Exports</a></li>
+      <li class="hide-md"><a class="link" href="#how">Docs</a></li>
+    </ul>
+  </nav>
+  <div class="right">
+    <a class="btn btn-ghost" href="#top">Sign in</a>
+    <a class="btn btn-day" href="#top">Start creating</a>
+    <button class="icon-btn menu" type="button" aria-label="Open menu"><svg><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+
+<main id="top">
+<section class="rail-wrap" id="make" aria-label="What Orbis makes">
+  <div class="rail" id="rail">
+    <article class="tile">
+      <div class="media">
+        <img src="assets/room-wide.jpg" alt="A generated living room: tall windows onto a pine forest, a dark sofa and armchair, a wooden table on a rug.">
+        <p class="prompt"><span>Prompt</span>a cozy scandinavian living room with a sofa, wooden floor and large windows</p>
+      </div>
+      <h2>Text to world <span class="status av">Available</span></h2>
+      <p>One sentence becomes a whole room you can explore and export.</p>
+    </article>
+    <article class="tile">
+      <div class="media" id="flipmedia">
+        <img src="assets/room-wide-clay.jpg" alt="The same room as plain clay geometry: walls, window frames, sofa and table as one mesh.">
+        <img class="splats" src="assets/room-wide.jpg" alt="">
+        <div class="flip" role="group" aria-label="Show the room as">
+          <button type="button" aria-pressed="true" data-v="geo">Geometry</button>
+          <button type="button" aria-pressed="false" data-v="spl">Splats</button>
+        </div>
+      </div>
+      <h2>Real geometry underneath <span class="status av">Available</span></h2>
+      <p>Every world has a mesh with collision, not just a picture.</p>
+    </article>
+    <article class="tile">
+      <div class="media"><img src="assets/room-walk.jpg" alt="Half a metre inside the same room: the window and sofa seen from a new position."></div>
+      <h2>Walk through it <span class="status pv">Preview</span></h2>
+      <p>Real parallax as you move. Walk mode in the browser is in preview.</p>
+    </article>
+    <article class="tile">
+      <div class="media"><img src="assets/room-corner.jpg" alt="The same room turned to the fireplace wall: an armchair, a painting and a tall door."></div>
+      <h2>Look anywhere <span class="status av">Available</span></h2>
+      <p>Turn to any wall. Every direction of the room was generated.</p>
+    </article>
+    <article class="tile">
+      <div class="media">
+        <div class="manifest" role="list" aria-label="Files one world exports">
+          <div role="listitem"><b>world.glb</b><span>mesh with collision</span></div>
+          <div role="listitem"><b>world.ply</b><span>points</span></div>
+          <div role="listitem"><b>world.splat</b><span>splats</span></div>
+          <div role="listitem"><b>world.tscn</b><span>Godot scene, preview</span></div>
+          <div role="listitem"><b>viewer.html</b><span>web viewer, preview</span></div>
+        </div>
+      </div>
+      <h2>Take it to your engine <span class="status av">Available</span></h2>
+      <p>The files of the room above. Unity and Unreal packages are planned.</p>
+    </article>
+  </div>
+  <button class="rail-btn prev" type="button" aria-label="Previous" disabled><svg><use href="#i-left"/></svg></button>
+  <button class="rail-btn next" type="button" aria-label="Next"><svg><use href="#i-right"/></svg></button>
+</section>
+
+<section class="bento" id="cards" aria-label="Capabilities">
+  <article class="feature">
+    <h2>Runs on your own computer</h2>
+    <div class="low">
+      <p>Tested on an ordinary 4-core processor with 16 GB of memory. No graphics card, no cloud fees, and nothing leaves your machine.</p>
+      <a class="btn btn-light" href="#how">Read the setup guide</a>
+    </div>
+    <div class="orb-lg" aria-hidden="true"><img src="assets/orb-poster.jpg" alt=""><video poster="assets/orb-poster.jpg" autoplay muted loop playsinline preload="auto"><source src="assets/orb.webm" type="video/webm"><source src="assets/orb.mp4" type="video/mp4"></video></div>
+  </article>
+  <article class="card"><div class="top"><svg><use href="#i-text"/></svg><span class="status av">Available</span></div><h3>Text to world</h3><p>A complete 360° room from one sentence.</p></article>
+  <article class="card"><div class="top"><svg><use href="#i-photo"/></svg><span class="status av">Available</span></div><h3>Photo to world</h3><p>One photo of a room becomes a complete world.</p></article>
+  <article class="card"><div class="top"><svg><use href="#i-video"/></svg><span class="status pv">Preview</span></div><h3>Video to world</h3><p>Rebuild a place from a slow, steady video.</p></article>
+  <article class="card"><div class="top"><svg><use href="#i-grow"/></svg><span class="status av">Available</span></div><h3>Grow a world</h3><p>Add space around it; bad additions are rejected.</p></article>
+  <article class="card"><div class="top"><svg><use href="#i-edit"/></svg><span class="status pv">Preview</span></div><h3>Edit with words</h3><p>Remove, move or recolour an object by describing it.</p></article>
+  <article class="card"><div class="top"><svg><use href="#i-gauge"/></svg><span class="status av">Available</span></div><h3>Quality checks</h3><p>Coverage and fidelity measured on every world.</p></article>
+</section>
+
+<section class="dayband" id="how" aria-labelledby="how-title">
+  <div>
+    <h2 id="how-title">From one sentence to a world you can keep</h2>
+    <p>Orbis plans the views, estimates depth, builds the mesh and splats, checks the result and hands you the files.</p>
+    <a class="btn" href="#top">Start creating</a>
+  </div>
+  <div class="stage" aria-label="Illustration of the app while it builds a world">
+    <div class="ui">
+      <h4>Building your world</h4>
+      <ol>
+        <li><svg><use href="#i-check"/></svg>Plan the views</li>
+        <li><svg><use href="#i-check"/></svg>Paint the keyframes</li>
+        <li><svg><use href="#i-check"/></svg>Estimate depth</li>
+        <li><svg><use href="#i-check"/></svg>Fuse mesh and splats</li>
+        <li class="now"><svg><use href="#i-spin"/></svg>Quality check</li>
+      </ol>
+      <div class="bar2"><i></i></div>
+    </div>
+    <div class="orb-md"><img src="assets/orb-poster.jpg" alt="The finished room, seen through a round window"></div>
+    <div class="ui files">
+      <h4>Ready to export</h4>
+      <ul>
+        <li><span>world.glb</span><span>10.4 MB</span></li>
+        <li><span>world.splat</span><span>3.4 M splats</span></li>
+        <li><span>Coverage</span><span>0.99</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="foot-grid">
+    <div><a class="brand" href="#top"><svg><use href="#mark"/></svg>Orbis</a><p>3D worlds from words, photos and video, made on your own computer.</p></div>
+    <div><h3>Product</h3><ul><li><a class="link" href="#make">Explore</a></li><li><a class="link" href="#cards">Text to world</a></li><li><a class="link" href="#cards">Photo to world</a></li><li><a class="link" href="#cards">Video to world</a></li></ul></div>
+    <div><h3>Developers</h3><ul><li><a class="link" href="#how">Docs</a></li><li><a class="link" href="#how">Exports</a></li><li><a class="link" href="#how">Licences</a></li></ul></div>
+    <div><h3>Orbis</h3><ul><li><a class="link" href="#top">About</a></li><li><a class="link" href="#top">Roadmap</a></li><li><a class="link" href="#top">Contact</a></li></ul></div>
+  </div>
+  <div class="fine"><span>© 2026 Orbis</span><span>File sizes and coverage above come from a real run of the room shown.</span></div>
+</footer>
+
+<div class="scrim" aria-hidden="true"></div>
+<form class="dock" id="composer" aria-label="Create a world">
+  <div class="row1">
+    <button class="icon-btn" type="button" aria-label="Add a photo or a video"><svg><use href="#i-plus"/></svg></button>
+    <label class="sr" for="prompt">Describe a place</label>
+    <textarea id="prompt" rows="1" placeholder="Describe the place you imagine"></textarea>
+  </div>
+  <div class="row2">
+    <div class="modes" role="radiogroup" aria-label="Start from">
+      <button type="button" role="radio" aria-checked="true" data-mode="text"><svg><use href="#i-text"/></svg>Text</button>
+      <button type="button" role="radio" aria-checked="false" tabindex="-1" data-mode="photo"><svg><use href="#i-photo"/></svg>Photo</button>
+      <button type="button" role="radio" aria-checked="false" tabindex="-1" data-mode="video" aria-label="Video, in preview"><svg><use href="#i-video"/></svg>Video<span class="ring" aria-hidden="true"></span></button>
+    </div>
+    <button class="pill opt" type="button" data-cycle="Interior|Outdoor, preview">Interior<svg><use href="#i-down"/></svg></button>
+    <button class="pill opt" type="button" data-cycle="Standard quality|Draft|High quality">Standard quality<svg><use href="#i-down"/></svg></button>
+  </div>
+  <button class="go" type="submit"><strong><svg aria-hidden="true"><use href="#mark"/></svg><span class="lbl">Generate</span></strong><small>Runs on your computer</small></button>
+</form>
+<div class="toast" id="toast" role="status"></div>
+
+<div class="concept-tag" role="note">Design concept B: a mock-up, not the live product. <a href="index.html">Back to both concepts</a></div>
+
+<script>
+{
+  const rail = document.getElementById('rail');
+  const prev = document.querySelector('.rail-btn.prev'), next = document.querySelector('.rail-btn.next');
+  const tiles = [...rail.children];
+  const step = d => {
+    const x = rail.scrollLeft, w = tiles[1].offsetLeft - tiles[0].offsetLeft;
+    rail.scrollTo({ left: x + d * w, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  const sync = () => { prev.disabled = rail.scrollLeft < 8; next.disabled = rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8; };
+  prev.addEventListener('click', () => step(-1));
+  next.addEventListener('click', () => step(1));
+  rail.addEventListener('scroll', sync, { passive: true });
+  rail.addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+  rail.tabIndex = 0; sync();
+
+  const fm = document.getElementById('flipmedia');
+  fm.querySelectorAll('.flip button').forEach(b => b.addEventListener('click', () => {
+    fm.querySelectorAll('.flip button').forEach(o => o.setAttribute('aria-pressed', o === b));
+    fm.classList.toggle('show-splats', b.dataset.v === 'spl');
+  }));
+
+  const ta = document.getElementById('prompt');
+  const radios = [...document.querySelectorAll('.modes [role=radio]')];
+  const ph = { text: 'Describe the place you imagine', photo: 'Add a photo of a room, then describe any change', video: 'Add a video that moves slowly through a place' };
+  const pick = (b, focus) => {
+    radios.forEach(r => { const on = r === b; r.setAttribute('aria-checked', on); r.tabIndex = on ? 0 : -1; });
+    ta.placeholder = ph[b.dataset.mode];
+    if (b.dataset.mode === 'video') say('Video to world is in preview. Slow, steady camera moves work best.');
+    if (focus) b.focus();
+  };
+  radios.forEach((b, i) => {
+    b.addEventListener('click', () => pick(b));
+    b.addEventListener('keydown', e => {
+      const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+      if (d) { e.preventDefault(); pick(radios[(i + d + radios.length) % radios.length], true); }
+    });
+  });
+  document.querySelectorAll('.pill[data-cycle]').forEach(p => p.addEventListener('click', () => {
+    const opts = p.dataset.cycle.split('|'), cur = p.firstChild.textContent.trim();
+    p.firstChild.textContent = opts[(opts.indexOf(cur) + 1) % opts.length];
+  }));
+  const toast = document.getElementById('toast');
+  let tid = 0;
+  const say = msg => { toast.textContent = msg; toast.classList.add('on'); clearTimeout(tid); tid = setTimeout(() => toast.classList.remove('on'), 3200); };
+  document.getElementById('composer').addEventListener('submit', e => { e.preventDefault(); say('This is a design preview. In the app, Generate starts building your world.'); });
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); document.getElementById('composer').requestSubmit(); } });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('video').forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
+}
+</script>
+</body>
+</html>

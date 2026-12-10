@@ -1,0 +1,391 @@
+{
+ "frames": 24,
+ "prep": false,
+ "scenarios": {
+  "clean": {
+   "scenario": "clean",
+   "frames": 24,
+   "status": "ok",
+   "seconds": 160.2,
+   "notes": {},
+   "registered": 24,
+   "pose_ate_rmse_m": 0.0029,
+   "scale_error": 1.2076,
+   "sim3_scale": 2.2076,
+   "depth_absrel": 0.0553,
+   "depth_delta1": 0.9997,
+   "chamfer_acc_m": 0.1328,
+   "chamfer_comp_m": 0.1535,
+   "fscore@5cm": 0.1364,
+   "fscore@10cm": 0.3348,
+   "hud_gaussians": 0,
+   "ghost_gaussians": 0,
+   "gaussians": 156318,
+   "mesh_faces": 147613,
+   "holdout": {
+    "splat_psnr_mean": 28.3425,
+    "splat_ssim_mean": 0.8568,
+    "mesh_psnr_mean": 25.355,
+    "mesh_ssim_mean": 0.8444,
+    "splat_cov_mean": 0.9981,
+    "mesh_cov_mean": 0.9942
+   },
+   "fidelity_psnr_mean": 27.45,
+   "holdout_ref_psnr": 28.28,
+   "video_prep": null
+  },
+  "moving_object": {
+   "scenario": "moving_object",
+   "frames": 24,
+   "status": "ok",
+   "seconds": 203.1,
+   "notes": {
+    "box_lo": [
+     [
+      -1.5,
+      0.3,
+      0.2
+     ],
+     [
+      -1.391304347826087,
+      0.3,
+      0.2
+     ],
+     [
+      -1.2826086956521738,
+      0.3,
+      0.2
+     ],
+     [
+      -1.1739130434782608,
+      0.3,
+      0.2
+     ],
+     [
+      -1.065217391304348,
+      0.3,
+      0.2
+     ],
+     [
+      -0.9565217391304348,
+      0.3,
+      0.2
+     ],
+     [
+      -0.8478260869565217,
+      0.3,
+      0.2
+     ],
+     [
+      -0.7391304347826086,
+      0.3,
+      0.2
+     ],
+     [
+      -0.6304347826086957,
+      0.3,
+      0.2
+     ],
+     [
+      -0.5217391304347827,
+      0.3,
+      0.2
+     ],
+     [
+      -0.4130434782608696,
+      0.3,
+      0.2
+     ],
+     [
+      -0.30434782608695654,
+      0.3,
+      0.2
+     ],
+     [
+      -0.19565217391304346,
+      0.3,
+      0.2
+     ],
+     [
+      -0.0869565217391306,
+      0.3,
+      0.2
+     ],
+     [
+      0.021739130434782705,
+      0.3,
+      0.2
+     ],
+     [
+      0.1304347826086958,
+      0.3,
+      0.2
+     ],
+     [
+      0.23913043478260865,
+      0.3,
+      0.2
+     ],
+     [
+      0.3478260869565215,
+      0.3,
+      0.2
+     ],
+     [
+      0.4565217391304346,
+      0.3,
+      0.2
+     ],
+     [
+      0.5652173913043477,
+      0.3,
+      0.2
+     ],
+     [
+      0.6739130434782608,
+      0.3,
+      0.2
+     ],
+     [
+      0.7826086956521738,
+      0.3,
+      0.2
+     ],
+     [
+      0.8913043478260869,
+      0.3,
+      0.2
+     ],
+     [
+      1.0,
+      0.3,
+      0.2
+     ]
+    ],
+    "box_size": [
+     0.4,
+     1.15,
+     0.4
+    ]
+   },
+   "registered": 24,
+   "pose_ate_rmse_m": 0.0064,
+   "scale_error": 1.1708,
+   "sim3_scale": 2.1708,
+   "depth_absrel": 0.0629,
+   "depth_delta1": 0.9645,
+   "chamfer_acc_m": 0.1201,
+   "chamfer_comp_m": 0.1803,
+   "fscore@5cm": 0.2051,
+   "fscore@10cm": 0.4139,
+   "hud_gaussians": 0,
+   "ghost_gaussians": 5673,
+   "gaussians": 181200,
+   "mesh_faces": 144023,
+   "holdout": {
+    "splat_psnr_mean": 20.7575,
+    "splat_ssim_mean": 0.7175,
+    "mesh_psnr_mean": 21.2425,
+    "mesh_ssim_mean": 0.8033,
+    "splat_cov_mean": 0.9973,
+    "mesh_cov_mean": 0.9915
+   },
+   "fidelity_psnr_mean": 20.73,
+   "holdout_ref_psnr": 21.61,
+   "video_prep": null
+  },
+  "hud": {
+   "scenario": "hud",
+   "frames": 24,
+   "status": "ok",
+   "seconds": 210.5,
+   "notes": {},
+   "registered": 24,
+   "pose_ate_rmse_m": 0.0162,
+   "scale_error": 0.5376,
+   "sim3_scale": 1.5376,
+   "depth_absrel": 0.3778,
+   "depth_delta1": 0.0001,
+   "chamfer_acc_m": 0.601,
+   "chamfer_comp_m": 1.0444,
+   "fscore@5cm": 0.021,
+   "fscore@10cm": 0.0422,
+   "hud_gaussians": 6426,
+   "ghost_gaussians": 0,
+   "gaussians": 85415,
+   "mesh_faces": 87414,
+   "holdout": {
+    "splat_psnr_mean": 14.11,
+    "splat_ssim_mean": 0.5192,
+    "mesh_psnr_mean": 14.53,
+    "mesh_ssim_mean": 0.6394,
+    "splat_cov_mean": 0.8854,
+    "mesh_cov_mean": 0.8862
+   },
+   "fidelity_psnr_mean": 15.96,
+   "holdout_ref_psnr": 17.2,
+   "video_prep": null
+  },
+  "cel": {
+   "scenario": "cel",
+   "frames": 24,
+   "status": "failed",
+   "error": "RuntimeError: SfM failed: the largest model registered 2 frames but kept only 31 3D points (pure camera rotation, or too little texture/parallax?)",
+   "seconds": 1.9
+  },
+  "rotation": {
+   "scenario": "rotation",
+   "frames": 24,
+   "status": "failed",
+   "error": "RuntimeError: SfM failed: the largest model registered 4 frames but kept only 2 3D points (pure camera rotation, or too little texture/parallax?)",
+   "seconds": 6.5
+  },
+  "cut": {
+   "scenario": "cut",
+   "frames": 24,
+   "status": "ok",
+   "seconds": 64.6,
+   "notes": {
+    "cut_index": 12
+   },
+   "registered": 12,
+   "pose_ate_rmse_m": 0.0217,
+   "scale_error": 0.3554,
+   "sim3_scale": 0.6446,
+   "depth_absrel": 0.2339,
+   "depth_delta1": 0.3602,
+   "chamfer_acc_m": 1.2809,
+   "chamfer_comp_m": 2.0959,
+   "fscore@5cm": 0.0079,
+   "fscore@10cm": 0.0175,
+   "hud_gaussians": 0,
+   "ghost_gaussians": 0,
+   "gaussians": 300841,
+   "mesh_faces": 113345,
+   "holdout": {
+    "splat_psnr_mean": 23.375,
+    "splat_ssim_mean": 0.746,
+    "mesh_psnr_mean": 14.76,
+    "mesh_ssim_mean": 0.5716,
+    "splat_cov_mean": 0.9999,
+    "mesh_cov_mean": 0.9307
+   },
+   "fidelity_psnr_mean": 22.05,
+   "holdout_ref_psnr": 22.71,
+   "video_prep": null
+  },
+  "lowtex": {
+   "scenario": "lowtex",
+   "frames": 24,
+   "status": "failed",
+   "error": "RuntimeError: SfM failed: no reconstruction (too little texture/parallax?)",
+   "seconds": 2.1
+  },
+  "exposure": {
+   "scenario": "exposure",
+   "frames": 24,
+   "status": "ok",
+   "seconds": 122.8,
+   "notes": {
+    "gains": [
+     1.0,
+     1.1768,
+     1.25,
+     1.1768,
+     1.0,
+     0.8232,
+     0.75,
+     0.8232,
+     1.0,
+     1.1768,
+     1.25,
+     1.1768,
+     1.0,
+     0.8232,
+     0.75,
+     0.8232,
+     1.0,
+     1.1768,
+     1.25,
+     1.1768,
+     1.0,
+     0.8232,
+     0.75,
+     0.8232
+    ]
+   },
+   "registered": 24,
+   "pose_ate_rmse_m": 0.0036,
+   "scale_error": 1.2186,
+   "sim3_scale": 2.2186,
+   "depth_absrel": 0.0518,
+   "depth_delta1": 0.9997,
+   "chamfer_acc_m": 0.124,
+   "chamfer_comp_m": 0.1415,
+   "fscore@5cm": 0.1482,
+   "fscore@10cm": 0.3792,
+   "hud_gaussians": 0,
+   "ghost_gaussians": 0,
+   "gaussians": 159070,
+   "mesh_faces": 146011,
+   "holdout": {
+    "splat_psnr_mean": 17.6525,
+    "splat_ssim_mean": 0.6008,
+    "mesh_psnr_mean": 18.6025,
+    "mesh_ssim_mean": 0.8088,
+    "splat_cov_mean": 0.9982,
+    "mesh_cov_mean": 0.9951
+   },
+   "fidelity_psnr_mean": 18.46,
+   "holdout_ref_psnr": 20.85,
+   "video_prep": null
+  },
+  "blur_dup": {
+   "scenario": "blur_dup",
+   "frames": 24,
+   "status": "ok",
+   "seconds": 115.7,
+   "notes": {
+    "blurred": [
+     1,
+     4,
+     7,
+     10,
+     19,
+     22
+    ],
+    "duplicates": [
+     13,
+     14,
+     15,
+     16
+    ]
+   },
+   "registered": 24,
+   "pose_ate_rmse_m": 0.0042,
+   "scale_error": 1.2618,
+   "sim3_scale": 2.2618,
+   "depth_absrel": 0.076,
+   "depth_delta1": 0.9954,
+   "chamfer_acc_m": 0.1592,
+   "chamfer_comp_m": 0.1595,
+   "fscore@5cm": 0.1441,
+   "fscore@10cm": 0.3637,
+   "hud_gaussians": 0,
+   "ghost_gaussians": 0,
+   "gaussians": 191258,
+   "mesh_faces": 180264,
+   "holdout": {
+    "splat_psnr_mean": 26.4925,
+    "splat_ssim_mean": 0.8578,
+    "mesh_psnr_mean": 23.1675,
+    "mesh_ssim_mean": 0.8071,
+    "splat_cov_mean": 0.991,
+    "mesh_cov_mean": 0.9861
+   },
+   "fidelity_psnr_mean": 26.86,
+   "holdout_ref_psnr": 22.44,
+   "video_prep": null
+  }
+ }
+}

@@ -1,0 +1,100 @@
+/* Orbis identity, shared by both homepage concepts (design preview, not the live product).
+   VOICE   hushed, cinematic, welcoming: a dark studio whose only light comes through windows into worlds
+   IDEA    a lit window into a world: Orbis makes places you can step into, and the orb is that window
+   PICTURE real Orbis output (one generated room) is the light source of every screen
+   COLOUR  umber ground #1b1612, linen ink #f4eee6, daylight #b9dbf4 for the one action that matters
+   TYPE    Jost (OFL): geometric, with a circular O that echoes the orb; one family, four sizes
+*/
+:root {
+  color-scheme: dark;
+  --ground: #1b1612;
+  --ground-2: #221c17;
+  --surface: #2a231d;
+  --surface-2: #362d26;
+  --line: rgba(244, 238, 230, .10);
+  --line-2: rgba(244, 238, 230, .18);
+  --ink: #f4eee6;
+  --ink-2: #c9beb1;
+  --ink-3: #9a8e81;
+  --day: #b9dbf4;
+  --day-2: #d4eafa;
+  --day-ink: #14110e;
+  --font: "Jost", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --gutter: max(20px, 4vw);
+}
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 17px/1.55 var(--font); overflow-x: clip; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+img, video { display: block; max-width: 100%; }
+a { color: inherit; }
+button { font-family: inherit; }
+:focus-visible { outline: 2px solid var(--day); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* brand */
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 500; font-size: 22px; letter-spacing: -.015em; color: var(--ink); }
+.brand svg { width: 28px; height: 28px; flex: none; }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid transparent; font: 500 15px/1 var(--font); letter-spacing: .005em; text-decoration: none; cursor: pointer; white-space: nowrap; transition: background-color .2s, border-color .2s, color .2s; }
+.btn-light { background: var(--ink); color: var(--day-ink); }
+.btn-light:hover { background: #fff; }
+.btn-day { background: var(--day); color: var(--day-ink); }
+.btn-day:hover { background: var(--day-2); }
+.btn-ghost { background: transparent; color: var(--ink); border-color: var(--line-2); }
+.btn-ghost:hover { background: rgba(244, 238, 230, .06); border-color: rgba(244, 238, 230, .28); }
+.link { color: var(--ink-2); text-decoration: none; transition: color .2s; }
+.link:hover { color: var(--ink); }
+
+/* status: shape carries the meaning, colour only repeats it */
+.status { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.status::before { content: ""; width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.status.av::before { background: var(--day); }
+.status.pv::before { border: 2px solid var(--day); }
+.status.pl::before { width: 10px; height: 2px; border-radius: 1px; background: var(--ink-3); }
+
+/* composer: the one form, the same on the homepage and in the app */
+.composer { position: relative; width: min(640px, 100%); text-align: left; background: rgba(42, 35, 29, .80); border: 1px solid var(--line-2); border-radius: 22px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 30px 60px -36px rgba(0, 0, 0, .9); -webkit-backdrop-filter: blur(16px) saturate(1.1); backdrop-filter: blur(16px) saturate(1.1); transition: border-color .2s; }
+.composer:focus-within { border-color: rgba(185, 219, 244, .45); }
+.composer textarea { display: block; width: 100%; resize: none; border: 0; outline: 0; background: transparent; color: var(--ink); font: 400 17px/1.5 var(--font); padding: 18px 20px 6px; }
+.composer textarea::placeholder { color: var(--ink-3); }
+.composer .bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px 10px 12px; }
+.icon-btn { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--ink-2); cursor: pointer; transition: background-color .2s, color .2s; }
+.icon-btn:hover { background: rgba(244, 238, 230, .07); color: var(--ink); }
+.icon-btn svg { width: 18px; height: 18px; }
+.modes { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(244, 238, 230, .06); }
+.modes button { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); font: 500 14px/1 var(--font); cursor: pointer; transition: background-color .2s, color .2s; }
+.modes button:hover { color: var(--ink); }
+.modes button[aria-checked="true"] { background: var(--surface-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
+.modes svg { width: 16px; height: 16px; opacity: .85; }
+.modes .ring { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--day); }
+.go { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px 0 14px; border: 0; border-radius: 999px; background: var(--day); color: var(--day-ink); font: 500 15px/1 var(--font); cursor: pointer; white-space: nowrap; transition: background-color .2s, transform .2s; }
+.go:hover { background: var(--day-2); }
+.go:active { transform: scale(.98); }
+.go svg { width: 18px; height: 18px; }
+.hint { min-height: 22px; margin: 12px 0 0; font-size: 14px; color: var(--ink-3); }
+.hint b { font-weight: 500; color: var(--ink-2); }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+.chip { height: 36px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(244, 238, 230, .03); color: var(--ink-2); font: 400 14px/1 var(--font); cursor: pointer; transition: background-color .2s, color .2s, border-color .2s; }
+.chip:hover { background: rgba(244, 238, 230, .08); color: var(--ink); }
+
+/* mock-up label: always visible, never mistaken for product copy */
+.concept-tag[hidden] { display: none; }
+.concept-tag { position: fixed; right: 16px; bottom: 16px; z-index: 50; display: inline-flex; align-items: center; gap: 6px; padding: 4px 4px 4px 12px; border-radius: 10px; background: rgba(20, 17, 14, .86); border: 1px solid var(--line-2); color: var(--ink-2); font: 500 13px/1.2 var(--font); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.concept-tag a { color: var(--ink); text-underline-offset: 3px; text-decoration-color: rgba(244, 238, 230, .4); pointer-events: auto; }
+.concept-tag button { display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 7px; background: transparent; color: var(--ink-3); font: 400 18px/1 var(--font); cursor: pointer; }
+.concept-tag button:hover { color: var(--ink); background: rgba(244, 238, 230, .08); }
+
+@media (max-width: 600px) {
+  .composer textarea { font-size: 16px; padding: 16px 16px 4px; }
+  .composer .bar { padding: 8px; gap: 6px; }
+  .modes button { padding: 0 11px; }
+  .modes button svg { display: none; }
+  .composer .go { flex: 0 0 44px; width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 50%; }
+  .composer .go svg { width: 22px; height: 22px; }
+  .go .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .concept-tag { right: 8px; bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
