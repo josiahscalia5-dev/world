@@ -10,3 +10,6 @@ runs/
 results/*_world/
 *.mp4
 deliverables/
+
+# agent plan workspaces (scratch)
+.superpowers/
