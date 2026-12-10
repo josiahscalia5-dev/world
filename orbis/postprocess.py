@@ -16,7 +16,7 @@ from pathlib import Path
 
 
 def postprocess_job(out: Path) -> dict:
-    """After a successful job: lighting from the panorama (+ lit GLB), the navigation grid and a world bundle.
+    """After a successful job: lighting (+ lit GLB), the navigation grid, an accuracy inspection and a world bundle.
 
     Each step is independent and optional: a missing input skips it, an error is recorded, and none of them
     can fail the job, because the world itself is already complete.
@@ -48,6 +48,17 @@ def postprocess_job(out: Path) -> dict:
             rep["navigation"] = {"skipped": "no world/mesh.npz"}
     except Exception as ex:
         rep["navigation"] = {"error": f"{type(ex).__name__}: {ex}"}
+    try:
+        # visual accuracy inspection (Claude Duet): report only; corrections stay a separate, explicit step
+        if (world / "mesh.npz").is_file():
+            from .inspect import inspect_job
+            ins = inspect_job(out)
+            rep["inspection"] = {"file": "export/inspection.json", "score": ins["score"], "verdict": ins["verdict"],
+                                 "issues": len(ins["issues"]), "corrections": ins["corrections"]}
+        else:
+            rep["inspection"] = {"skipped": "no world/mesh.npz"}
+    except Exception as ex:
+        rep["inspection"] = {"error": f"{type(ex).__name__}: {ex}"}
     try:
         need = 2 * sum(f.stat().st_size for f in world.rglob("*") if f.is_file()) + 1_000_000_000
         free = shutil.disk_usage(out).free if (world / "world.json").is_file() else 0

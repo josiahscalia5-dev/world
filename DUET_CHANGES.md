@@ -136,3 +136,71 @@ Next real-engine checks, once the environment has the full dependencies:
   `sync/pc-latest` branch exists yet.
 - Commits on this branch, in order: job service (`14e5ada`), lighting (`701d788`), navigation (`6a7870a`),
   bundles, then the post-processing link and this document.
+
+
+---
+
+# Round 2: Precision AI (branch `duet/precision-inspect`, based on `integration/duet-ef22c63` e8d3ffe)
+
+Follows `docs/COORDINATION.md`: only Duet-owned files changed (`orbis/lighting/`, `orbis/bundle/`,
+`orbis/postprocess.py`) plus two new packages. `orbis/service/`, `orbis/jobservice/`, the CLI, the
+orchestrator, the website and the workspace page are untouched. No new dependencies (numpy, Pillow only).
+
+## Fixes from COORDINATION.md findings
+
+- **Finding 1 (lighting false sun)** ✅: `estimate_lighting` names a sun or area light only when at least 30% of the
+  sphere is visible and the key adds at least 0.3x the ambient light (an 8-bit clipped sun still counts, since its
+  ratio is a lower bound). Otherwise it reports `diffuse` with a note saying why, so no directional light is written
+  into `world_lit.glb`. New field `confidence` (0 to 1, coverage x key strength); post-processing reports it.
+  Both thresholds are parameters (`min_key_coverage`, `min_key_to_ambient`).
+- **Finding 4 (damaged bundles)** ✅: a truncated, corrupt or non-zip file now raises `BundleError` from
+  `verify_bundle`, `unpack_world` and `bundle_info`, never a raw `zipfile.BadZipFile`.
+- Finding 2 (Windows process tree in `orbis/jobservice/`): not done. The job service is the owner's decision and
+  the recommendation is to retire it in favour of the engine service, so no further work went into it.
+
+## 5. Automatic visual accuracy inspection (`python -m orbis.inspect <job> [--fix]`) ✅ 🧪
+
+`orbis/inspect/` turns a finished world into a list of located problems, each with the fix that addresses it.
+Writes `export/inspection.json` with a 0 to 100 score and a verdict (good / needs fixes / poor).
+- **Source-view fidelity by tile** (`compare_views`): re-renders the mesh from each source view's own camera and
+  compares it with the view's image. Each tile is labelled `missing` (world shows nothing there), `color`
+  (right structure, shifted colour or exposure), `blur` (detail lost), `artifact` (edges the source does not
+  have: streaks, ghosts) or `mismatch` (wrong geometry or misplaced content), with pixel boxes for the
+  largest regions. Uses the engine's numba rasterizer when installed, otherwise a numpy point renderer.
+- **Mesh defects** (`mesh_findings`): loose floaters (and how many hang outside the scene), faces stretched
+  across depth edges ("rubber sheet" streaks), small holes, degenerate faces, and floor tilt (via
+  `navigation.estimate_up`). Sky faces are ignored.
+- **Panorama defects** (`panorama_findings`): visible wrap-around seam, empty share of the sphere, flat poles.
+- Post-processing now runs the inspection too (report only; it never changes the world).
+
+## 6. Intelligent geometry corrections (`orbis.correct`) ✅ 🧪
+
+Each step fixes one inspection finding on the mesh arrays and logs what it changed: `remove_degenerate`,
+`remove_streaks` (cuts faces stretched across occluding edges, leaving a clean gap), `remove_floaters`
+(small loose pieces, never the main body or the sky), `fill_small_holes` (fans small loops; leaves the open
+border and real openings), `level_floor` (rotation that puts the measured floor on the world's up axis;
+reported, applied only on request because cameras and splats must turn too).
+`correct_world(<world dir>)` writes `mesh_corrected.npz` and `corrections.json` (before/after) beside the
+original, which is never overwritten.
+Overlap note: `orbis/geometry/mesh_ops.repair_mesh` (scipy) also drops small components and thin faces. These
+corrections are numpy-only, camera-aware for streaks, and driven by the inspection; merging the two is a later
+decision for the owner.
+
+Known limit (🧪): a real floor seen at a grazing angle looks like a streak locally. Tested: on an open 256 px
+scene about 5% of the floor faces, all within about 2 degrees of the horizon, are flagged. The threshold
+(`min_angle=0.08`) was raised from 0.02 after that check flagged 28%.
+
+## Round 2 tests
+
+```
+python -m pytest -q tests/test_inspect.py tests/test_lighting.py tests/test_bundle.py tests/test_navigation.py tests/test_jobservice.py
+```
+**61 passed** (CPU-only Linux, Python 3.13, numpy 2.5, Pillow 13). `tests/test_service.py::test_postprocess_...`
+(Claude Code's) fails in this environment with or without these changes: its export job needs the numba
+renderer, which is not installed here. Please re-run it on the PC.
+
+## Round 2 checkpoint log
+
+- 23:44 UTC: read `sync/pc-latest` (995a362) and `integration/duet-ef22c63` (e8d3ffe), COORDINATION.md and
+  CHECKPOINT.md. Branched `duet/precision-inspect` from e8d3ffe.
+- Commits: lighting gates + bundle errors, then inspection + corrections + post-processing hook + this section.
