@@ -415,28 +415,175 @@ are not comparable between these runs. The completeness walk probes use a fixed 
 - `README.md` written (§6.5 started).
 - Tests: 23/23.
 
+## 5d. Owner-supplied seam patch from ChatGPT's review: verification and real runs (session 3)
+
+The owner supplied two patches from ChatGPT's offline review of the handoff:
+- `orbis_seam_quality_fix1.patch`: code plus 9 tests;
+- `orbis_status_update.patch`: a proposed version of this section.
+
+ChatGPT reported 32 passing model-free tests and ran no real generation.
+
+**Review and verification**
+- Both patches apply cleanly at `1308c30`: `git apply --check` passes and the blob hashes in the patch headers
+  match our tree.
+- In our frozen environment: **32/32 tests** (23 existing plus 9 new), the count ChatGPT reported.
+- Applied in `954a44c`:
+  - a held-out 2-px seam band;
+  - a robust log-depth field, tried only when scale-only alignment fails the hard gate;
+  - the gate is evaluated **before** lifting and layer removal, so a rejected attempt never touches the world and
+    the truncation rollback is gone;
+  - soft accept only on the last attempt;
+  - one revisit of failed or deferred sphere directions;
+  - unresolved keys are persisted.
+- Three follow-ups found in review, each with a test seen failing first (7 tests; 39/39 after):
+  - **sky-only holes:** a hole bordered only by sky has no geometric seam, and the patch rejected such views
+    forever. They are now accepted on the scale fit, flagged `seam_vacuous` and excluded from seam statistics.
+  - **edit "regenerate":** it now uses the retry/soft-accept policy; with the patch it left a hole.
+  - **field diagnostic:** field-corrected views report `field_hole_shift_p95`, how far the field's trend moves
+    hole depth beyond the 2-px band that validated it. This diagnostic led to the root cause below.
+- **The rollback leak the review predicted is real:** 46,255 surface splats (1.51 %) in the pre-patch world
+  (§5.5). `qc.metrics.splat_provenance` measures it; both patched runs have 0.
+- The status patch was not applied verbatim. Its "pending real validation" plan is carried out below with
+  measured numbers.
+
+**Real runs.** All three use the same prompt, seed 7, a 40-direction budget, the CPU and the same probe suite:
+- A = pre-patch (§5.5, `1308c30`);
+- B = patch plus follow-ups (`954a44c`);
+- C = B plus surface-specific prompts and the orientation gate (`aafe8c1`).
+
+Results: `results/t2w_living_{complete,patched,dirprompt}.json` and their contact sheets.
+
+| Metric | A pre-patch | B patched | C + prompts + orientation gate |
+|---|---|---|---|
+| Wall time | 28.9 min | 20.4 min | 33.9 min ¹ |
+| Views / Gaussians | 28 / 3.15M | 32 / 3.39M | 30 / 3.21M |
+| Accepted views (soft) | 27 (9) | 31 (0) | 29 (0) |
+| Rejected / all attempts | 41 / 68 | 1 / 32 | 33 / 62 |
+| Directions that failed every attempt | 7 (zenith, 2 ceiling, 2 ring, walk-in, repair) | **0** | 6 (4 floor at pitch −38, 2 floor repairs) |
+| Seam error median / max (gate ≤ 0.15) | – / 0.289 FAIL | 0.044 / 0.148 | 0.046 / 0.143 |
+| Field used: attempts / accepted | – | 15 / 14 | 39 / 7 |
+| Completeness mean / min ² | 0.982 / 0.848 | 0.989 / 0.958 | **0.991 / 0.958** |
+| Solid coverage mean / min | 0.970 / 0.622 | 0.989 / 0.957 | 0.991 / 0.957 |
+| Probes ≥ 0.99 | – | 10 | 15 |
+| Rotation probes (18) mean / min | 0.990 / 0.980 | 0.990 / 0.958 | 0.992 / 0.958 |
+| Walk probes at 1.62 m, mean | 0.944 | 0.981 | 0.984 |
+| Source-view splat PSNR ³ | 29.86 | 26.36 | 27.73 |
+| Floater fraction | 0.00018 | 0.00007 | 0.00021 |
+| Provenance-inconsistent splats | 46,255 | **0** | **0** |
+| Steep views below the orientation threshold | 8 / 15 | 14 / 16 | **0 / 13** |
+| Floor / ceiling orientation, mean | 0.345 / 0.391 | 0.218 / 0.115 | 0.666 / 0.526 |
+| QC gate | FAIL (consistency) | **PASS** | **PASS** |
+
+¹ C made 62 attempts against B's 32. Some of C's attempts were also slowed by diagnostics running on the same
+CPU. Its median attempt took 21.6 s (B: 22.7 s).
+² A used 22 probes (4 walk probes); B and C have 20 (2 walk probes). The walk-probe count depends on the free
+space found.
+³ Not investigated why B and C are lower than A.
+
+- The orientation score is the share of a steep view's new geometry that faces the way its surface should.
+  It is reported by `qc.metrics.orientation_plausibility` (`aafe8c1`). Gate thresholds: floor 0.40,
+  ceiling 0.25, poles 0.50. A's value was recomputed from its saved world.
+
+**Visual inspection (honest)**
+- **B:**
+  - a floor view (view 11) has a window, curtains and a sofa painted into the floor; the floor prompt still said
+    "large windows";
+  - an upside-down sofa hangs on the ceiling;
+  - zebra streaks where background splats show through cracks;
+  - the keyframe looks framed by a beige wall.
+- **C:** floors and ceilings no longer contain furniture or windows, so the surface prompts work. What remains:
+  - the pitch +30 and −35 gallery views show a flat beige slab covering most of the frame, in front of the
+    keyframe content (the "picture frame" below);
+  - the step-left and step-right-up views show floating fragments and a sheet;
+  - the bird's-eye view is enclosed but irregular, and floor is missing around the generation cameras (the 4
+    failed floor directions).
+
+**Root cause of tilted floors and ceilings (measured)**
+
+Re-running MoGe on the stored images of B's accepted views shows that the raw predictions face the right way
+but the fused geometry does not.
+
+| View | Raw prediction | Fused |
+|---|---|---|
+| Floor 13 | 0.89 | 0.41 |
+| Floor 14 | 0.64 | 0.14 |
+| Floor 15 | 0.66 | 0.14 |
+| Ceiling 22 | 0.35 | 0.03 |
+
+- Horizontal views are unchanged.
+- The score does not change with the normal stencil size (1–8 px), so this is geometry, not noise.
+- **Cause:** the log-depth residual towards the existing geometry was continued across the whole hole (a
+  harmonic fill with about 100 px decay). In field-corrected views the field's trend was too. So every new
+  floor inherited the tilt of the existing floor it touched.
+- C's gate rejected the same direction with nearly the same score on every seed (0.12 / 0.09 / 0.11,
+  0.29 / 0.28 / 0.29, 0.22 three times, 0.03–0.05). The tilt is not in the generated content.
+
+**Fix (`5a7617c`, 🧪: no real run has used it yet)**
+- Hole depth = prediction × fitted scale × exp(screened residual).
+- The residual fades as exp(−d/L), with L = `seam_blend_px` = 16 px.
+- The field still decides the seam gate, but it no longer shapes new surfaces.
+- Each accepted view reports `hole_bend_p95`.
+- Tests: 2 new, both failing before the change.
+
+**Offline evaluation on B's 31 views** (cached MoGe predictions):
+- orientation = share of new geometry facing the expected way;
+- step = median |log(new / nearest known)| for new pixels 1–3 px from known geometry;
+- "Old" = the construction before the fix.
+
+| View class | Old | Fill decay 50 px | 25 px | 12 px | Raw prediction (no blend) |
+|---|---|---|---|---|---|
+| Floor (7): orientation | 0.177 | 0.220 | 0.301 | 0.381 | 0.527 |
+| Floor: step, max | 0.011 | 0.012 | 0.014 | 0.022 | 0.345 |
+| Ceiling (7): orientation | 0.129 | 0.177 | 0.222 | 0.284 | 0.395 |
+| Ceiling: step, max | 0.010 | 0.012 | 0.013 | 0.020 | 0.668 |
+| Horizontal and walk (15): step, max | 0.022 | 0.022 | 0.022 | 0.030 | 0.326 |
+
+- A shorter blend gives back the model's floor and ceiling shape while the seam step stays ≤ 0.03 (gate 0.15).
+  With no blend at all, steps reach 0.67.
+- **Exceptions:** the single nadir view gets worse (0.30 → 0.10; MoGe's own raw nadir prediction scores
+  0.075). The zenith improves (0.14 → 0.41).
+- **Caveat:** B's floor images contain painted windows (full prompt), so these scores understate what
+  surface-prompted views give. The floor average at 12–25 px (0.30–0.38) is still below the 0.40 gate, so floor
+  rejections may remain. **Run D measures this.**
+
+**"Picture frame" (open).** The keyframe's FOV-widening step (view 1) puts its new border region at about
+0.95–1 m, in front of keyframe content at 3–6 m.
+- The seam band lies on the known side, so the gate cannot see a step between new and known content.
+- Share of new pixels 3–6 px from known geometry that sit in front by more than 20 %:
+  - view 1: 0.379;
+  - view 2: 0.184;
+  - all others: ≤ 0.061.
+- A boundary step gate and a fix are open work (§6).
+
+**Correction.** Commit `01e4b20` reported "61/61" tests; the suite had 60 tests, all passing.
+
 ## 6. Open work, in priority order
 
-1. **Coverage planner** (in progress):
-   - balanced 360° ring, then pitch rings for floor and ceiling;
-   - translated "walk-in" candidates in free space to fill disocclusions;
-   - an automatic probe-camera hole detection and repair pass;
-   - per-view color/exposure harmonization at seams.
-   - Measure gallery coverage before and after with the same prompt and seed.
-2. **Interactive preview:** our own WebGL2 splat viewer plus a three.js GLB mode, 6DoF WASD/QE + mouse,
-   published as an artifact. Walkthrough MP4 through the same world. Send the GLB, PLY and .splat files.
-3. **Video depth accuracy:**
-   - an SfM-anchored smooth depth-correction field (harmonic fill of the log-ratio at the sparse points);
-   - check the scale chain;
-   - re-run the benchmark, target F@10cm > 0.6;
-   - test real video.
-4. **Run the edit demo** (`benchmarks/run_image_edit_demo.py`) and an exterior text-to-world run.
-5. **Docs:** README, BENCHMARKS, ROADMAP, EVALUATION (comparison with Marble/Atlas).
-6. **GPU tier** (needs the owner's approval to rent any GPU; nothing is rented):
+1. **Run D:** a real text-to-world run with the new hole-depth construction (`5a7617c`). Use the same prompt
+   and seed as runs A, B and C, and compare floor/ceiling orientation, failed directions and the gate (§5d).
+   - If floors still fail the 0.40 orientation gate, choose `seam_blend_px` from the offline evaluation (it now
+     includes an 8 px variant).
+   - Never lower the gate.
+2. **"Picture frame" fix:**
+   - add a boundary front-step gate (new content in front of known content at the seam), developed test-first;
+   - replay the keyframe FOV-widening step (yaw 0, attempt seed 1007) to test fixes.
+3. **Video to world as a flagship feature:** `docs/VIDEO_ROADMAP.md`, milestones V1–V11.
+   - V1 benchmark suite: in progress; runner and baseline in §5e.
+   - V2 frame preparation: keyframes, overlay/HUD masks, exposure.
+   - Then: robust tracking, moving-object separation, reconstructed-vs-generated provenance, completion of
+     unseen areas, game-ready export (collision, navmesh, LOD, mobile), scene decomposition, the five modes,
+     viewer walk/fly, natural-language edits.
+4. **Interactive preview:**
+   - publish the own WebGL2 viewer as an artifact;
+   - render a walkthrough MP4 through the same world;
+   - send the GLB, PLY and .splat files.
+5. **Run the edit demo** (`benchmarks/run_image_edit_demo.py`) and an exterior text-to-world run.
+6. **Docs:** BENCHMARKS and EVALUATION (the Marble/Atlas comparison is in `docs/PARITY.md`).
+7. **GPU tier** (needs the owner's approval to rent any GPU; nothing is rented):
    - MoGe-2-L;
    - gsplat optimization of splats against the source views;
    - a permissive panorama/video world model;
-   - MapAnything/DA3 multi-view geometry;
+   - MapAnything (Apache-2.0) or π³ (BSD-2) multi-view geometry;
    - an LLM scene planner;
    - Infinigen (BSD) synthetic data to fine-tune custom weights.
 
@@ -446,19 +593,24 @@ are not comparable between these runs. The completeness walk probes use a fixed 
 
 | Capability | Status | Notes |
 |---|---|---|
-| Text → 3D world (interior) | ✅ | 10-step run; partial 360° (see 5.3) |
+| Text → 3D world (interior) | ✅ | complete 360° coverage (completeness 0.99), QC gate passes in runs B and C (§5d); visual artefacts remain (picture-frame slab, floating fragments) |
 | Image → 3D world | ✅ | single view plus expansion |
-| Video → 3D world | 🧪 | tested on synthetic video only; geometry accuracy weak |
+| Video → 3D world | 🧪 | synthetic ground truth only (9-scenario suite, §5e); geometry accuracy weak (F@10cm 0.355); flagship plan in `docs/VIDEO_ROADMAP.md` |
+| Video modes: gameplay, animation, game-ready, editable scene | ❌ | planned as presets on the video pipeline (VIDEO_ROADMAP V9) |
 | Exterior worlds | 🧪 | sky dome and planner path exist; no end-to-end exterior run yet |
-| World expansion with quality gate and rollback | ✅ | seam gate rejects bad steps |
+| World expansion with quality gate | ✅ | gate runs before fusion, so a rejected attempt leaves the world untouched; 0 provenance-inconsistent splats in runs B and C |
+| Surface-specific prompts for floor/ceiling views | ✅ | run C: no furniture or windows painted into floors |
+| Orientation gate for steep views | ✅ | run C: 0/13 accepted steep views below threshold; it also exposed the tilt bug below |
+| Hole depth keeps the geometry model's shape | 🧪 | `5a7617c`; unit-tested and evaluated offline on run B's views; no real run yet (run D) |
 | Spatial memory (persistent, saved with world) | ✅ | unit-tested; used for NBV and collision |
 | Editing (remove/move/recolor/regenerate) | 🧪 | implemented; demo not run yet |
 | Gaussian splats (fused, unoptimized) | ✅ | no photometric optimization (GPU tier) |
 | Textured mesh GLB with collider | ✅ | 8.9 MB GLB produced and baked |
-| Godot scene export | 🧪 | a bug skipped it; fixed 2026-12-10, not yet re-run |
-| Web viewer (Spark CDN, `viewer.html`) | 🧪 | untested; own WebGL2 viewer in progress |
+| Godot scene export | 🧪 | written by runs B and C (`godot_scene`); not yet opened in Godot |
+| Web viewer (own WebGL2 splats + three.js GLB) | 🧪 | verified in headless Chromium (§5b); not yet published as an artifact |
+| 360° panorama export (2560×1280) | ✅ | coverage 0.9999 on run B (`results/t2w_living_patched_panorama.jpg`) |
 | Camera paths and MP4 render | 🧪 | implemented; walkthrough render pending |
-| QC metrics and gates | ✅ | coverage gate failed a 1-step world, correctly |
+| QC metrics and gates | ✅ | coverage gate failed a 1-step world, correctly; splat provenance and orientation metrics added |
 | Cost estimate, spend guard | ✅ | fail-closed unit test |
 | Paid provider adapter | ❌ | template only, disabled |
 | Splat optimization (3DGS training) | ❌ | needs GPU (gsplat, Apache-2.0) |
@@ -481,3 +633,5 @@ are not comparable between these runs. The completeness walk probes use a fixed 
 | shell | `sleep N; ...` | blocked by harness | background runs with until-loops |
 | git | `git push` | HTTP 403: Claude GitHub App lacks repo access | owner must connect GitHub or install the App; meanwhile the git bundle is in the handoff archive |
 | session 3 | `git push -u origin claude/practical-tesla-d2761u` | HTTP 403 again: "Claude doesn't have GitHub access to josiahscalia5-dev/world" | **resolved:** the owner connected GitHub and installed the App; the push succeeded (`28fef02`) |
+| session 3 | bare `pytest` | `import file mismatch`: test modules in git-ignored `deliverables/handoff_staging/` shadowed ours | `testpaths = ["tests"]` in `pyproject.toml` |
+| session 3 | run C timing | diagnostics on the same 4-core CPU slowed some attempts to 99–118 s | quality is unaffected (fixed seeds); heavy runs now go one at a time |
