@@ -119,7 +119,7 @@ def correct_depth_with_sparse(depth: np.ndarray, valid: np.ndarray, uv: np.ndarr
 
 def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int = 6, tsdf_dim: int = 192,
                    log=print, stage=None, frames: list[np.ndarray] | None = None,
-                   depth_field: bool = True) -> World:
+                   depth_field: bool = False) -> World:
     from .generate import _null
     st = stage or (lambda name: _null())
     if frames is None:

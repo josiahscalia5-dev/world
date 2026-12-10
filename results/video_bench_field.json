@@ -1,0 +1,79 @@
+{
+ "frames": 24,
+ "registered": 24,
+ "pose_ate_rmse_m": 0.0029,
+ "scale_error": 1.2098,
+ "sim3_scale": 2.2098,
+ "depth_field": {
+  "frames_corrected": 24,
+  "med_abs_before": 0.02427722636620342,
+  "med_abs_after": 0.003918601487535263
+ },
+ "per_frame_scale": [
+  0.7199,
+  0.7945,
+  0.7481,
+  0.9329,
+  0.904,
+  1.02,
+  0.9692,
+  1.0124,
+  0.9594,
+  0.9918,
+  0.9864,
+  0.9749,
+  1.0321,
+  1.0418,
+  1.188,
+  1.1724,
+  1.0539,
+  1.0243,
+  1.0978,
+  1.0182,
+  0.9896,
+  1.0544,
+  0.9617,
+  0.997
+ ],
+ "depth_absrel": 0.0446,
+ "depth_delta1": 0.9998,
+ "chamfer_acc_m": 0.1336,
+ "chamfer_comp_m": 0.1488,
+ "fscore@5cm": 0.1502,
+ "fscore@10cm": 0.3578,
+ "holdout": {
+  "splat_psnr_mean": 23.7675,
+  "splat_ssim_mean": 0.7169,
+  "mesh_psnr_mean": 25.3575,
+  "mesh_ssim_mean": 0.8428,
+  "splat_cov_mean": 0.9818,
+  "mesh_cov_mean": 0.995
+ },
+ "fidelity_psnr_mean": 24.17,
+ "gaussians": 119221,
+ "mesh_faces": 142665,
+ "seconds_total": 157.7,
+ "seconds_pipeline": 151.2,
+ "stages": [
+  {
+   "stage": "sfm",
+   "seconds": 4.66
+  },
+  {
+   "stage": "load:moge2-vits",
+   "seconds": 1.88
+  },
+  {
+   "stage": "geometry:frames",
+   "seconds": 133.4
+  },
+  {
+   "stage": "fusion:tsdf",
+   "seconds": 1.25
+  },
+  {
+   "stage": "fusion:gaussians",
+   "seconds": 2.59
+  }
+ ]
+}

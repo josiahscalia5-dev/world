@@ -207,6 +207,35 @@ def holdout(world: World) -> dict:
                                 for k in ("splat_psnr", "splat_ssim", "mesh_psnr", "mesh_ssim", "splat_cov", "mesh_cov")}}
 
 
+def splat_provenance(world: World, rel_tol: float = 1e-3) -> dict:
+    """Surface splats of a generated world are lifted from exactly one saved view, so each must lie
+    on the depth map of the view whose id it carries. Splats that do not are content no saved view
+    explains: leftovers of a rejected expansion (the pre-patch truncation rollback kept such splats
+    under a reused view id), or splats moved by an edit. Orphans carry an id no view has."""
+    from ..geometry.backproject import depth_to_points
+    from ..world import LABEL_NONE
+    g = world.gaussians
+    surface = g.label == LABEL_NONE
+    ids = np.array([v.id for v in world.views], np.int64)
+    orphans = int((surface & ~np.isin(g.view_id, ids)).sum())
+    n, bad, per_view = 0, 0, {}
+    for v in world.views:
+        m = np.nonzero(surface & (g.view_id == v.id))[0]
+        if not len(m):
+            continue
+        P = depth_to_points(np.where(v.valid, v.depth, 1.0).astype(np.float32), v.camera).reshape(-1, 3)
+        pix = g.pix[m]
+        exp = P[pix]
+        dist = np.linalg.norm(exp - v.camera.c2w[:3, 3], axis=1)
+        b = ~v.valid.reshape(-1)[pix] | (np.linalg.norm(g.means[m] - exp, axis=1) > rel_tol * np.maximum(dist, 1e-6))
+        n += len(m)
+        if b.any():
+            bad += int(b.sum())
+            per_view[int(v.id)] = int(b.sum())
+    return {"surface_splats": n + orphans, "inconsistent": bad, "orphans": orphans,
+            "inconsistent_frac": round(bad / max(n + orphans, 1), 6), "per_view": per_view}
+
+
 def evaluate(world: World, models=None, prompt: str = "") -> dict:
     captured = world.meta.get("mode") == "video-to-world"
     rep = {
@@ -220,6 +249,7 @@ def evaluate(world: World, models=None, prompt: str = "") -> dict:
         rep["holdout"] = holdout(world)
     else:
         rep["completeness"] = completeness(world)
+        rep["provenance"] = splat_provenance(world)
     if world.memory is not None:
         rep["memory"] = world.memory.stats()
     if models is not None and prompt:

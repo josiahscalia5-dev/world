@@ -48,7 +48,8 @@ def main(argv=None):
     ap.add_argument("--out", default="results/video_bench.json")
     ap.add_argument("--frames", type=int, default=24)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--no-depth-field", action="store_true", help="ablation: per-frame scale only (pre-6.3 behaviour)")
+    ap.add_argument("--depth-field", action="store_true",
+                    help="experimental SfM-anchored depth-correction field (off by default: see STATUS 5c)")
     a = ap.parse_args(argv)
     t0 = time.time()
     mesh = make_room(a.seed)
@@ -56,7 +57,7 @@ def main(argv=None):
     frames, gdepths = render_sequence(mesh, cams)
     eng = Engine(Config())
     world = video_to_world("synthetic-room", eng.models, eng.cfg.settings, frames=frames, log=print, stage=eng.stage,
-                           depth_field=not a.no_depth_field)
+                           depth_field=a.depth_field)
     gen_s = time.time() - t0
 
     ids = [v.id for v in world.views]

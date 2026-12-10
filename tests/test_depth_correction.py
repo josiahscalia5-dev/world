@@ -79,3 +79,13 @@ def test_too_few_points_is_a_no_op():
     uv, r = _samples(true, pred, 8, rng)
     field, info = smooth_correction_field(true.shape, uv, r)
     assert not info["ok"] and np.all(field == 0)
+
+
+def test_video_depth_field_is_opt_in_until_it_beats_the_baseline():
+    # Measured 2026-12-10 (STATUS 5c): with the field on, depth AbsRel improved (0.052 -> 0.045) but
+    # held-out splat PSNR fell 28.3 -> 23.8 dB and 24 % of Gaussians were lost, because per-frame
+    # fields extrapolate differently where a frame has no SfM points and the multi-view filter then
+    # drops those pixels. The pipeline default stays the measured per-frame scale until fixed.
+    import inspect
+    from orbis.pipelines.video import video_to_world
+    assert inspect.signature(video_to_world).parameters["depth_field"].default is False
