@@ -14,6 +14,10 @@ Keyframe selection (`select_keyframes`):
 - within each segment, keyframes are spread evenly over the accumulated camera motion (at least 1.5 % of the
   width apart), taking the sharpest frame within +-2 frames of each target; segments share the frame budget in
   proportion to their motion.
+
+`prepare_frames` reconstructs one segment with the whole budget. When its sharp, distinct frames cannot fill the
+budget (a short video or an exact frame list), its sharpest blurred frames fill the rest as geometry-only frames:
+they add depth and parallax, but colour (splats, texture) and held-out evaluation use sharp frames only.
 """
 
 from __future__ import annotations
@@ -44,6 +48,7 @@ class KeyframeSelection:
     indices: list[int]  # selected frames, in time order
     segments: list[list[int]]  # every frame index, split at cuts
     rejected: dict[str, list[int]] = field(default_factory=lambda: {"blur": [], "duplicate": []})
+    sharpness: list[float] = field(default_factory=list)  # per input frame (variance of the grey Laplacian)
 
 
 def _small(img: np.ndarray) -> tuple[np.ndarray, float]:
@@ -198,7 +203,7 @@ def select_keyframes(frames: list[np.ndarray], max_frames: int, min_frames: int 
     indices = sorted(set(indices))
     if len(indices) < min_frames:  # the checks rejected too much: fall back to the sharpest frames
         indices = sorted(np.argsort(-sharp)[: min(n, max_frames)].tolist())
-    return KeyframeSelection(indices, segments, {"blur": blur, "duplicate": duplicate})
+    return KeyframeSelection(indices, segments, {"blur": blur, "duplicate": duplicate}, sharp.tolist())
 
 
 # ---- static overlays (HUD) and letterbox -----------------------------------------------------------------
@@ -361,7 +366,8 @@ def prepare_frames(frames: list[np.ndarray], prep: VideoPrep, max_frames: int,
     """Frames to reconstruct, their numbers in the input, the overlay mask (or None) and a report.
 
     An edited video can show several places; SfM cannot join them, so only the segment with the most keyframes
-    is reconstructed, with keyframes re-selected inside it from the whole frame budget, and the log says so."""
+    is reconstructed, with keyframes re-selected inside it from the whole frame budget, and the log says so.
+    Blurred frames that fill a budget the sharp frames cannot are listed in report["geometry_only"]."""
     n = len(frames)
     info: dict = {"input_frames": n, "overlay_area": 0.0, "letterbox": [0, 0, 0, 0]}
     mask = None
@@ -371,17 +377,23 @@ def prepare_frames(frames: list[np.ndarray], prep: VideoPrep, max_frames: int,
         mask = ov.mask if ov.mask.any() else None
     if prep.keyframes:
         sel = select_keyframes(frames, max_frames, ignore=mask)
-        per_seg = [[i for i in sel.indices if seg[0] <= i <= seg[-1]] for seg in sel.segments]
-        best = max(range(len(per_seg)), key=lambda k: len(per_seg[k]))
-        keep = per_seg[best] if per_seg[best] else sel.indices
+        seg, sub = list(range(n)), sel
         if len(sel.segments) > 1:
+            per_seg = [[i for i in sel.indices if s[0] <= i <= s[-1]] for s in sel.segments]
+            best = max(range(len(per_seg)), key=lambda k: len(per_seg[k]))
             seg = sel.segments[best]  # the only place reconstructed: it gets the whole frame budget
             sub = select_keyframes([frames[i] for i in seg], max_frames, ignore=mask)
-            keep = [seg[i] for i in sub.indices]
             log(f"[prep] {len(sel.segments)} segments (cuts before frames {[s[0] for s in sel.segments[1:]]}); "
-                f"reconstructing segment {best + 1}, frames {sel.segments[best][0]}-{sel.segments[best][-1]} "
-                f"({len(keep)} keyframes): SfM cannot join different places")
-        info.update(keyframes=keep, segments=[[s[0], s[-1]] for s in sel.segments], rejected=sel.rejected)
+                f"reconstructing segment {best + 1}, frames {seg[0]}-{seg[-1]} "
+                f"({len(sub.indices)} keyframes): SfM cannot join different places")
+        keep = [seg[i] for i in sub.indices]
+        # blurred frames fill a budget the sharp frames cannot: they add depth, never colour (video_to_world)
+        spare = max(max_frames - len(keep), 0)
+        blur = sorted((i for i in sub.rejected["blur"] if seg[i] not in keep), key=lambda i: -sub.sharpness[i])
+        fill = sorted(seg[i] for i in blur[:spare])
+        keep = sorted(keep + fill)
+        info.update(keyframes=keep, geometry_only=fill, segments=[[s[0], s[-1]] for s in sel.segments],
+                    rejected=sel.rejected)
     else:
         keep = sorted(set(np.linspace(0, n - 1, min(n, max_frames)).round().astype(int).tolist()))
     log(f"[prep] {len(keep)}/{n} frames kept; overlay {info['overlay_area'] * 100:.1f} % of the frame")

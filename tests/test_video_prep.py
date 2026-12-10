@@ -298,7 +298,8 @@ def test_view_ids_stay_the_input_frame_numbers_after_keyframe_selection(monkeypa
     sc = build("blur_dup", n=24, width=W, height=H)
     world, gt = _reconstruct(monkeypatch, sc, prep=VideoPrep())
     ids = sorted(v.id for v in world.views)
-    assert set(ids).isdisjoint(sc.notes["blurred"] + sc.notes["duplicates"])
+    assert set(ids).isdisjoint(sc.notes["duplicates"])  # dropped frames leave gaps: ids are input frame numbers
+    assert set(ids) & set(sc.notes["blurred"]) == set(world.meta["video_prep"]["geometry_only"])
     assert ids == sorted(gt.sfm_frames) and set(world.gaussians.view_id.tolist()) <= set(ids)
 
 
@@ -339,3 +340,26 @@ def test_load_frames_samples_candidates_and_keeps_short_videos_whole(tmp_path):
         out.write(np.full((40, 60, 3), i * 20, np.uint8))
     out.release()
     assert len(load_frames(str(clip), max_frames=24, candidates=4)) == 10
+
+
+def test_blurred_frames_fill_a_budget_the_sharp_frames_cannot_as_geometry_only():
+    from orbis.pipelines.video_prep import prepare_frames
+    sc = build("blur_dup", n=24, width=W, height=H)
+    blurred, dups = sc.notes["blurred"], sc.notes["duplicates"]
+    plain = VideoPrep(overlay=False, exposure=False)
+    _, keep, _, info = prepare_frames(sc.frames, plain, max_frames=24, log=lambda *a: None)
+    assert info["geometry_only"] == blurred  # no sharp frame can take their place: they still give depth
+    assert keep == [i for i in range(24) if i not in dups]
+    _, keep, _, info = prepare_frames(sc.frames, plain, max_frames=8, log=lambda *a: None)
+    assert info["geometry_only"] == [] and len(keep) == 8 and not set(keep) & set(blurred)
+
+
+def test_geometry_only_frames_add_depth_but_no_colour(monkeypatch):
+    sc = build("blur_dup", n=24, width=W, height=H)
+    world, gt = _reconstruct(monkeypatch, sc, prep=VideoPrep(overlay=False, exposure=False))
+    geo = set(world.meta["video_prep"]["geometry_only"])
+    assert geo and geo <= set(gt.sfm_frames)
+    assert geo <= {v.id for v in world.views if v.kind == "captured"}  # fused: depth, TSDF, memory
+    assert not geo & set(np.unique(world.gaussians.view_id).tolist())  # no splat colour from a blurred frame
+    assert not geo & set(np.unique(world.mesh.face_view).tolist())  # nor texture
+    assert not geo & set(world.meta["holdout_views"])  # held-out frames are sharp

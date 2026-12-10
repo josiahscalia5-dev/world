@@ -150,8 +150,9 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
                    log=print, stage=None, frames: list[np.ndarray] | None = None,
                    depth_field: bool = False, prep: VideoPrep | None = None) -> World:
     """With `prep` (video_prep.VideoPrep), frames are prepared first: keyframes (blur, pauses, cuts), static
-    overlays masked out of SfM and of every fused pixel, and per-frame exposure divided out after SfM. View ids
-    stay the input frame numbers."""
+    overlays masked out of SfM and of every fused pixel, and per-frame exposure divided out after SfM. Blurred
+    frames kept only to fill the frame budget (prep report "geometry_only") add depth but no splat colour or
+    texture, and are never held out. View ids stay the input frame numbers."""
     from .generate import _null
     st = stage or (lambda name: _null())
     if frames is None:
@@ -175,6 +176,8 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
         prep_info["exposure_gain_range"] = [round(float(gains.min()), 4), round(float(gains.max()), 4)]
         log(f"[prep] exposure gains {gains.min():.3f}-{gains.max():.3f} divided out")
     scene = np.ones((H, W), bool) if overlay is None else ~overlay
+    geo_only = set(prep_info.get("geometry_only", [])) if prep_info else set()
+    colour = {i: fid[i] not in geo_only for i in range(len(frames))}  # blurred fill frames give depth only
     # world frame := first registered camera (OpenCV), as everywhere else in orbis
     T0 = np.linalg.inv(poses[ids[0]])
     poses = {i: T0 @ poses[i] for i in ids}
@@ -238,7 +241,8 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
     if prep_info is not None:
         world.meta["video_prep"] = prep_info
     # multi-view consistency filter (neighbouring frames must agree within 5%)
-    holdout = set(ids[holdout_every // 2::holdout_every]) if holdout_every else set()
+    sharp_ids = [i for i in ids if colour[i]]
+    holdout = set(sharp_ids[holdout_every // 2::holdout_every]) if holdout_every else set()
     fuse_ids = [i for i in ids if i not in holdout]
     consistent = {}
     for k, i in enumerate(fuse_ids):
@@ -274,9 +278,10 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
         world.meta["tsdf"] = {"voxel": vol.voxel, "dims": list(vol.tsdf.shape), "repair": rep}
     # assign each face to the closest frame that sees it (for texture baking)
     cen = mesh.verts[mesh.faces].mean(1) if mesh.n_faces else np.zeros((0, 3))
-    best = np.full(len(cen), fuse_ids[0], np.int32)
+    tex_ids = [i for i in fuse_ids if colour[i]] or fuse_ids
+    best = np.full(len(cen), tex_ids[0], np.int32)
     bestd = np.full(len(cen), np.inf)
-    for i in fuse_ids:
+    for i in tex_ids:
         cam = Camera(K, poses[i], W, H)
         uv, z = cam.project(cen)
         ins = (z > 0) & (uv[:, 0] >= 0) & (uv[:, 1] >= 0) & (uv[:, 0] < W) & (uv[:, 1] < H)
@@ -287,7 +292,7 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
     with st("fusion:gaussians"):
         gs = []
         foot = []
-        for i in fuse_ids:
+        for i in [i for i in fuse_ids if colour[i]] or fuse_ids:
             cam = Camera(K, poses[i], W, H)
             d = aligned[i][0]
             P = depth_to_points(np.where(consistent[i], d, 1.0), cam)
