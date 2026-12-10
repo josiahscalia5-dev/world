@@ -370,15 +370,40 @@ are not comparable between these runs. The completeness walk probes use a fixed 
 ## 5c. Session 3 (2026-12-10, branch `claude/practical-tesla-d2761u`): in progress
 
 - Restored the full history from `orbis_repo.bundle` (3 commits, head `1379bfd`). The tree matched the archive's
-  `source/` copy exactly. `git push` still fails with HTTP 403 (§8), so commits travel in a git bundle.
+  `source/` copy exactly. `git push` first failed with HTTP 403 (§8); since the owner connected GitHub, every
+  milestone is pushed to `claude/practical-tesla-d2761u`.
 - Environment rebuilt from `requirements-lock.txt` with `uv pip install --no-deps` (the exact frozen set, torch
   `2.15.0+cpu`); see README. Tests before any change: 18/18.
-- **SfM-anchored depth-correction field (§6.3): unit-tested, video benchmark pending.**
+- **SfM-anchored depth-correction field (§6.3): 🧪 benchmarked, does not help yet, now opt-in.**
   - `geometry/align.py: smooth_correction_field` fits a smooth field to the log ratio of SfM depth to scaled
     MoGe depth at a frame's sparse points: coarse node grid (16 px), bilinear data term, thin-plate bending plus
     a weak membrane regularizer, IRLS with Cauchy weights against bad tracks.
   - `pipelines/video.py: correct_depth_with_sparse` applies it after the per-frame scale fit.
-    `video_to_world(depth_field=True)` is the default; `--no-depth-field` in the benchmark is the ablation.
+  - **Video benchmark, same synthetic video** (`results/video_bench_field.json` vs `results/video_bench_nofield.json`):
+
+    | Metric | Field off | Field on |
+    |---|---|---|
+    | Median abs log ratio at SfM points (fitted, not held out) | 0.0243 | 0.0039 |
+    | Depth AbsRel / δ1 | 0.0524 / 0.9997 | **0.0446** / 0.9998 |
+    | F-score @5 cm / @10 cm | 0.148 / 0.355 | 0.150 / 0.358 |
+    | Chamfer accuracy / completeness | 12.7 / 14.8 cm | 13.4 / 14.9 cm |
+    | Held-out splat PSNR / SSIM / coverage | **28.3 / 0.858 / 0.998** | 23.8 / 0.717 / 0.982 |
+    | Gaussians | 156k | 119k |
+    | Total time | 195 s | 158 s |
+
+  - **Verdict: the field makes the world worse.** Depth error falls where SfM points exist, but each frame's field
+    also extends its trend into areas with no points. Neighbouring frames then disagree there by more than 5 %,
+    and the multi-view filter (≥ 1 neighbour within 5 %) drops those pixels: 24 % fewer Gaussians and −4.5 dB on
+    held-out views.
+  - `video_to_world(depth_field=False)` is now the default, pinned by a test; `--depth-field` enables it in the
+    benchmark.
+  - The F@10cm target of > 0.6 is far off with either setting. Next steps for the field:
+    - decay to zero away from point support (a ridge term);
+    - cross-frame consistency (one field per frame pair, or fit in 3D);
+    - per-frame held-out acceptance.
+  - The field-off baseline (F@10cm 0.355, chamfer 12.7/14.8 cm) differs from 5.4 (0.318, 13.4/15.8 cm), which
+    was measured in session 1. The cause is unverified: possible causes are the session-2 code changes, the
+    rebuilt environment, or non-determinism.
   - **Decision:** a soft-constrained thin-plate fit instead of a hard harmonic (Dirichlet) fill at the sparse
     pixels. Point constraints make a hard Laplace solution spiky in 2-D (log singularities). Cost if wrong: the
     field is a little smoother than exact interpolation at the points.
