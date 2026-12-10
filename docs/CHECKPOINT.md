@@ -164,3 +164,12 @@ The account's 5-hour window was at 84%. It resets at 16:50 local (21:50 UTC). If
   marked as mock-ups, and the pictures are real Orbis first views, labelled as such.
 - The repository is public. Never commit the owner's reference screenshots, chat transcripts or anything under
   `deliverables/`.
+
+## Latest (2026-12-10, about 19:50, end of session 6): read this first
+
+- **Newest work is on branch `integration/duet-ef22c63` (`e8d3ffe`), worktree `C:\Users\josia\Orbis-worktrees\integration`.**
+  Its `docs/CHECKPOINT.md` holds the "FIX FIRST" review list (HIGH: CSRF/DNS rebinding in `orbis/service/api.py`,
+  so run `serve` only with `--token` until fixed; HIGH: assistant routing) and `docs/COORDINATION.md` the rules
+  for working alongside Claude Duet. Not merged into main; awaiting the owner's approval.
+- Nothing pushed: the GitHub repo is still public. Git bundles for transfer: `%USERPROFILE%\OrbisBackups\2026-12-10_pre-sync\for_claude_duet\`.
+- Next: apply the review fixes, re-run `ORBIS_E2E=1 tests/test_service_e2e.py` and the full suite in the worktree, then ask the owner to approve the merge.
