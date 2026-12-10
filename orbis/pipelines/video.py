@@ -56,6 +56,22 @@ def load_frames(src: str, max_frames: int = 24, max_side: int = 640) -> list[np.
     return out
 
 
+SFM_MIN_POINTS = 50
+
+
+def pick_sfm_model(recs: dict):
+    """The COLMAP model with the most registered frames among those with >= 2 frames and >= 50 3D points.
+
+    COLMAP can return a model that registered frames but kept no 3D points (pure camera rotation: nothing can be
+    triangulated); such a model cannot place geometry, so it fails here with a clear message."""
+    ok = [r for r in recs.values() if r.num_reg_images() >= 2 and r.num_points3D() >= SFM_MIN_POINTS]
+    if not ok:
+        best = max(recs.values(), key=lambda r: r.num_reg_images())
+        raise RuntimeError(f"SfM failed: the largest model registered {best.num_reg_images()} frames but kept only "
+                           f"{best.num_points3D()} 3D points (pure camera rotation, or too little texture/parallax?)")
+    return max(ok, key=lambda r: (r.num_reg_images(), r.num_points3D()))
+
+
 def run_sfm(frames: list[np.ndarray], work: Path, log=print):
     import pycolmap
     img_dir = work / "images"
@@ -75,7 +91,7 @@ def run_sfm(frames: list[np.ndarray], work: Path, log=print):
     recs = pycolmap.incremental_mapping(db, img_dir, work / "sparse")
     if not recs:
         raise RuntimeError("SfM failed: no reconstruction (too little texture/parallax?)")
-    rec = max(recs.values(), key=lambda r: r.num_reg_images())
+    rec = pick_sfm_model(recs)
     log(f"[sfm] registered {rec.num_reg_images()}/{len(frames)} frames, {rec.num_points3D()} points")
     poses, K, sparse = {}, None, {}
     for iid, im in rec.images.items():
