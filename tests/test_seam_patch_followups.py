@@ -113,7 +113,7 @@ def test_regenerate_edit_reports_an_unresolved_hole(monkeypatch):
     assert rep["removed_gaussians"] == 60  # the removal itself still happened and is reported
 
 
-def _field_scene(monkeypatch, pred):
+def _field_scene(monkeypatch, pred, **settings):
     y, x = np.mgrid[:96, :96]
     holes = x >= 55
     target = np.where(~holes, 3.0, np.inf).astype(np.float32)
@@ -128,20 +128,25 @@ def _field_scene(monkeypatch, pred):
             return {"inpaint": lambda img, *a, **k: np.full_like(img, 220),
                     "geometry": lambda img, **k: SimpleNamespace(depth=pred, valid=np.ones_like(holes), normals=None)}[task]
 
-    r = core.expand_view(World(), Camera.from_fov(70.0, 96, 96), "room", Models(), core.Settings(color_harmonize=False))
+    r = core.expand_view(World(), Camera.from_fov(70.0, 96, 96), "room", Models(),
+                         core.Settings(color_harmonize=False, **settings))
     return r, seen, holes
 
 
-def test_field_use_records_how_far_it_moves_hole_depth(monkeypatch):
-    # The correction field changes hole depth by exp(F - H[F]) relative to the pre-patch
-    # construction (harmonic fill of the residual only). That shift is not validated by the
-    # 2-px seam band, so every field-corrected view must report it.
+def test_the_field_decides_the_gate_but_does_not_shape_hole_depth(monkeypatch):
+    # Before the session-3 fix, a field-corrected view continued the field's trend across the
+    # hole (up to 0.37 in log depth beyond the residual fill in the patched run, which only the
+    # 2-px seam band had validated). Now hole depth is the prediction at the fitted scale, bent
+    # towards the existing geometry only near the seam, and every view reports that bend.
     y, x = np.mgrid[:96, :96]
     tilt = (3.0 * np.exp(-0.015 * (x - 30))).astype(np.float32)  # MoGe tilted against the world
-    r, seen, holes = _field_scene(monkeypatch, tilt)
+    r, seen, holes = _field_scene(monkeypatch, tilt, seam_blend_px=8.0)
     assert r.accepted and r.align["field_used"]
+    depth = seen[0][0][3]
+    far = holes & (x >= 55 + 24)  # three blend lengths from the seam
+    assert np.abs(np.log(depth[far] / (tilt[far] * r.align["scale"]))).max() < 0.03
     meta = seen[0][1]["meta"]["align"]
-    assert np.isfinite(meta["field_hole_shift_p95"]) and meta["field_hole_shift_max"] >= meta["field_hole_shift_p95"] >= 0
-    # Without the field there is nothing to report.
+    assert 0.0 < meta["hole_bend_p95"] < 1.0
+    # A prediction that already agrees with the world needs (almost) no bend.
     r2, seen2, _ = _field_scene(monkeypatch, np.full(holes.shape, 1.5, np.float32))
-    assert r2.accepted and not r2.align["field_used"] and "field_hole_shift_p95" not in seen2[0][1]["meta"]["align"]
+    assert r2.accepted and not r2.align["field_used"] and seen2[0][1]["meta"]["align"]["hole_bend_p95"] < 1e-3

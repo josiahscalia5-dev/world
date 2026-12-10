@@ -42,6 +42,7 @@ class Settings:
     color_harmonize: bool = True  # Poisson-style colour/exposure seam correction for inpainted regions
     expand_fov_min: float = 70.0  # expansion views use at least this horizontal FOV (fewer, larger steps)
     crack_px: int = 2  # holes narrower than ~2*crack_px+1 px are filled from context, not generated
+    seam_blend_px: float = 16.0  # new depth bends towards existing geometry over ~this distance from the seam
     negative_prompt: str = "text, watermark, logo, people, person, blurry, lowres, distorted, frame, border"
     # steep views: minimum share of new geometry facing the expected way (up for floor/ground,
     # down for ceiling) - calibrated on the session-3 pre-patch world, see tests/test_orientation_gate.py
@@ -371,23 +372,21 @@ def expand_view(world: World, cam: Camera, prompt: str, models, s: Settings, see
         # Rejected attempts never enter lift_view/drop_superseded_layers. Truncating
         # a cloud cannot restore pre-existing layers removed by a rejected attempt.
         return ExpandResult(None, hole_frac, fit, seam, False, time.time() - t0)
-    # harmonic correction of the log-depth residual -> continuous with existing geometry
+    # Hole depth keeps the geometry model's own shape at the fitted scale and bends towards the
+    # existing geometry only near the seam: the log-depth residual is continued into the holes
+    # with a screened fill that fades over s.seam_blend_px. Continuing the residual (or the
+    # correction field's trend, which only the 2-px seam band validated) across the whole hole
+    # made every new floor inherit the tilt of the existing floor it touched (STATUS 5d). The
+    # field still decides the gate above; it no longer shapes the new surface.
+    scaled = pred * fit["scale"]
     with np.errstate(divide="ignore", invalid="ignore"):
-        res = np.where(known & np.isfinite(aligned), np.log(rdepth) - np.log(aligned), 0.0)
+        res = np.where(known & np.isfinite(scaled), np.log(rdepth) - np.log(scaled), 0.0)
     fill = holes | pin  # generated holes + context-filled cracks both become geometry
-    corr = harmonic_fill(res, known & np.isfinite(aligned), fill & pred_valid)
-    if fit["field_used"]:
-        # The field F moves hole depth by exp(F - H[F]) relative to the pre-patch construction
-        # (harmonic fill of the residual alone): it continues the trend it fitted on the ring.
-        # Only the 2-px seam band validated F, so report how far it reaches into the holes.
-        kn = known & np.isfinite(aligned)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            F = np.where(kn | (fill & pred_valid), np.log(aligned) - np.log(pred * fit["scale"]), 0.0)
-        shift = np.abs(F - harmonic_fill(np.where(kn, F, 0.0), kn, fill & pred_valid))[fill & pred_valid]
-        shift = shift[np.isfinite(shift)]
-        if shift.size:
-            fit.update(field_hole_shift_p95=float(np.percentile(shift, 95)), field_hole_shift_max=float(shift.max()))
-    new_depth = np.where(known, rdepth, aligned * np.exp(np.where(fill, corr, 0.0)))
+    corr = harmonic_fill(res, known & np.isfinite(scaled), fill & pred_valid, decay_px=s.seam_blend_px)
+    bend = np.abs(corr[fill & pred_valid])
+    if bend.size:
+        fit["hole_bend_p95"] = float(np.percentile(bend, 95))  # how far the seam blend moved new depth (log)
+    new_depth = np.where(known, rdepth, scaled * np.exp(np.where(fill, corr, 0.0)))
     valid = (known | (fill & pred_valid)) & np.isfinite(new_depth)
     if orient is not None and s.orient_gate:
         o = orientation_fractions(surface_normals(new_depth, valid, cam), fill & valid, orient[0])

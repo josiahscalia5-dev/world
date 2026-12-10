@@ -131,13 +131,18 @@ def smooth_correction_field(shape: tuple[int, int], uv: np.ndarray, log_ratio: n
                    "inlier_frac": float(np.mean(w > 0.5)), "field_abs_max": float(np.abs(field).max())}
 
 
-def harmonic_fill(values: np.ndarray, known: np.ndarray, region: np.ndarray) -> np.ndarray:
+def harmonic_fill(values: np.ndarray, known: np.ndarray, region: np.ndarray,
+                  decay_px: float | None = None) -> np.ndarray:
     """Solve Laplace(x)=0 on ``region`` with Dirichlet boundary from ``known`` pixels.
 
     Used to propagate the depth residual (rendered - predicted) from the visible part of a
     view smoothly into the inpainted part, so newly generated geometry meets the existing
     geometry without cracks or steps. Pixels in region but with no known neighbours decay
     smoothly. Returns a full array (values outside region are returned unchanged).
+
+    decay_px: solve the screened equation (Laplace - 1/decay_px^2) x = 0 instead, so the
+    boundary values fade as exp(-distance / decay_px) into the region. Default: a very weak
+    screening (decay ~100 px) that only keeps disconnected components bounded.
     """
     H, W = values.shape
     region = region & ~known
@@ -168,7 +173,8 @@ def harmonic_fill(values: np.ndarray, known: np.ndarray, region: np.ndarray) -> 
     diag = np.maximum(diag, 1e-3)
     A = sp.csr_matrix((np.concatenate(data + [diag]),
                        (np.concatenate(rows + [np.arange(n)]), np.concatenate(cols + [np.arange(n)]))), shape=(n, n))
-    A = A + sp.identity(n) * 1e-4  # weak decay towards 0 for disconnected components
+    screen = 1e-4 if decay_px is None else 1.0 / float(decay_px) ** 2
+    A = A + sp.identity(n) * screen  # decay towards 0 (weak by default: bounds disconnected components)
     x, info = spla.cg(A, b, rtol=1e-6, maxiter=2000)
     out[region] = x
     return out

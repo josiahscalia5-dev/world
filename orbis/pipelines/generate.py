@@ -88,7 +88,7 @@ def _attempt(world: World, key: str, cam, prompt: str, hint: str, models, s: Set
             return True
         # A no-overlap/invalid-depth failure has no View either, but unlike a skip
         # it is retryable. No rollback is necessary because the world is unchanged.
-    log(f"[{phase or 'expand'}] {key}: all attempts rejected by the seam quality gate")
+    log(f"[{phase or 'expand'}] {key}: all attempts rejected by the quality gates")
     return False
 
 
