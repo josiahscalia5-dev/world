@@ -14,6 +14,7 @@ target folder or fill the disk.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -22,6 +23,7 @@ import stat
 import tempfile
 import time
 import zipfile
+import zlib
 from pathlib import Path, PurePosixPath
 
 FORMAT = "orbis-world-bundle/1"
@@ -100,6 +102,22 @@ def _safe_member(name: str) -> bool:
     return bool(name) and not p.is_absolute() and ".." not in p.parts and "\\" not in name and ":" not in name
 
 
+@contextlib.contextmanager
+def _open_zip(path):
+    """zipfile.ZipFile that reports a truncated, damaged or non-zip file as BundleError (finding 4)."""
+    try:
+        z = zipfile.ZipFile(path)
+    except FileNotFoundError:
+        raise
+    except (zipfile.BadZipFile, zipfile.LargeZipFile, EOFError, OSError, ValueError) as ex:
+        raise BundleError(f"not a readable bundle ({type(ex).__name__}: {ex})") from None
+    try:
+        with z:
+            yield z
+    except (zipfile.BadZipFile, EOFError, zlib.error) as ex:
+        raise BundleError(f"bundle is damaged ({type(ex).__name__}: {ex})") from None
+
+
 def _read_manifest(z: zipfile.ZipFile) -> dict:
     try:
         m = json.loads(z.read(MANIFEST))
@@ -115,7 +133,7 @@ def _read_manifest(z: zipfile.ZipFile) -> dict:
 def verify_bundle(path, max_total_bytes: int = 20 * 1024**3) -> dict:
     """Checks structure, sizes and checksums without extracting. Returns {"ok", "problems", "files", ...}."""
     problems: list[str] = []
-    with zipfile.ZipFile(path) as z:
+    with _open_zip(path) as z:
         m = _read_manifest(z)
         listed = m.get("files", {})
         infos = {i.filename: i for i in z.infolist() if not i.is_dir()}
@@ -169,7 +187,7 @@ def unpack_world(path, out_dir, overwrite: bool = False, max_total_bytes: int = 
     out_dir.parent.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix=".unpack-", dir=out_dir.parent))
     try:
-        with zipfile.ZipFile(path) as z:
+        with _open_zip(path) as z:
             for info in z.infolist():
                 if info.is_dir() or info.filename == MANIFEST:
                     continue
@@ -188,7 +206,7 @@ def unpack_world(path, out_dir, overwrite: bool = False, max_total_bytes: int = 
 
 
 def bundle_info(path) -> dict:
-    with zipfile.ZipFile(path) as z:
+    with _open_zip(path) as z:
         m = _read_manifest(z)
     groups: dict[str, int] = {}
     for name, f in m["files"].items():

@@ -87,3 +87,22 @@ def test_cli(job, tmp_path):
     assert main(["verify", out]) == 0 and main(["info", out]) == 0
     assert main(["unpack", out, str(tmp_path / "u")]) == 0
     assert (tmp_path / "u" / "world" / "world.json").is_file()
+
+
+def test_truncated_or_non_zip_bundle_raises_bundle_error(job, tmp_path):
+    bad = tmp_path / "x.orbisworld"
+    bad.write_bytes(b"not a zip at all")
+    for fn in (verify_bundle, bundle_info):
+        with pytest.raises(BundleError):
+            fn(bad)
+    with pytest.raises(BundleError):
+        unpack_world(bad, tmp_path / "out")
+    # a real bundle cut in half
+    world = job / "world"
+    good = tmp_path / "good.orbisworld"
+    pack_world(world, good)
+    data = good.read_bytes()
+    cut = tmp_path / "cut.orbisworld"
+    cut.write_bytes(data[: len(data) // 2])
+    with pytest.raises(BundleError):
+        verify_bundle(cut)

@@ -78,6 +78,7 @@ class LightingEstimate:
     key_to_ambient: float = 0.0           # key irradiance over ambient irradiance (pi * ambient luma)
     gltf_intensity: float = 0.0           # key light strength written to the GLB, with ambient irradiance = 1
     clipped_share: float = 0.0            # share of key-light pixels saturated in the 8-bit panorama
+    confidence: float = 0.0               # 0..1, how far to trust key_kind/key_direction (coverage x key strength)
     notes: list = field(default_factory=list)
 
     def to_dict(self) -> dict:
@@ -85,7 +86,8 @@ class LightingEstimate:
 
 
 def estimate_lighting(pano: np.ndarray, valid: np.ndarray | None = None, top_share: float = 0.01,
-                      sun_max_sr: float = 0.05, black_level: int = 0) -> LightingEstimate:
+                      sun_max_sr: float = 0.05, black_level: int = 0, min_key_coverage: float = 0.3,
+                      min_key_to_ambient: float = 0.3) -> LightingEstimate:
     """Estimates lighting from an equirectangular panorama (H,W,3), uint8 sRGB or float linear in [0,1].
 
     valid: optional (H,W) mask of pixels that show the world. By default pure-black pixels (what the panorama
@@ -94,6 +96,8 @@ def estimate_lighting(pano: np.ndarray, valid: np.ndarray | None = None, top_sha
     sun_max_sr: a key light smaller than this solid angle (and much brighter than the rest) is called a sun.
     black_level: for uint8 input, pixels whose channels are all <= this count as unknown (0 for the PNG the
     exporter writes; about 6 for a JPEG copy, where compression lifts pure black slightly).
+    min_key_coverage / min_key_to_ambient: below these a candidate sun or area light is reported as diffuse
+    (with a note), so no directional light is written for a world seen from one view.
     """
     pano = np.asarray(pano)
     if pano.ndim != 3 or pano.shape[2] < 3:
@@ -165,6 +169,26 @@ def estimate_lighting(pano: np.ndarray, valid: np.ndarray | None = None, top_sha
             est.key_kind = "area"
         else:
             est.key_kind = "diffuse"
+    # gates (COORDINATION finding 1): a single-view world shows ~6% of the sphere, and its brightest patch
+    # (often a window or a lamp seen once) is not evidence of a sun. Name a key light only with enough of the
+    # sphere visible and a key that clearly adds light; an 8-bit clipped sun counts, since its ratio is a
+    # lower bound.
+    clipped = est.clipped_share > 0.2
+    if est.key_kind in ("sun", "area"):
+        why = None
+        if est.coverage < min_key_coverage:
+            why = f"only {est.coverage:.0%} of the sphere is visible (need {min_key_coverage:.0%})"
+        elif est.key_to_ambient < min_key_to_ambient and not clipped:
+            why = f"key adds only {est.key_to_ambient:.2f}x the ambient light (need {min_key_to_ambient:.2f})"
+        if why:
+            est.notes.append(f"a possible {est.key_kind} light was not used: {why}")
+            est.key_kind = "diffuse"
+    cov_f = min(1.0, est.coverage / 0.6)
+    if est.key_kind == "diffuse":
+        est.confidence = round(cov_f, 3)
+    else:
+        strength = 1.0 if clipped else min(1.0, est.key_to_ambient / 1.0)
+        est.confidence = round(cov_f * (0.5 + 0.5 * strength), 3)
     est.gltf_intensity = est.key_to_ambient
     if est.clipped_share > 0.2:
         est.notes.append("the key light is saturated in the 8-bit panorama; its measured strength is a lower bound")

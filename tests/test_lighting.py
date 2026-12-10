@@ -144,3 +144,23 @@ def test_cli_writes_lighting_json_and_lit_glb(tmp_path):
     data = json.loads((tmp_path / "lighting.json").read_text())
     assert data["key_kind"] == "sun" and (tmp_path / "world_lit.glb").is_file()
     assert main([str(tmp_path / "missing")]) == 2
+
+
+def test_single_view_world_gets_no_false_sun():
+    # COORDINATION finding 1: only a small patch of the sphere is visible (like a one-view world)
+    pano = pano_from_radiance(sunny((0.0, 0.2, -0.98), radius_deg=6))  # bright, clipped, in view
+    h, w = pano.shape[:2]
+    valid = np.zeros((h, w), bool)
+    valid[int(h * 0.35):int(h * 0.65), int(w * 0.40):int(w * 0.60)] = True
+    est = estimate_lighting(pano, valid=valid)
+    assert est.coverage < 0.3
+    assert est.key_kind == "diffuse" and any("not used" in n for n in est.notes)
+    assert 0 < est.confidence < 0.5
+
+
+def test_weak_key_is_diffuse_and_confidence_tracks_coverage():
+    pano = pano_from_radiance(sunny((0.3, 0.8, -0.5), sky=(0.30, 0.30, 0.30), sun_rgb=(0.36, 0.36, 0.36)))
+    est = estimate_lighting(pano)
+    assert est.key_kind == "diffuse"
+    strong = estimate_lighting(pano_from_radiance(sunny((0.3, 0.8, -0.5))))
+    assert strong.key_kind == "sun" and strong.confidence > 0.9

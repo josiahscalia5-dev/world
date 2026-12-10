@@ -29,7 +29,7 @@ def postprocess_job(out: Path) -> dict:
             from .lighting.estimate import load_panorama
             est = estimate_lighting(load_panorama(export / "panorama.png")).to_dict()
             (export / "lighting.json").write_text(json.dumps(est, indent=1))
-            rep["lighting"] = {"key_kind": est["key_kind"], "file": "export/lighting.json"}
+            rep["lighting"] = {"key_kind": est["key_kind"], "confidence": est["confidence"], "file": "export/lighting.json"}
             if (export / "world.glb").is_file():
                 add_light_to_glb(export / "world.glb", export / "world_lit.glb", est)
                 rep["lighting"]["lit_glb"] = "export/world_lit.glb"
