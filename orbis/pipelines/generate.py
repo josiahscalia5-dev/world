@@ -22,74 +22,72 @@ def _snap8(image: np.ndarray, max_side: int = 640) -> np.ndarray:
     return np.asarray(Image.fromarray(image).resize((nw, nh), Image.LANCZOS))
 
 
+def _used_view_keys(world: World) -> set:
+    """Release failed-only keys persisted by older schedulers, but keep resolved ones."""
+    used = set(world.meta.get("used_view_keys", []))
+    failed, resolved = set(), set()
+    for rec in world.meta.get("expansion", []):
+        key = rec.get("view_key")
+        if key is None:
+            continue
+        if rec.get("accepted") or rec.get("skipped") or rec.get("note") == "nothing to reveal":
+            resolved.add(key)
+        else:
+            failed.add(key)
+    return used - (failed - resolved)
+
+
 def expand_world(world: World, plan: ScenePlan, models, s: Settings, steps: int, retries: int = 1,
                  log=print, stage=None) -> list[dict]:
     """Planner-driven expansion: pick the next-best view from spatial memory, inpaint+fuse,
-    gate on seam quality; on failure, retry with a new seed, then try another view."""
+    gate on seam quality before fusion; on failure, retry with a new seed, then try another view."""
     planner = ScenePlanner(models)
     base = world.views[0].camera
-    used: set = set(world.meta.get("used_view_keys", []))
+    used = _used_view_keys(world)
+    attempted = set(used)
     records = []
     for step in range(steps):
-        key, cam, table = planner.next_view(plan, world.memory, base, used)
+        key, cam, table = planner.next_view(plan, world.memory, base, attempted)
         if cam is None:
             log(f"[expand] step {step}: no candidate with enough overlap remains; stopping")
             break
-        used.add(key)
+        attempted.add(key)
         hint = planner.direction_hint(key, plan.scene_type)
-        best = None
-        for attempt in range(retries + 1):
-            seed = plan.seed + 1000 * (step + 1) + attempt
-            snap = (len(world.gaussians), world.mesh, len(world.views))
-            ctx = stage(f"expand:{key}") if stage else _null()
-            with ctx:
-                r = expand_view(world, cam, plan.keyframe_prompt or plan.prompt, models, s, seed=seed, hint=hint)
-            rec = {"step": step, "view_key": key, "attempt": attempt, "seed": seed, "hole_frac": round(r.hole_frac, 4),
-                   "seam_rel_err": round(r.seam_rel_err, 4), "accepted": r.accepted, "seconds": round(r.seconds, 1),
-                   "note": r.note, "reveal_pred": next((t["reveal"] for t in table if t["key"] == key), None)}
-            records.append(rec)
-            log(f"[expand] {key} attempt {attempt}: hole={r.hole_frac:.3f} seam_err={r.seam_rel_err:.3f} "
-                f"{'ACCEPT' if r.accepted else 'REJECT'} ({r.seconds:.1f}s) {r.note}")
-            if r.view is None or r.accepted:
-                best = r
-                break
-            # rejected: roll back this attempt (views/gaussians/mesh appended at the end)
-            _rollback(world, *snap)
-        if best is None:
-            log(f"[expand] {key}: all attempts rejected by the seam quality gate")
+        reveal = next((t["reveal"] for t in table if t["key"] == key), None)
+        first = len(records)
+        resolved = _attempt(world, key, cam, plan.keyframe_prompt or plan.prompt, hint, models, s,
+                            plan.seed + 1000 * (step + 1), retries, records, log, stage, allow_soft=False)
+        for rec in records[first:]:
+            rec.update(step=step, reveal_pred=reveal)
+        if resolved:
+            used.add(key)
     world.meta["used_view_keys"] = sorted(used)
     world.meta.setdefault("expansion", []).extend(records)
     return records
 
 
 def _attempt(world: World, key: str, cam, prompt: str, hint: str, models, s: Settings, seed0: int, retries: int,
-             records: list, log, stage, phase: str = "", min_hole_frac: float = 0.01) -> bool:
-    """One gated expansion with retries (new seed) and rollback of rejected attempts."""
+             records: list, log, stage, phase: str = "", min_hole_frac: float = 0.01,
+             allow_soft: bool = True) -> bool:
+    """Retry rejected predictions; expand_view commits only a gated candidate."""
     for attempt in range(retries + 1):
         seed = seed0 + attempt
-        snap = (len(world.gaussians), world.mesh, len(world.views))
         with (stage(f"expand:{key}") if stage else _null()):
-            r = expand_view(world, cam, prompt, models, s, seed=seed, hint=hint, min_hole_frac=min_hole_frac)
+            r = expand_view(world, cam, prompt, models, s, seed=seed, hint=hint, min_hole_frac=min_hole_frac,
+                            allow_soft=allow_soft and attempt == retries)
         rec = {"phase": phase, "view_key": key, "attempt": attempt, "seed": seed, "hole_frac": round(r.hole_frac, 4),
                "seam_rel_err": round(r.seam_rel_err, 4), "accepted": r.accepted, "seconds": round(r.seconds, 1),
-               "note": r.note}
-        if r.view is not None:
-            rec.update({k: r.view.meta[k] for k in ("color_seam_before", "color_seam_after") if k in r.view.meta})
+               "note": r.note, "skipped": r.skipped, "soft_accept": r.soft_accept,
+               "seam_vacuous": bool(r.align.get("seam_vacuous")), "align": r.align}
+        rec.update({k: r.align[k] for k in ("color_seam_before", "color_seam_after") if k in r.align})
         records.append(rec)
+        verdict = "SKIP" if r.skipped else "SOFT ACCEPT" if r.soft_accept else "ACCEPT" if r.accepted else "REJECT"
         log(f"[{phase or 'expand'}] {key} attempt {attempt}: hole={r.hole_frac:.3f} seam_err={r.seam_rel_err:.3f} "
-            f"{'ACCEPT' if r.accepted else 'REJECT'} ({r.seconds:.1f}s) {r.note}")
-        if r.view is None:
-            return False
-        if r.accepted:
+            f"{verdict} ({r.seconds:.1f}s) {r.note}")
+        if r.skipped or r.accepted:
             return True
-        if attempt == retries and r.seam_rel_err <= s.seam_soft_max:
-            # last attempt: keep a near-miss (the harmonic correction already makes the seam
-            # continuous) instead of leaving a permanent hole; it is flagged in the report
-            rec["accepted"] = True
-            rec["soft_accept"] = True
-            log(f"[{phase or 'expand'}] {key}: soft-accepted (seam {r.seam_rel_err:.3f} <= {s.seam_soft_max})")
-            return True
-        _rollback(world, *snap)
+        # A no-overlap/invalid-depth failure has no View either, but unlike a skip
+        # it is retryable. No rollback is necessary because the world is unchanged.
     log(f"[{phase or 'expand'}] {key}: all attempts rejected by the seam quality gate")
     return False
 
@@ -109,7 +107,8 @@ def complete_world(world: World, plan: ScenePlan, models, s: Settings, max_steps
     fov = max(base.fov_x, s.expand_fov_min)
     ecam = Camera.from_fov(fov, base.width, base.height)
     prompt = plan.keyframe_prompt or plan.prompt
-    used: set = set(world.meta.get("used_view_keys", []))
+    used = _used_view_keys(world)
+    attempted = set(used)
     records: list[dict] = []
     steps = 0
 
@@ -117,27 +116,48 @@ def complete_world(world: World, plan: ScenePlan, models, s: Settings, max_steps
         nonlocal steps
         ok = _attempt(world, key, cam, prompt, hint, models, s, seed0, retries, records, log, stage, phase)
         steps += 1
-        used.add(key)
+        attempted.add(key)
+        if ok:
+            used.add(key)
         return ok
 
     # phase 1: sphere coverage from the origin --------------------------------------------
     queue = list(ScenePlanner.coverage_schedule(plan.scene_type, ecam.fov_x, ecam.fov_y))
-    deferred = set()
-    while queue and steps < max_steps:
-        phase, key, yaw, pitch = queue.pop(0)
+    deferred = []
+
+    def sphere_candidate(item, revisit=False):
+        phase, key, yaw, pitch = item
         if key in used:
-            continue
+            return
         cam = ecam.with_pose(base.c2w @ yaw_pitch_pose([0, 0, 0], yaw, pitch))
         h = hole_fraction(world, cam, solid_only=True)
         if h < min_hole:
             log(f"[{phase}] {key}: already covered (holes {h:.3f}) - skipped")
             used.add(key)
-            continue
-        if h > max_hole and key not in deferred:
-            deferred.add(key)
-            queue.append((phase, key, yaw, pitch))  # retry once neighbours exist (needs context)
-            continue
-        run(phase, key, cam, ScenePlanner.direction_hint(key, plan.scene_type), plan.seed + 1000 * (steps + 1))
+            attempted.add(key)
+            return
+        if h > max_hole:
+            if not revisit:
+                deferred.append((item, len(world.views)))
+            log(f"[{phase}] {key}: insufficient context (holes {h:.3f}) - deferred")
+            return
+        ok = run(phase, key, cam, ScenePlanner.direction_hint(key, plan.scene_type), plan.seed + 1000 * (steps + 1))
+        if not ok and not revisit:
+            deferred.append((item, len(world.views)))
+
+    for item in queue:
+        if steps >= max_steps:
+            break
+        sphere_candidate(item)
+
+    # At most one revisit per failed/deferred direction, and only after another view
+    # was committed. Re-render to check context; do not force high-hole views through
+    # the gate. Leave room for the requested walk/repair phases when possible.
+    for item, view_count in deferred:
+        if steps >= max(0, max_steps - walk_steps - repair_steps):
+            break
+        if len(world.views) > view_count:
+            sphere_candidate(item, revisit=True)
 
     # phase 2: walk-in views from free space (disocclusions behind objects) -----------------
     scale = scene_scale(world)
@@ -149,7 +169,7 @@ def complete_world(world: World, plan: ScenePlan, models, s: Settings, max_steps
             for yaw in range(0, 360, 60):
                 for pitch in (0, -25):
                     key = f"walk{np.round(p, 2).tolist()}_yaw{yaw}_pitch{pitch}"
-                    if key in used:
+                    if key in attempted:
                         continue
                     cam = ecam.with_pose(base.c2w @ yaw_pitch_pose(np.linalg.inv(base.c2w[:3, :3]) @ (p - base.center), yaw, pitch))
                     h = hole_fraction(world, cam, res=96, solid_only=True)
@@ -164,7 +184,7 @@ def complete_world(world: World, plan: ScenePlan, models, s: Settings, max_steps
     for i in range(repair_steps):
         if steps >= max_steps:
             break
-        probes = [(n, c) for n, c in probe_suite(world) if f"repair:{n}" not in used]
+        probes = [(n, c) for n, c in probe_suite(world) if f"repair:{n}" not in attempted]
         scored = sorted(((hole_fraction(world, c, solid_only=True), n, c) for n, c in probes), key=lambda t: -t[0])
         scored = [t for t in scored if 0.01 <= t[0] <= max_hole]
         if not scored:
@@ -177,7 +197,8 @@ def complete_world(world: World, plan: ScenePlan, models, s: Settings, max_steps
             plan.seed + 90_000 + i)
     world.meta["used_view_keys"] = sorted(used)
     world.meta.setdefault("expansion", []).extend(records)
-    world.meta["completion"] = {"steps": steps, "fov_expand": round(fov, 2)}
+    world.meta["completion"] = {"steps": steps, "fov_expand": round(fov, 2),
+                                "unresolved_sphere_keys": [key for _, key, _, _ in queue if key not in used]}
     return records
 
 
@@ -187,20 +208,6 @@ class _null:
 
     def __exit__(self, *a):
         return False
-
-
-def _rollback(world: World, n_g: int, mesh, n_views: int):
-    world.gaussians = world.gaussians.subset(slice(0, n_g))
-    world.mesh = mesh
-    world.views = world.views[:n_views]
-    # spatial memory is conservative: a rejected view's free-space carving is kept but its
-    # occupancy is dropped by rebuilding from the remaining views
-    from ..memory.spatial_memory import SpatialMemory
-    old = world.memory
-    world.memory = SpatialMemory(old.voxel, old.far)
-    world.memory.anchors = old.anchors
-    for v in world.views:
-        world.memory.integrate(v.depth, v.valid, v.camera, v.image, sky=~v.valid)
 
 
 def image_to_world(image: np.ndarray, models, s: Settings | None = None, prompt: str = "", expand_steps: int = 0,

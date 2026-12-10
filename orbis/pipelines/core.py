@@ -14,7 +14,7 @@ import cv2
 import numpy as np
 
 from ..camera import Camera
-from ..geometry.align import fit_scale_shift, harmonic_fill
+from ..geometry.align import fit_scale_shift, harmonic_fill, smooth_correction_field
 from ..geometry.backproject import background_layer, depth_to_mesh, depth_to_points, discontinuity_mask
 from ..geometry.gaussians import GaussianCloud, gaussians_from_rgbd
 from ..geometry.raster import render_mesh
@@ -234,6 +234,70 @@ def harmonize_colors(gen: np.ndarray, ref: np.ndarray, region: np.ndarray, known
                  "color_offset_mean": round(float(np.abs(off[edge_in]).mean()) if edge_in.any() else 0.0, 2)}
 
 
+def align_expansion_depth(pred: np.ndarray, target: np.ndarray, known: np.ndarray,
+                          holes: np.ndarray, seam_max: float) -> tuple[np.ndarray, dict, float]:
+    """Scale-align, then try a bounded spatial correction on difficult seams.
+
+    The two-pixel seam band is excluded from both fits. Score the raw and corrected
+    predictions there BEFORE harmonic fill or replacement with trusted depth. A missing
+    validation band is a failed alignment, not a zero-error seam.
+    """
+    known = known & np.isfinite(target) & (target > 0)
+    support = known & np.isfinite(pred) & (pred > 0)
+    seam_band = cv2.dilate(holes.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool) & known
+    check = seam_band & support
+    n, eligible = int(check.sum()), int(seam_band.sum())
+    info = {"seam_samples": n, "seam_eligible": eligible, "field_used": False}
+    # Fewer than 16 trusted geometry pixels border the holes: they touch only sky (exterior views
+    # looking up) or the image border. There is no depth seam to validate, which is not the same
+    # as a failed one; the scale is still fitted on the view's real geometry below.
+    vacuous = eligible < 16
+    if not vacuous and (n < 16 or n < 0.25 * eligible):
+        return pred, {**info, "ok": False, "failure": "insufficient seam support"}, float("inf")
+    near = cv2.dilate(holes.astype(np.uint8), np.ones((61, 61), np.uint8)).astype(bool)
+    train = near & support & ~seam_band
+    if train.sum() <= 500:
+        train = support & ~seam_band
+    fit = fit_scale_shift(pred, target, train, mode="scale", space="depth")
+    fit.update(info)
+    if not fit["ok"] or not np.isfinite(fit["scale"]) or fit["scale"] <= 0:
+        fit.update(ok=False, failure="insufficient valid fit support or invalid scale")
+        return pred, fit, float("inf")
+    aligned = pred * fit["scale"]
+    if vacuous:
+        fit.update(seam_vacuous=True)
+        return aligned, fit, 0.0
+
+    def errors(depth):
+        e = np.abs(depth[check] - target[check]) / target[check]
+        return float(np.median(e)), float(np.percentile(e, 90))
+
+    raw, raw_p90 = errors(aligned)
+    fit.update(seam_raw=raw, seam_raw_p90=raw_p90, seam_p90=raw_p90)
+    if raw <= seam_max:
+        return aligned, fit, raw
+
+    # Reuse the robust thin-plate field from the video pipeline. Keep CPU work bounded
+    # and use only already-fused depth, never newly hallucinated pixels, as anchors.
+    yy, xx = np.nonzero(train)
+    if len(yy) >= 20:
+        idx = np.linspace(0, len(yy) - 1, min(len(yy), 4096), dtype=np.int64)
+        yy, xx = yy[idx], xx[idx]
+        residual = np.log(target[yy, xx]) - np.log(aligned[yy, xx])
+        field, stats = smooth_correction_field(pred.shape, np.column_stack((xx, yy)), residual,
+                                               cell=16, smooth=1.0, max_abs=0.5)
+        fit["field"] = stats
+        if stats["ok"] and np.isfinite(field).all():
+            candidate = aligned * np.exp(field)
+            corrected, corrected_p90 = errors(candidate)
+            fit.update(seam_field=corrected, seam_field_p90=corrected_p90)
+            # Do not trade a better median for worse high-error seam pixels.
+            if corrected < raw and corrected_p90 <= raw_p90:
+                fit.update(field_used=True, seam_p90=corrected_p90)
+                return candidate, fit, corrected
+    return aligned, fit, raw
+
+
 @dataclass
 class ExpandResult:
     view: View | None
@@ -243,10 +307,12 @@ class ExpandResult:
     accepted: bool
     seconds: float
     note: str = ""
+    skipped: bool = False
+    soft_accept: bool = False
 
 
 def expand_view(world: World, cam: Camera, prompt: str, models, s: Settings, seed: int = 0,
-                min_hole_frac: float = 0.01, hint: str = "") -> ExpandResult:
+                min_hole_frac: float = 0.01, hint: str = "", allow_soft: bool = False) -> ExpandResult:
     t0 = time.time()
     rgb, rdepth, cover, rsky = render_world(world, cam)
     holes_raw = ~cover
@@ -257,7 +323,7 @@ def expand_view(world: World, cam: Camera, prompt: str, models, s: Settings, see
                              np.ones((2 * s.crack_px + 1,) * 2, np.uint8)).astype(bool)
     hole_frac = float(holes.mean())
     if hole_frac < min_hole_frac:
-        return ExpandResult(None, hole_frac, {}, 0.0, False, time.time() - t0, "nothing to reveal")
+        return ExpandResult(None, hole_frac, {}, 0.0, False, time.time() - t0, "nothing to reveal", skipped=True)
     img = (np.clip(rgb, 0, 1) * 255).astype(np.uint8)
     # fill pinholes in the render for inpainting context
     pin = holes_raw & ~holes
@@ -275,33 +341,49 @@ def expand_view(world: World, cam: Camera, prompt: str, models, s: Settings, see
     blend = np.where(holes[..., None], 1.0, blend)
     out = (gen.astype(np.float32) * blend + img.astype(np.float32) * (1 - blend)).astype(np.uint8)
 
-    # geometry of the completed view with the camera FOV fixed (shared intrinsics)
+    # The geometry model must see exactly the existing RGB on trusted pixels, not
+    # blended/inpainted colours that differ from the world used as the depth anchor.
+    out = np.where(cover[..., None], img, out)
     r = models.get("geometry")(out, fov_x=cam.fov_x, resolution_level=s.geometry_resolution_level)
-    pred = np.where(r.valid, r.depth, np.inf)
-    known = cover & ~rsky & np.isfinite(rdepth)
-    # align on the known pixels near the holes (most relevant for the seam), fall back to all
-    ring = cv2.dilate(holes.astype(np.uint8), np.ones((61, 61), np.uint8)).astype(bool) & known
-    region = ring if ring.sum() > 500 else known
-    fit = fit_scale_shift(pred, rdepth, region, mode="scale", space="depth")
+    pred_valid = r.valid & np.isfinite(r.depth) & (r.depth > 0)
+    pred = np.where(pred_valid, r.depth, np.inf)
+    known = cover & ~rsky & np.isfinite(rdepth) & (rdepth > 0)
+    aligned, fit, seam = align_expansion_depth(pred, rdepth, known, holes, s.seam_max_rel_err)
+    fit.update(color_info)
     if not fit["ok"]:
-        return ExpandResult(None, hole_frac, fit, float("inf"), False, time.time() - t0, "alignment failed (no overlap)")
-    aligned = pred * fit["scale"]
-    # seam quality before correction: relative depth error on the boundary ring
-    bnd = cv2.dilate(holes.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool) & known & np.isfinite(aligned)
-    seam = float(np.median(np.abs(aligned[bnd] - rdepth[bnd]) / rdepth[bnd])) if bnd.any() else 0.0
+        return ExpandResult(None, hole_frac, fit, float("inf"), False, time.time() - t0,
+                            "alignment failed: " + fit["failure"])
+    hard = np.isfinite(seam) and seam <= s.seam_max_rel_err
+    soft = not hard and allow_soft and np.isfinite(seam) and seam <= s.seam_soft_max
+    if not (hard or soft):
+        # Rejected attempts never enter lift_view/drop_superseded_layers. Truncating
+        # a cloud cannot restore pre-existing layers removed by a rejected attempt.
+        return ExpandResult(None, hole_frac, fit, seam, False, time.time() - t0)
     # harmonic correction of the log-depth residual -> continuous with existing geometry
     with np.errstate(divide="ignore", invalid="ignore"):
         res = np.where(known & np.isfinite(aligned), np.log(rdepth) - np.log(aligned), 0.0)
     fill = holes | pin  # generated holes + context-filled cracks both become geometry
-    corr = harmonic_fill(res, known & np.isfinite(aligned), fill & r.valid)
+    corr = harmonic_fill(res, known & np.isfinite(aligned), fill & pred_valid)
+    if fit["field_used"]:
+        # The field F moves hole depth by exp(F - H[F]) relative to the pre-patch construction
+        # (harmonic fill of the residual alone): it continues the trend it fitted on the ring.
+        # Only the 2-px seam band validated F, so report how far it reaches into the holes.
+        kn = known & np.isfinite(aligned)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            F = np.where(kn | (fill & pred_valid), np.log(aligned) - np.log(pred * fit["scale"]), 0.0)
+        shift = np.abs(F - harmonic_fill(np.where(kn, F, 0.0), kn, fill & pred_valid))[fill & pred_valid]
+        shift = shift[np.isfinite(shift)]
+        if shift.size:
+            fit.update(field_hole_shift_p95=float(np.percentile(shift, 95)), field_hole_shift_max=float(shift.max()))
     new_depth = np.where(known, rdepth, aligned * np.exp(np.where(fill, corr, 0.0)))
-    valid = (known | (fill & r.valid)) & np.isfinite(new_depth)
-    final_img = np.where(cover[..., None], img, out)
-    v = lift_view(world, final_img, cam, new_depth.astype(np.float32), valid, r.normals, "generated", full_prompt, s,
+    valid = (known | (fill & pred_valid)) & np.isfinite(new_depth)
+    # If depth shape changed, use normals derived from the corrected points.
+    normals = None if fit["field_used"] else r.normals
+    v = lift_view(world, out, cam, new_depth.astype(np.float32), valid, normals, "generated", full_prompt, s,
                   new_mask=fill, meta={"seed": seed, "align": fit, "seam_rel_err": seam, "hole_frac": hole_frac,
-                                        **color_info})
+                                        "soft_accept": soft, **color_info})
     n_drop = drop_superseded_layers(world, cam, fill & valid, np.where(valid, new_depth, np.inf))
     v.meta["layers_superseded"] = n_drop
     world.log("expand", view=v.id, seed=seed, hole_frac=round(hole_frac, 4), seam_rel_err=round(seam, 4),
               align_scale=round(fit["scale"], 4), align_err=round(fit["inlier_rel_err"], 4))
-    return ExpandResult(v, hole_frac, fit, seam, seam <= s.seam_max_rel_err, time.time() - t0)
+    return ExpandResult(v, hole_frac, fit, seam, True, time.time() - t0, soft_accept=soft)

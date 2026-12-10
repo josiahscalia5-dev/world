@@ -9,7 +9,6 @@ import numpy as np
 from ..camera import Camera
 from ..geometry.gaussians import GaussianCloud
 from ..world import LABEL_LAYER, LABEL_SKY, World
-from .core import expand_view
 
 
 def select(world: World, models=None, query: str | None = None, box=None, thresh: float = 0.45) -> dict:
@@ -84,12 +83,20 @@ def apply_edit(world: World, models, s, query=None, box=None, op="remove", trans
         if op == "regenerate":
             # re-render from the view that showed the object best: the removed region is now
             # a hole, which the expansion machinery inpaints and fuses consistently
+            # expand_view fuses only a gated result, so use the world-building retry policy: new
+            # seeds, and a soft accept (seam <= seam_soft_max, flagged) only on the last attempt
+            from .generate import _attempt
             v = world.view(vid)
             p = prompt or world.meta.get("plan", {}).get("keyframe_prompt") or world.meta.get("prompt", "")
-            r = expand_view(world, Camera(v.camera.K, v.camera.c2w, v.camera.width, v.camera.height), p, models, s,
-                            seed=seed, min_hole_frac=0.0005)
-            rep["regenerate"] = {"from_view": vid, "hole_frac": r.hole_frac, "seam_rel_err": r.seam_rel_err,
-                                 "accepted": r.accepted, "note": r.note}
+            records: list = []
+            ok = _attempt(world, f"edit:regenerate:view{vid}", Camera(v.camera.K, v.camera.c2w, v.camera.width,
+                                                                       v.camera.height),
+                          p, "", models, s, seed, 2, records, lambda *_: None, None, phase="edit",
+                          min_hole_frac=0.0005)
+            last = records[-1]
+            rep["regenerate"] = {"from_view": vid, "attempts": len(records), "resolved": ok,
+                                 **{k: last.get(k) for k in ("hole_frac", "seam_rel_err", "accepted", "soft_accept",
+                                                             "skipped", "note")}}
     elif op == "move":
         T = np.asarray(translate, np.float32)
         g = world.gaussians

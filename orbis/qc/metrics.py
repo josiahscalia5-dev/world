@@ -172,13 +172,20 @@ def text_alignment(world: World, prompt: str, models, cams: list[Camera] | None 
 
 
 def consistency(world: World) -> dict:
-    exp = [e for e in world.meta.get("expansion", []) if e.get("accepted")]
-    if not exp:
-        return {"accepted_steps": 0}
-    se = [e["seam_rel_err"] for e in exp]
-    return {"accepted_steps": len(exp), "seam_rel_err_median": round(float(np.median(se)), 4),
-            "seam_rel_err_max": round(float(np.max(se)), 4),
-            "rejected_attempts": len([e for e in world.meta.get("expansion", []) if not e.get("accepted") and e.get("note") == ""])}
+    records = world.meta.get("expansion", [])
+    exp = [e for e in records if e.get("accepted")]
+    rejected = sum(not e.get("accepted") and not e.get("skipped") and e.get("note") != "nothing to reveal"
+                   for e in records)
+    summary = {"accepted_steps": len(exp), "rejected_attempts": rejected,
+               "soft_accepted_steps": sum(bool(e.get("soft_accept")) for e in exp),
+               "seam_vacuous_steps": sum(bool(e.get("seam_vacuous")) for e in exp)}
+    # a view whose holes touch only sky has no depth seam: its 0.0 is not a measurement
+    measured = [e for e in exp if not e.get("seam_vacuous")]
+    if not measured:
+        return summary
+    se = [e["seam_rel_err"] for e in measured]
+    return {**summary, "seam_rel_err_median": round(float(np.median(se)), 4),
+            "seam_rel_err_max": round(float(np.max(se)), 4)}
 
 
 def holdout(world: World) -> dict:
