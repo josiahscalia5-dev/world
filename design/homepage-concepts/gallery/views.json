@@ -1,0 +1,325 @@
+{
+ "negative": "text, watermark, logo, people, person, blurry, lowres, distorted, frame, border",
+ "views": [
+  {
+   "name": "greenhouse-cafe",
+   "prompt": "a sunlit greenhouse cafe with hanging plants, white iron frames, pastel tiles and small marble tables",
+   "keyframe_prompt": "a sunlit greenhouse cafe with hanging plants, white iron frames, pastel tiles and small marble tables, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 7,
+   "seconds": 7.2
+  },
+  {
+   "name": "greenhouse-cafe",
+   "prompt": "a sunlit greenhouse cafe with hanging plants, white iron frames, pastel tiles and small marble tables",
+   "keyframe_prompt": "a sunlit greenhouse cafe with hanging plants, white iron frames, pastel tiles and small marble tables, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 21,
+   "seconds": 6.5
+  },
+  {
+   "name": "treehouse",
+   "prompt": "a cozy treehouse bedroom with a round window, warm wood, fairy lights and a colorful patchwork quilt",
+   "keyframe_prompt": "a cozy treehouse bedroom with a round window, warm wood, fairy lights and a colorful patchwork quilt, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 7,
+   "seconds": 6.3
+  },
+  {
+   "name": "treehouse",
+   "prompt": "a cozy treehouse bedroom with a round window, warm wood, fairy lights and a colorful patchwork quilt",
+   "keyframe_prompt": "a cozy treehouse bedroom with a round window, warm wood, fairy lights and a colorful patchwork quilt, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 21,
+   "seconds": 6.1
+  },
+  {
+   "name": "riad",
+   "prompt": "a moroccan riad courtyard with blue and white zellige tiles, a fountain and orange trees in sunlight",
+   "keyframe_prompt": "a moroccan riad courtyard with blue and white zellige tiles, a fountain and orange trees in sunlight, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "exterior",
+   "seed": 7,
+   "seconds": 6.2
+  },
+  {
+   "name": "riad",
+   "prompt": "a moroccan riad courtyard with blue and white zellige tiles, a fountain and orange trees in sunlight",
+   "keyframe_prompt": "a moroccan riad courtyard with blue and white zellige tiles, a fountain and orange trees in sunlight, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "exterior",
+   "seed": 21,
+   "seconds": 7.4
+  },
+  {
+   "name": "tea-room",
+   "prompt": "a japanese tea room with tatami mats and open shoji doors facing a cherry blossom garden",
+   "keyframe_prompt": "a japanese tea room with tatami mats and open shoji doors facing a cherry blossom garden, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 7,
+   "seconds": 6.7
+  },
+  {
+   "name": "tea-room",
+   "prompt": "a japanese tea room with tatami mats and open shoji doors facing a cherry blossom garden",
+   "keyframe_prompt": "a japanese tea room with tatami mats and open shoji doors facing a cherry blossom garden, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 21,
+   "seconds": 6.5
+  },
+  {
+   "name": "deco-lounge",
+   "prompt": "an art deco hotel lounge with emerald velvet sofas, brass lamps, a terrazzo floor and tall arched windows",
+   "keyframe_prompt": "an art deco hotel lounge with emerald velvet sofas, brass lamps, a terrazzo floor and tall arched windows, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 7,
+   "seconds": 5.4
+  },
+  {
+   "name": "deco-lounge",
+   "prompt": "an art deco hotel lounge with emerald velvet sofas, brass lamps, a terrazzo floor and tall arched windows",
+   "keyframe_prompt": "an art deco hotel lounge with emerald velvet sofas, brass lamps, a terrazzo floor and tall arched windows, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 21,
+   "seconds": 7.1
+  },
+  {
+   "name": "library",
+   "prompt": "a whimsical library with tall rainbow colored bookshelves, a spiral staircase and a big skylight",
+   "keyframe_prompt": "a whimsical library with tall rainbow colored bookshelves, a spiral staircase and a big skylight, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 7,
+   "seconds": 6.9
+  },
+  {
+   "name": "library",
+   "prompt": "a whimsical library with tall rainbow colored bookshelves, a spiral staircase and a big skylight",
+   "keyframe_prompt": "a whimsical library with tall rainbow colored bookshelves, a spiral staircase and a big skylight, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 21,
+   "seconds": 6.7
+  },
+  {
+   "name": "ice-cream",
+   "prompt": "a pastel retro ice cream parlor with pink and mint counters, a checkered floor and big windows",
+   "keyframe_prompt": "a pastel retro ice cream parlor with pink and mint counters, a checkered floor and big windows, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 7,
+   "seconds": 6.8
+  },
+  {
+   "name": "ice-cream",
+   "prompt": "a pastel retro ice cream parlor with pink and mint counters, a checkered floor and big windows",
+   "keyframe_prompt": "a pastel retro ice cream parlor with pink and mint counters, a checkered floor and big windows, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 21,
+   "seconds": 7.1
+  },
+  {
+   "name": "beach-house",
+   "prompt": "a bright beach house living room with white wood walls, rattan chairs, turquoise cushions and an ocean view",
+   "keyframe_prompt": "a bright beach house living room with white wood walls, rattan chairs, turquoise cushions and an ocean view, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 7,
+   "seconds": 8.1
+  },
+  {
+   "name": "beach-house",
+   "prompt": "a bright beach house living room with white wood walls, rattan chairs, turquoise cushions and an ocean view",
+   "keyframe_prompt": "a bright beach house living room with white wood walls, rattan chairs, turquoise cushions and an ocean view, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 21,
+   "seconds": 6.4
+  },
+  {
+   "name": "alpine-cabin",
+   "prompt": "an alpine cabin living room with a stone fireplace, wool blankets and big windows facing snowy mountains",
+   "keyframe_prompt": "an alpine cabin living room with a stone fireplace, wool blankets and big windows facing snowy mountains, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 7,
+   "seconds": 7.4
+  },
+  {
+   "name": "alpine-cabin",
+   "prompt": "an alpine cabin living room with a stone fireplace, wool blankets and big windows facing snowy mountains",
+   "keyframe_prompt": "an alpine cabin living room with a stone fireplace, wool blankets and big windows facing snowy mountains, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 21,
+   "seconds": 7.8
+  },
+  {
+   "name": "art-studio",
+   "prompt": "a sunlit artist studio with tall windows, easels, colorful canvases, plants and a wooden floor",
+   "keyframe_prompt": "a sunlit artist studio with tall windows, easels, colorful canvases, plants and a wooden floor, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 7,
+   "seconds": 7.6
+  },
+  {
+   "name": "art-studio",
+   "prompt": "a sunlit artist studio with tall windows, easels, colorful canvases, plants and a wooden floor",
+   "keyframe_prompt": "a sunlit artist studio with tall windows, easels, colorful canvases, plants and a wooden floor, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 21,
+   "seconds": 7.4
+  },
+  {
+   "name": "space-lounge",
+   "prompt": "a bright observation lounge on a space station with white curved walls and a huge window facing a blue planet",
+   "keyframe_prompt": "a bright observation lounge on a space station with white curved walls and a huge window facing a blue planet, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "exterior",
+   "seed": 7,
+   "seconds": 6.6
+  },
+  {
+   "name": "space-lounge",
+   "prompt": "a bright observation lounge on a space station with white curved walls and a huge window facing a blue planet",
+   "keyframe_prompt": "a bright observation lounge on a space station with white curved walls and a huge window facing a blue planet, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "exterior",
+   "seed": 21,
+   "seconds": 6.8
+  },
+  {
+   "name": "underwater",
+   "prompt": "an underwater glass dome lounge with white sofas and a colorful coral reef outside, turquoise light",
+   "keyframe_prompt": "an underwater glass dome lounge with white sofas and a colorful coral reef outside, turquoise light, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "exterior",
+   "seed": 7,
+   "seconds": 7.0
+  },
+  {
+   "name": "underwater",
+   "prompt": "an underwater glass dome lounge with white sofas and a colorful coral reef outside, turquoise light",
+   "keyframe_prompt": "an underwater glass dome lounge with white sofas and a colorful coral reef outside, turquoise light, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "exterior",
+   "seed": 21,
+   "seconds": 6.9
+  },
+  {
+   "name": "castle-hall",
+   "prompt": "a fairytale castle great hall with stained glass windows, long wooden tables and warm candle light",
+   "keyframe_prompt": "a fairytale castle great hall with stained glass windows, long wooden tables and warm candle light, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 7,
+   "seconds": 7.1
+  },
+  {
+   "name": "castle-hall",
+   "prompt": "a fairytale castle great hall with stained glass windows, long wooden tables and warm candle light",
+   "keyframe_prompt": "a fairytale castle great hall with stained glass windows, long wooden tables and warm candle light, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 21,
+   "seconds": 7.1
+  },
+  {
+   "name": "toy-workshop",
+   "prompt": "a whimsical toy workshop with wooden toys, colorful shelves, workbenches and warm afternoon light",
+   "keyframe_prompt": "a whimsical toy workshop with wooden toys, colorful shelves, workbenches and warm afternoon light, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 7,
+   "seconds": 6.8
+  },
+  {
+   "name": "toy-workshop",
+   "prompt": "a whimsical toy workshop with wooden toys, colorful shelves, workbenches and warm afternoon light",
+   "keyframe_prompt": "a whimsical toy workshop with wooden toys, colorful shelves, workbenches and warm afternoon light, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 21,
+   "seconds": 6.1
+  },
+  {
+   "name": "pottery",
+   "prompt": "a bright pottery studio with shelves of colorful ceramics, a pottery wheel and green plants",
+   "keyframe_prompt": "a bright pottery studio with shelves of colorful ceramics, a pottery wheel and green plants, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 7,
+   "seconds": 7.0
+  },
+  {
+   "name": "pottery",
+   "prompt": "a bright pottery studio with shelves of colorful ceramics, a pottery wheel and green plants",
+   "keyframe_prompt": "a bright pottery studio with shelves of colorful ceramics, a pottery wheel and green plants, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 21,
+   "seconds": 6.2
+  },
+  {
+   "name": "lake-sauna",
+   "prompt": "a scandinavian sauna lounge with pale wood and a large window facing a calm lake and pine forest",
+   "keyframe_prompt": "a scandinavian sauna lounge with pale wood and a large window facing a calm lake and pine forest, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "exterior",
+   "seed": 7,
+   "seconds": 6.9
+  },
+  {
+   "name": "lake-sauna",
+   "prompt": "a scandinavian sauna lounge with pale wood and a large window facing a calm lake and pine forest",
+   "keyframe_prompt": "a scandinavian sauna lounge with pale wood and a large window facing a calm lake and pine forest, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "exterior",
+   "seed": 21,
+   "seconds": 7.1
+  },
+  {
+   "name": "garden-bath",
+   "prompt": "a luxurious bathroom with a freestanding tub, terracotta tiles, palm plants and soft daylight",
+   "keyframe_prompt": "a luxurious bathroom with a freestanding tub, terracotta tiles, palm plants and soft daylight, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 7,
+   "seconds": 6.6
+  },
+  {
+   "name": "garden-bath",
+   "prompt": "a luxurious bathroom with a freestanding tub, terracotta tiles, palm plants and soft daylight",
+   "keyframe_prompt": "a luxurious bathroom with a freestanding tub, terracotta tiles, palm plants and soft daylight, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 21,
+   "seconds": 6.5
+  },
+  {
+   "name": "bakery",
+   "prompt": "a pastel french bakery with pink walls and glass cases full of macarons and pastries, golden light",
+   "keyframe_prompt": "a pastel french bakery with pink walls and glass cases full of macarons and pastries, golden light, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 7,
+   "seconds": 7.5
+  },
+  {
+   "name": "bakery",
+   "prompt": "a pastel french bakery with pink walls and glass cases full of macarons and pastries, golden light",
+   "keyframe_prompt": "a pastel french bakery with pink walls and glass cases full of macarons and pastries, golden light, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 21,
+   "seconds": 7.1
+  },
+  {
+   "name": "music-room",
+   "prompt": "a cozy music room with a grand piano, velvet curtains, warm lamps and a big window at sunset",
+   "keyframe_prompt": "a cozy music room with a grand piano, velvet curtains, warm lamps and a big window at sunset, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 7,
+   "seconds": 6.9
+  },
+  {
+   "name": "music-room",
+   "prompt": "a cozy music room with a grand piano, velvet curtains, warm lamps and a big window at sunset",
+   "keyframe_prompt": "a cozy music room with a grand piano, velvet curtains, warm lamps and a big window at sunset, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 21,
+   "seconds": 6.5
+  },
+  {
+   "name": "playroom",
+   "prompt": "a cheerful kids playroom with a climbing wall, colorful rugs, toys and big sunny windows",
+   "keyframe_prompt": "a cheerful kids playroom with a climbing wall, colorful rugs, toys and big sunny windows, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 7,
+   "seconds": 5.7
+  },
+  {
+   "name": "playroom",
+   "prompt": "a cheerful kids playroom with a climbing wall, colorful rugs, toys and big sunny windows",
+   "keyframe_prompt": "a cheerful kids playroom with a climbing wall, colorful rugs, toys and big sunny windows, highly detailed, photorealistic, natural lighting, wide angle, 8k",
+   "scene_type": "interior",
+   "seed": 21,
+   "seconds": 7.8
+  }
+ ]
+}

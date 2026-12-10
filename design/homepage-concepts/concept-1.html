@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbis concept 1</title>
+<meta name="claude:search" content="Design concept 1 for the Orbis homepage: a bright, gallery-like web app for building explorable 3D worlds from text, photos and video. A white sidebar with search, explore, create and sign-in, a rail of featured world templates, a filterable Discover wall of colourful generated rooms, and a floating glass prompt box with text, photo and video modes and a cobalt Generate button. Landing page mock-up in the style of an AI image app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE   bright, calm and gallery-like: luxury through light, space and restraint; the worlds bring the play
+   IDEA    a sunlit studio gallery of worlds: porcelain-and-glass chrome under a morning sky, every card lit by its own colours
+   PICTURE real Orbis first views: a rail of featured templates and a Discover wall, each card casting a soft glow of its own colour
+   COLOUR  white #ffffff, morning sky #dbe8ff and apricot #ffe2d0 glows, ink #141a3a, cobalt #2f45ff for the action, sunshine #ffc53d, mint #1fb57f
+   TYPE    Albert Sans: 13 labels, 15 interface, 20 section titles, 40 the one headline
+   LAYOUT  Grok Imagine's organisation: sidebar 256px | top bar, one intro line, templates rail, Discover wall; the prompt box floats
+           bottom-centre of the content. Below 1100px the sidebar becomes a drawer behind a top bar; below 640px one and a half
+           template cards in view, a two-column wall and a slimmer prompt box. */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --mist: #f4f6fc;
+  --mist-2: #eceffa;
+  --ink: #141a3a;
+  --ink-2: #4a5070;
+  --ink-3: #7a809b;
+  --line: rgba(20, 26, 58, .09);
+  --line-2: rgba(20, 26, 58, .16);
+  --cobalt: #2f45ff;
+  --cobalt-2: #1d31e8;
+  --sun: #ffc53d;
+  --mint: #1fb57f;
+  --sky: #dbe8ff;
+  --apricot: #ffe2d0;
+  --font: "Albert Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --side: 256px;
+  --pad: clamp(16px, 2.4vw, 36px);
+}
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.5 var(--font); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+svg.i { width: 20px; height: 20px; flex: none; }
+
+/* shell */
+.app { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); min-height: 100vh; }
+.side { position: sticky; top: 0; z-index: 40; height: 100vh; display: flex; flex-direction: column; padding: 16px 14px 14px; border-right: 1px solid var(--line); background: linear-gradient(180deg, #f6f9ff 0, #fff 320px); overflow-y: auto; }
+.side-top { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 14px 8px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 21px; letter-spacing: -.02em; }
+.brand svg { width: 30px; height: 30px; }
+.ghost-btn { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 10px; background: transparent; color: var(--ink-3); cursor: pointer; }
+.ghost-btn:hover { background: var(--mist); color: var(--ink); }
+.nav { display: grid; gap: 2px; }
+.item { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 12px; color: var(--ink-2); font-weight: 500; font-size: 15.5px; transition: background-color .15s, color .15s; }
+.item:hover { background: var(--mist); color: var(--ink); }
+.item[aria-current="page"] { background: var(--mist-2); color: var(--ink); }
+.item kbd { margin-left: auto; font: 500 12px/1 var(--font); color: var(--ink-3); padding: 4px 6px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px var(--line-2); }
+.group { margin-top: 18px; }
+.label { margin: 0 0 6px; padding: 0 12px; font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.item.sm { height: 40px; font-size: 15px; }
+.pv { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; color: var(--ink-3); }
+.pv::before { content: ""; width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--sun); }
+.keep { margin: 20px 4px 0; padding: 16px; border-radius: 16px; background: linear-gradient(140deg, #eef3ff, #fff3ea); box-shadow: inset 0 0 0 1px var(--line); }
+.keep b { display: block; font-size: 15px; font-weight: 600; }
+.keep p { margin: 4px 0 12px; font-size: 13.5px; color: var(--ink-2); line-height: 1.45; }
+.side-foot { margin-top: auto; padding: 18px 8px 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--ink-3); }
+.side-foot a:hover { color: var(--ink); }
+.side-foot .note { flex-basis: 100%; margin-top: 6px; line-height: 1.4; }
+.side-foot .note a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 999px; border: 0; font: 600 14.5px/1 var(--font); cursor: pointer; white-space: nowrap; transition: background-color .15s, box-shadow .15s, transform .15s; }
+.btn-cobalt { background: var(--cobalt); color: #fff; box-shadow: 0 8px 20px -10px rgba(47, 69, 255, .8); }
+.btn-cobalt:hover { background: var(--cobalt-2); }
+.btn-line { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
+.btn-line:hover { box-shadow: inset 0 0 0 1px rgba(20, 26, 58, .3); }
+.btn-white { width: 100%; height: 38px; background: #fff; color: var(--ink); font-size: 14px; box-shadow: inset 0 0 0 1px var(--line-2); }
+
+/* main */
+.main { position: relative; isolation: isolate; padding: 0 var(--pad) 170px; }
+.main::before { content: ""; position: absolute; inset: 0 0 auto; height: 520px; z-index: -1; pointer-events: none;
+  background: radial-gradient(60% 90% at 12% -10%, var(--sky), transparent 70%), radial-gradient(50% 80% at 92% -20%, var(--apricot), transparent 70%); }
+.top { display: flex; align-items: center; gap: 12px; height: 72px; }
+.top .menu, .top .brand { display: none; }
+.top .acts { margin-left: auto; display: flex; gap: 10px; }
+.intro { padding: 8px 0 30px; }
+h1 { margin: 0; max-width: 20ch; font-size: clamp(30px, 2.9vw, 42px); line-height: 1.08; font-weight: 600; letter-spacing: -.03em; text-wrap: balance; }
+.intro p { margin: 12px 0 0; max-width: 60ch; font-size: 16.5px; color: var(--ink-2); }
+.intro p a { color: var(--cobalt); font-weight: 500; }
+.intro p a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.015em; }
+.head .all { font-size: 14.5px; font-weight: 500; color: var(--ink-3); }
+.head .all:hover { color: var(--ink); }
+.arrows { margin-left: auto; display: flex; gap: 8px; }
+.round { width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); cursor: pointer; }
+.round:hover { box-shadow: inset 0 0 0 1px rgba(20, 26, 58, .3); }
+.round[disabled] { opacity: .35; cursor: default; }
+
+/* templates rail */
+.rail { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 4 * 14px) / 4.6); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px 0 34px; margin-bottom: -10px; }
+.rail::-webkit-scrollbar { display: none; }
+.card { position: relative; scroll-snap-align: start; aspect-ratio: 3 / 4; border-radius: 20px; overflow: hidden; border: 0; padding: 0; cursor: pointer; text-align: left; background: var(--mist);
+  box-shadow: 0 22px 34px -24px rgb(var(--t) / .9), 0 2px 6px -2px rgb(var(--t) / .35); transition: transform .25s, box-shadow .25s; }
+.card:hover { transform: translateY(-4px); box-shadow: 0 30px 44px -26px rgb(var(--t) / 1), 0 2px 6px -2px rgb(var(--t) / .35); }
+.card img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
+.card:hover img { transform: scale(1.04); }
+.card::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(to top, rgba(10, 12, 30, .62), transparent); pointer-events: none; }
+.card .nm { position: absolute; left: 16px; right: 16px; bottom: 14px; z-index: 1; color: #fff; font-weight: 600; font-size: 16px; text-shadow: 0 1px 8px rgba(0, 0, 0, .25); }
+.card .use { position: absolute; right: 12px; top: 12px; z-index: 1; height: 32px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; background: rgba(255, 255, 255, .9); color: var(--ink); font-size: 13px; font-weight: 600; opacity: 0; transform: translateY(-4px); transition: opacity .2s, transform .2s; }
+.card:hover .use, .card:focus-visible .use { opacity: 1; transform: none; }
+.card .use svg { width: 15px; height: 15px; }
+
+/* discover wall */
+.discover { margin-top: 8px; }
+.filters { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.filters button { height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--mist); color: var(--ink-2); font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.filters button:hover { color: var(--ink); background: var(--mist-2); }
+.filters button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.src { margin: -4px 0 16px; font-size: 13.5px; color: var(--ink-3); }
+.wall { columns: 4; column-gap: 14px; }
+.tile { position: relative; display: block; width: 100%; margin: 0 0 14px; break-inside: avoid; border-radius: 18px; overflow: hidden; border: 0; padding: 0; cursor: pointer; background: var(--mist);
+  box-shadow: 0 18px 30px -24px rgb(var(--t) / .85); }
+.tile img { width: 100%; object-fit: cover; transition: transform .6s; }
+.tile:hover img { transform: scale(1.035); }
+.tile .cap { position: absolute; inset: auto 0 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding: 40px 14px 12px; color: #fff; background: linear-gradient(to top, rgba(10, 12, 30, .6), transparent); opacity: 0; transition: opacity .2s; text-align: left; }
+.tile:hover .cap, .tile:focus-visible .cap { opacity: 1; }
+.tile .cap b { font-weight: 600; font-size: 15px; }
+.tile .cap span { flex: none; height: 30px; padding: 0 11px; display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font-size: 12.5px; font-weight: 600; }
+.tile .cap span svg { width: 14px; height: 14px; }
+.tile[hidden] { display: none; }
+
+.foot { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 13.5px; color: var(--ink-3); }
+
+/* floating prompt box */
+.dock { position: fixed; left: var(--side); right: 0; bottom: 20px; z-index: 30; display: flex; justify-content: center; padding: 0 24px; pointer-events: none; }
+.composer { pointer-events: auto; width: min(740px, 100%); padding: 10px; border-radius: 26px; background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: inset 0 0 0 1px rgba(20, 26, 58, .08), 0 26px 60px -22px rgba(31, 42, 120, .34), 0 6px 16px -8px rgba(31, 42, 120, .16); transition: box-shadow .2s; }
+.composer:focus-within { box-shadow: inset 0 0 0 1.5px rgba(47, 69, 255, .55), 0 26px 60px -22px rgba(31, 42, 120, .34), 0 6px 16px -8px rgba(31, 42, 120, .16); }
+.row1 { display: flex; align-items: center; gap: 8px; }
+.row2 { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.add { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--mist); color: var(--ink); cursor: pointer; }
+.add:hover { background: var(--mist-2); }
+.composer textarea { flex: 1; height: 44px; resize: none; border: 0; outline: 0; background: transparent; color: var(--ink); font: 400 16.5px/1.4 var(--font); padding: 11px 6px; overflow: hidden; }
+.composer textarea::placeholder { color: var(--ink-3); }
+.modes { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--mist); }
+.modes button { height: 34px; display: inline-flex; align-items: center; gap: 7px; padding: 0 13px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); font-size: 14px; font-weight: 500; cursor: pointer; }
+.modes button:hover { color: var(--ink); }
+.modes button[aria-checked="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(20, 26, 58, .14), inset 0 0 0 1px var(--line); }
+.modes svg { width: 17px; height: 17px; }
+.modes .ring { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--sun); }
+.pick { height: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); font-size: 14px; font-weight: 500; cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); }
+.pick:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
+.pick svg { width: 16px; height: 16px; }
+.go { margin-left: auto; height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 20px 0 16px; border: 0; border-radius: 999px; background: var(--cobalt); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 10px 22px -10px rgba(47, 69, 255, .9); transition: background-color .15s, transform .15s; }
+.go:hover { background: var(--cobalt-2); }
+.go:active { transform: scale(.98); }
+.go svg { width: 19px; height: 19px; }
+.toast { position: fixed; left: calc(var(--side) + (100% - var(--side)) / 2); bottom: 150px; z-index: 31; transform: translate(-50%, 8px); max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.scrim { display: none; }
+
+@media (max-width: 1100px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .side { position: fixed; left: 0; top: 0; width: 288px; transform: translateX(-100%); transition: transform .25s; box-shadow: 0 0 60px rgba(20, 26, 58, .18); }
+  .side.open { transform: none; }
+  .scrim { position: fixed; inset: 0; z-index: 35; background: rgba(20, 26, 58, .28); }
+  .scrim.on { display: block; }
+  .top .menu { display: grid; margin-left: -8px; }
+  .top .brand { display: inline-flex; font-size: 20px; }
+  .top .brand svg { width: 28px; height: 28px; }
+  .dock { left: 0; }
+  .toast { left: 50%; }
+  .rail { grid-auto-columns: calc((100% - 3 * 14px) / 3.4); }
+  .wall { columns: 3; }
+}
+@media (max-width: 640px) {
+  :root { --pad: 16px; }
+  body { font-size: 15px; }
+  .top { height: 60px; }
+  .top .acts .btn-line { display: none; }
+  .top .acts .btn { height: 38px; padding: 0 14px; font-size: 14px; }
+  .intro { padding: 4px 0 22px; }
+  .intro p { font-size: 15.5px; }
+  .head { flex-wrap: wrap; row-gap: 10px; margin-bottom: 12px; }
+  .arrows { display: none; }
+  .rail { grid-auto-columns: 60%; gap: 12px; padding-bottom: 26px; }
+  .card .nm { font-size: 15px; left: 14px; bottom: 12px; }
+  .filters { flex-basis: 100%; margin: 0 -16px; padding: 0 16px; }
+  .wall { columns: 2; column-gap: 10px; }
+  .tile { margin-bottom: 10px; border-radius: 14px; }
+  .tile .cap { opacity: 1; padding: 30px 10px 9px; }
+  .tile .cap span { display: none; }
+  .tile .cap b { font-size: 13.5px; }
+  .main { padding-bottom: 150px; }
+  .dock { bottom: 10px; padding: 0 10px; }
+  .composer { padding: 8px; border-radius: 22px; }
+  .row1 .go { display: inline-flex; }
+  .row2 .go { display: none; }
+  .go { width: 44px; padding: 0; justify-content: center; }
+  .go .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .composer textarea { font-size: 16px; }
+  .modes button { padding: 0 11px; }
+  .row2 .pick { display: none; }
+  .toast { bottom: 130px; }
+}
+@media (min-width: 641px) { .row1 .go { display: none; } }
+@media (hover: none) { .tile .cap { opacity: 1; } .tile .cap span { display: none; } .card .use { display: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#2f45ff"/><path d="M5.6 17.6h20.8M7.6 21.4h16.8M11.2 25.4h9.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="11.4" r="3.4" fill="#ffc53d"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></g></symbol>
+  <symbol id="i-explore" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1z"/></g></symbol>
+  <symbol id="i-create" viewBox="0 0 24 24"><path d="M12 3.5c.7 4.4 2.6 6.3 7 7-4.4.7-6.3 2.6-7 7-.7-4.4-2.6-6.3-7-7 4.4-.7 6.3-2.6 7-7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M19 16.5v4M17 18.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></g></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3 2.5-2.5L19 17"/></g></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3z"/></g></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-collapse" viewBox="0 0 24 24"><path d="m11 7-5 5 5 5M18 7l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-docs" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 4.5h9.5L19 8v11.5H6z"/><path d="M9.5 12h6M9.5 15.5h6"/></g></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-status" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-4.9"/></g></symbol>
+  <symbol id="i-go" viewBox="0 0 24 24"><path d="M12 3.5c.7 4.4 2.6 6.3 7 7-4.4.7-6.3 2.6-7 7-.7-4.4-2.6-6.3-7-7 4.4-.7 6.3-2.6 7-7Z" fill="currentColor"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="side" id="side" aria-label="Main menu">
+    <div class="side-top">
+      <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>Orbis</a>
+      <button class="ghost-btn" type="button" id="closeSide" aria-label="Close menu"><svg class="i"><use href="#i-collapse"/></svg></button>
+    </div>
+    <nav class="nav" aria-label="Sections">
+      <a class="item" href="#top"><svg class="i"><use href="#i-search"/></svg>Search<kbd>Ctrl K</kbd></a>
+      <a class="item" href="#top" aria-current="page"><svg class="i"><use href="#i-explore"/></svg>Explore</a>
+      <a class="item" href="#make"><svg class="i"><use href="#i-create"/></svg>Create</a>
+      <a class="item" href="#top"><svg class="i"><use href="#i-cube"/></svg>My worlds</a>
+    </nav>
+    <div class="group">
+      <p class="label">Start from</p>
+      <a class="item sm" href="#make" data-mode="text"><svg class="i"><use href="#i-text"/></svg>Text</a>
+      <a class="item sm" href="#make" data-mode="photo"><svg class="i"><use href="#i-photo"/></svg>Photo</a>
+      <a class="item sm" href="#make" data-mode="video"><svg class="i"><use href="#i-video"/></svg>Video<span class="pv">Preview</span></a>
+    </div>
+    <div class="keep">
+      <b>Keep your worlds</b>
+      <p>Sign in to save, edit and export everything you make.</p>
+      <a class="btn btn-white" href="#top">Sign in</a>
+    </div>
+    <div class="group">
+      <p class="label">Learn</p>
+      <a class="item sm" href="#top"><svg class="i"><use href="#i-docs"/></svg>Docs</a>
+      <a class="item sm" href="#top"><svg class="i"><use href="#i-export"/></svg>Exports</a>
+      <a class="item sm" href="#top"><svg class="i"><use href="#i-status"/></svg>What works today</a>
+    </div>
+    <div class="side-foot">
+      <a href="#top">About</a><a href="#top">Licenses</a><a href="#top">Roadmap</a>
+      <span class="note">Design concept 1: a mock-up, not the live product. <a href="index.html">Both concepts</a></span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main" id="top">
+    <header class="top">
+      <button class="ghost-btn menu" type="button" id="openSide" aria-label="Open menu" aria-controls="side" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button>
+      <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>Orbis</a>
+      <div class="acts"><a class="btn btn-line" href="#top">Sign in</a><a class="btn btn-cobalt" href="#make">Start creating</a></div>
+    </header>
+
+    <section class="intro">
+      <h1>Build a world you can walk into.</h1>
+      <p>Describe a place, or start from a photo or a video. Orbis turns it into a 3D world you can explore, edit and take into your game engine. <a href="#top">See what works today</a></p>
+    </section>
+
+    <section aria-labelledby="t-h">
+      <div class="head">
+        <h2 id="t-h">Featured templates</h2><a class="all" href="#top">View all</a>
+        <div class="arrows"><button class="round" type="button" id="prev" aria-label="Previous templates"><svg class="i"><use href="#i-left"/></svg></button><button class="round" type="button" id="next" aria-label="More templates"><svg class="i"><use href="#i-right"/></svg></button></div>
+      </div>
+      <div class="rail" id="rail" tabindex="0" aria-label="Featured templates"></div>
+    </section>
+
+    <section class="discover" aria-labelledby="d-h">
+      <div class="head">
+        <h2 id="d-h">Discover worlds</h2>
+        <div class="filters" id="filters" aria-label="Filter worlds"></div>
+      </div>
+      <p class="src">Every picture is the first view Orbis made from its prompt, on an ordinary 4-core computer.</p>
+      <div class="wall" id="wall"></div>
+    </section>
+
+    <footer class="foot">
+      <span>© 2026 Orbis. Every model and font used is licensed for commercial use.</span>
+      <span>Design concept 1: a mock-up, not the live product. <a href="index.html" style="text-decoration:underline;text-underline-offset:2px">Both concepts</a></span>
+    </footer>
+  </main>
+</div>
+
+<div class="dock" id="make">
+  <form class="composer" id="composer" aria-label="Create a world">
+    <div class="row1">
+      <button class="add" type="button" aria-label="Upload a photo or a video"><svg class="i"><use href="#i-plus"/></svg></button>
+      <label class="sr" for="prompt">Describe a world</label>
+      <textarea id="prompt" rows="1" placeholder="Describe a world to build"></textarea>
+      <button class="go" type="submit"><svg aria-hidden="true"><use href="#i-go"/></svg><span class="lbl">Generate</span></button>
+    </div>
+    <div class="row2">
+      <div class="modes" role="radiogroup" aria-label="Start from">
+        <button type="button" role="radio" aria-checked="true" data-mode="text"><svg aria-hidden="true"><use href="#i-text"/></svg>Text</button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-mode="photo"><svg aria-hidden="true"><use href="#i-photo"/></svg>Photo</button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-mode="video" aria-label="Video, in preview"><svg aria-hidden="true"><use href="#i-video"/></svg>Video<span class="ring" aria-hidden="true"></span></button>
+      </div>
+      <button class="pick" type="button" data-cycle="Interior|Outdoor (preview)">Interior<svg aria-hidden="true"><use href="#i-down"/></svg></button>
+      <button class="pick" type="button" data-cycle="Standard|Draft|High detail">Standard<svg aria-hidden="true"><use href="#i-down"/></svg></button>
+      <button class="go" type="submit"><svg aria-hidden="true"><use href="#i-go"/></svg><span class="lbl">Generate</span></button>
+    </div>
+  </form>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+  /* WORLDS is filled from the generated pictures: id, name, prompt, tags, ratio of the crop, tint = average colour (r g b) */
+  const WORLDS = [];
+  const FEATURED = [];
+  const FILTERS = ['All', 'Cozy', 'Bright', 'Fantasy', 'Studios'];
+
+  const rail = document.getElementById('rail'), wall = document.getElementById('wall'), filters = document.getElementById('filters');
+  const byId = Object.fromEntries(WORLDS.map(w => [w.id, w]));
+  rail.innerHTML = FEATURED.map(id => byId[id]).map(w =>
+    `<button class="card" type="button" style="--t:${w.tint}" data-prompt="${w.prompt}"><img src="media/${w.id}-3x4.jpg" alt="${w.alt}" loading="lazy"><span class="use"><svg aria-hidden="true"><use href="#i-create"/></svg>Use</span><span class="nm">${w.name}</span></button>`).join('');
+  wall.innerHTML = WORLDS.map(w =>
+    `<button class="tile" type="button" style="--t:${w.tint}" data-tags="${w.tags.join(' ')}" data-prompt="${w.prompt}"><img src="media/${w.id}-${w.crop}.jpg" alt="${w.alt}" loading="lazy" style="aspect-ratio:${w.crop.replace('x', '/')}"><span class="cap"><b>${w.name}</b><span><svg aria-hidden="true"><use href="#i-create"/></svg>Remix</span></span></button>`).join('');
+  filters.innerHTML = FILTERS.map((f, i) => `<button type="button" aria-pressed="${i === 0}">${f}</button>`).join('');
+  filters.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    filters.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b));
+    const f = b.textContent.toLowerCase();
+    wall.querySelectorAll('.tile').forEach(t => { t.hidden = f !== 'all' && !t.dataset.tags.split(' ').includes(f); });
+  });
+
+  const prev = document.getElementById('prev'), next = document.getElementById('next');
+  const step = d => rail.scrollBy({ left: d * rail.clientWidth * .8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const sync = () => { prev.disabled = rail.scrollLeft < 8; next.disabled = rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8; };
+  prev.addEventListener('click', () => step(-1)); next.addEventListener('click', () => step(1));
+  rail.addEventListener('scroll', sync, { passive: true });
+  rail.addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+  sync();
+
+  const ta = document.getElementById('prompt');
+  const radios = [...document.querySelectorAll('.modes [role=radio]')];
+  const ph = { text: 'Describe a world to build', photo: 'Add a photo of a room, then describe any change', video: 'Add a video that moves slowly through a place' };
+  const toast = document.getElementById('toast');
+  let tid = 0;
+  const say = m => { toast.textContent = m; toast.classList.add('on'); clearTimeout(tid); tid = setTimeout(() => toast.classList.remove('on'), 3400); };
+  const pick = (b, focus) => {
+    radios.forEach(r => { const on = r === b; r.setAttribute('aria-checked', on); r.tabIndex = on ? 0 : -1; });
+    ta.placeholder = ph[b.dataset.mode];
+    if (b.dataset.mode === 'video') say('Video to world is in preview. Slow, steady camera moves work best.');
+    if (focus) b.focus();
+  };
+  radios.forEach((b, i) => {
+    b.addEventListener('click', () => pick(b));
+    b.addEventListener('keydown', e => {
+      const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+      if (d) { e.preventDefault(); pick(radios[(i + d + radios.length) % radios.length], true); }
+    });
+  });
+  document.querySelectorAll('[data-mode]').forEach(a => { if (a.tagName === 'A') a.addEventListener('click', () => pick(radios.find(r => r.dataset.mode === a.dataset.mode))); });
+  document.querySelectorAll('.pick[data-cycle]').forEach(p => p.addEventListener('click', () => {
+    const o = p.dataset.cycle.split('|'), cur = p.firstChild.textContent.trim();
+    p.firstChild.textContent = o[(o.indexOf(cur) + 1) % o.length];
+  }));
+  const usePrompt = el => { ta.value = el.dataset.prompt; pick(radios[0]); ta.focus(); say('Prompt added. Press Generate to build this world.'); };
+  rail.addEventListener('click', e => { const c = e.target.closest('.card'); if (c) usePrompt(c); });
+  wall.addEventListener('click', e => { const t = e.target.closest('.tile'); if (t) usePrompt(t); });
+  document.getElementById('composer').addEventListener('submit', e => { e.preventDefault(); say('This is a design preview. In the app, Generate starts building your world.'); });
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); document.getElementById('composer').requestSubmit(); } });
+
+  const side = document.getElementById('side'), scrim = document.getElementById('scrim'), open = document.getElementById('openSide');
+  const setSide = on => { side.classList.toggle('open', on); scrim.classList.toggle('on', on); open.setAttribute('aria-expanded', on); };
+  open.addEventListener('click', () => setSide(true));
+  document.getElementById('closeSide').addEventListener('click', () => setSide(false));
+  scrim.addEventListener('click', () => setSide(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setSide(false); });
+}
+</script>
+</body>
+</html>
