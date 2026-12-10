@@ -143,7 +143,8 @@ def build(name: str, n: int = 24, width: int = 480, height: int = 360) -> Scenar
         blurred = [i for i in range(n) if i % 3 == 1 and i not in dups and i != d0]
         for i in blurred:
             sc.frames[i] = cv2.filter2D(sc.frames[i], -1, kernel)
-        for i in dups:  # the camera pauses: same frame, pose and depth
+        for i in dups:  # the camera pauses: same frame, pose, depth and reference view
             sc.frames[i], sc.cams[i], sc.depths[i] = sc.frames[d0].copy(), sc.cams[d0], sc.depths[d0].copy()
+            sc.reference[i] = sc.reference[d0]
         sc.notes.update(blurred=blurred, duplicates=dups)
     return sc

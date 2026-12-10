@@ -361,7 +361,7 @@ def prepare_frames(frames: list[np.ndarray], prep: VideoPrep, max_frames: int,
     """Frames to reconstruct, their numbers in the input, the overlay mask (or None) and a report.
 
     An edited video can show several places; SfM cannot join them, so only the segment with the most keyframes
-    is reconstructed and the log says so."""
+    is reconstructed, with keyframes re-selected inside it from the whole frame budget, and the log says so."""
     n = len(frames)
     info: dict = {"input_frames": n, "overlay_area": 0.0, "letterbox": [0, 0, 0, 0]}
     mask = None
@@ -375,6 +375,9 @@ def prepare_frames(frames: list[np.ndarray], prep: VideoPrep, max_frames: int,
         best = max(range(len(per_seg)), key=lambda k: len(per_seg[k]))
         keep = per_seg[best] if per_seg[best] else sel.indices
         if len(sel.segments) > 1:
+            seg = sel.segments[best]  # the only place reconstructed: it gets the whole frame budget
+            sub = select_keyframes([frames[i] for i in seg], max_frames, ignore=mask)
+            keep = [seg[i] for i in sub.indices]
             log(f"[prep] {len(sel.segments)} segments (cuts before frames {[s[0] for s in sel.segments[1:]]}); "
                 f"reconstructing segment {best + 1}, frames {sel.segments[best][0]}-{sel.segments[best][-1]} "
                 f"({len(keep)} keyframes): SfM cannot join different places")

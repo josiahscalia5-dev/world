@@ -273,6 +273,16 @@ def test_sfm_masks_are_written(monkeypatch, tmp_path):
         assert np.array_equal(m == 0, mask)
 
 
+def test_after_a_cut_the_reconstructed_segment_gets_the_whole_frame_budget():
+    from orbis.pipelines.video_prep import prepare_frames
+    sc = build("cut", n=24, width=W, height=H)  # frames 0-11 in room A, 12-23 in room B
+    _, keep, _, info = prepare_frames(sc.frames, VideoPrep(overlay=False, exposure=False), max_frames=12,
+                                      log=lambda *a: None)
+    assert info["segments"] == [[0, 11], [12, 23]]
+    assert len(keep) == 12  # not the segment's share of a budget split over places that are not reconstructed
+    assert all(k < 12 for k in keep) or all(k >= 12 for k in keep)
+
+
 def test_cut_reconstructs_the_largest_segment_and_says_so(monkeypatch):
     full = build("cut", n=12, width=W, height=H)  # frames 0-5 in room A, 6-11 in room B
     keep = list(range(9))  # six frames of room A, three of room B
@@ -311,3 +321,21 @@ def test_video2world_prepares_frames_unless_told_not_to(monkeypatch, tmp_path):
     cli.main(["video2world", "clip.mp4", "--out", str(tmp_path), "--no-prep"])
     assert [k for k, _ in calls] == ["video2world", "video2world"]
     assert calls[0][1]["prep"] is True and calls[1][1]["prep"] is False
+
+
+def test_load_frames_samples_candidates_and_keeps_short_videos_whole(tmp_path):
+    from orbis.pipelines.video import load_frames
+    folder = tmp_path / "frames"
+    folder.mkdir()
+    for i in range(30):
+        Image.fromarray(np.full((40, 60, 3), i * 8, np.uint8)).save(folder / f"{i:03d}.png")
+    assert len(load_frames(str(folder), max_frames=5)) == 5
+    assert len(load_frames(str(folder), max_frames=5, candidates=4)) == 20
+    got = load_frames(str(folder), max_frames=24, candidates=4)  # asks for 96: every frame once, in order
+    assert [int(f[0, 0, 0]) for f in got] == [i * 8 for i in range(30)]
+    clip = tmp_path / "clip.avi"
+    out = cv2.VideoWriter(str(clip), cv2.VideoWriter_fourcc(*"MJPG"), 10, (60, 40))
+    for i in range(10):
+        out.write(np.full((40, 60, 3), i * 20, np.uint8))
+    out.release()
+    assert len(load_frames(str(clip), max_frames=24, candidates=4)) == 10

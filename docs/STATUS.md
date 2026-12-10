@@ -557,6 +557,72 @@ but the fused geometry does not.
 
 **Correction.** Commit `01e4b20` reported "61/61" tests; the suite had 60 tests, all passing.
 
+## 5e. Video to world: ground-truth suite, baseline and frame preparation (session 3)
+
+Plan: `docs/superpowers/plans/2026-12-10-video-v1-v2.md` (roadmap V1 and V2, `docs/VIDEO_ROADMAP.md`).
+
+**Command.** `python -I benchmarks/run_video_suite.py --scenarios all --out results/<name>.json [--prep]`.
+- Nine scenarios with exact cameras and depth (`benchmarks/video_scenarios.py`), all rendered from our own
+  procedural rooms: 24 frames at 480×360; every 6th registered frame is held out of fusion.
+- Metrics (`benchmarks/video_metrics.py`), after a Sim(3) fit of the estimated camera centres to ground truth:
+  - registered frames and pose ATE;
+  - depth AbsRel over the pixels each run keeps;
+  - chamfer and F-score at 5/10 cm (mesh against the ground-truth surface seen by the fused frames);
+  - held-out splat PSNR against the world's own frames.
+- `holdout_ref_psnr`: held-out renders against the scene's **reference** frames (no HUD, flicker or blur),
+  outside the HUD and moving-object masks, after one gain per colour channel. Comparable with and without
+  frame preparation; the PSNR against the world's own frames is not, because preparation changes those frames.
+- Leak counters:
+  - `hud_gaussians`: splats lifted from a HUD pixel;
+  - `ghost_gaussians`: splats inside the moving object's swept volume.
+- A pipeline failure is recorded as `"status": "failed"` with its error. The JSON is rewritten after every
+  scenario.
+
+| Scenario | Stands in for |
+|---|---|
+| clean | hand-held video of a textured room |
+| moving_object | a person or character walking through the shot (red box crossing the room) |
+| hud | gameplay: letterbox bars, health bar, minimap, crosshair and text (21 % of the frame) |
+| cel | cel-shaded animation: four flat shading bands per surface plus dark outlines |
+| rotation | a tripod pan: 100° of rotation in place, no parallax |
+| cut | an edited video: hard cut to a different room at frame 12 |
+| lowtex | weakly textured walls (6 % contrast) |
+| exposure | auto-exposure flicker: gain 1 ± 0.25 per frame |
+| blur_dup | hand-held motion blur on every third frame and a 4-frame pause |
+
+**Baseline: today's pipeline before V2** (code `06ffd65`, `results/video_suite_baseline.json`):
+
+| Scenario | Status | Registered | ATE | AbsRel | F@10cm | Held-out PSNR | Leaks | Time |
+|---|---|---|---|---|---|---|---|---|
+| clean | ok | 24/24 | 2.7 mm | 0.050 | 0.385 | 28.41 | – | 172 s |
+| moving_object | ok | 24/24 | 6.3 mm | 0.063 | 0.419 | 20.75 | **5,724 ghost splats** | 149 s |
+| hud | ok | 24/24 | 10.7 mm | 0.270 | 0.070 | 14.36 | **8,116 HUD splats** (of 110k) | 193 s |
+| cel | ok | **2/24** | 64 mm | 0.562 | 0.000 | – | – | 23 s |
+| rotation | failed | – | – | – | – | – | crash (`ValueError` in matmul) | 60 s |
+| cut | failed | – | – | – | – | – | crash (`ValueError` in matmul) | 43 s |
+| lowtex | failed | – | – | – | – | – | "SfM failed: no reconstruction" | 2 s |
+| exposure | ok | 24/24 | 3.6 mm | 0.057 | 0.320 | **17.65** | – | 178 s |
+| blur_dup | ok | 24/24 | 4.2 mm | 0.075 | 0.365 | 26.54 | – | 284 s |
+
+**Run-to-run noise** (clean, same code, three runs; COLMAP is not deterministic):
+- F@10cm 0.385 / 0.310 / 0.328;
+- held-out PSNR 28.41 / 28.27 / 28.34;
+- AbsRel 0.050 / 0.058 / 0.055.
+
+Differences smaller than these spreads are not results. The replicates ran next to other jobs, so their
+times (263 s, 231 s) are not comparable.
+
+**What the baseline shows:**
+- **cel is silently degraded.** COLMAP registered 2 of 24 frames, and the run still reported "ok" with a
+  two-frame world. A minimum-registration check belongs to robust tracking (V3).
+- **rotation and cut crashed** with a matrix-shape error. COLMAP had returned a model with registered frames
+  but 0 3D points. Fixed in `6a64318` (`pick_sfm_model`): such a model is refused with "SfM failed: the largest
+  model registered N frames but kept only M 3D points …". Tracking without parallax is V3 work.
+- **lowtex** fails in SfM (V3).
+- **moving_object** bakes the moving box into the room as 5,724 ghost splats (V4).
+- **hud** lifts 8,116 splats from HUD pixels into the room; geometry accuracy collapses (F@10 0.07).
+- **exposure** flicker costs 10.8 dB of held-out PSNR against clean.
+
 ## 6. Open work, in priority order
 
 1. **Run D:** a real text-to-world run with the new hole-depth construction (`5a7617c`). Use the same prompt

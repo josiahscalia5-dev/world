@@ -217,6 +217,14 @@ def test_reference_frames_show_the_scene_without_overlay_flicker_or_blur():
     assert np.array_equal(bd.reference[i], build("clean", n=24, width=160, height=120).frames[i])
 
 
+def test_reference_of_a_paused_frame_is_the_view_from_the_paused_camera():
+    bd = build("blur_dup", n=24, width=160, height=120)
+    d0 = bd.notes["duplicates"][0] - 1
+    for i in bd.notes["duplicates"]:  # the camera stood still at d0: that is what the scene looks like there
+        assert bd.cams[i] is bd.cams[d0]
+        assert np.array_equal(bd.reference[i], bd.reference[d0])
+
+
 def test_reference_psnr_ignores_masked_pixels_and_a_global_gain(monkeypatch):
     sc = _tiny_scenario()  # HUD = the top 10 rows
     world, _ = _perfect_world(sc.cams)

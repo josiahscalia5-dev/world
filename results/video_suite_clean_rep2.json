@@ -1,0 +1,36 @@
+{
+ "frames": 24,
+ "prep": false,
+ "scenarios": {
+  "clean": {
+   "scenario": "clean",
+   "frames": 24,
+   "status": "ok",
+   "seconds": 231.4,
+   "notes": {},
+   "registered": 24,
+   "pose_ate_rmse_m": 0.0029,
+   "scale_error": 1.2075,
+   "sim3_scale": 2.2075,
+   "depth_absrel": 0.0554,
+   "depth_delta1": 0.9997,
+   "chamfer_acc_m": 0.1325,
+   "chamfer_comp_m": 0.1554,
+   "fscore@5cm": 0.138,
+   "fscore@10cm": 0.3283,
+   "hud_gaussians": 0,
+   "ghost_gaussians": 0,
+   "gaussians": 155798,
+   "mesh_faces": 147282,
+   "holdout": {
+    "splat_psnr_mean": 28.335,
+    "splat_ssim_mean": 0.8569,
+    "mesh_psnr_mean": 25.3025,
+    "mesh_ssim_mean": 0.8416,
+    "splat_cov_mean": 0.9981,
+    "mesh_cov_mean": 0.9944
+   },
+   "fidelity_psnr_mean": 27.43
+  }
+ }
+}
