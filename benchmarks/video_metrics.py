@@ -31,7 +31,8 @@ def umeyama(src: np.ndarray, dst: np.ndarray):
     return s, R, t
 
 
-def _align(world, cams, ids):
+def align_to_gt(world, cams, ids):
+    """Sim(3) (s, R, t) taking estimated world coordinates to ground truth, plus both sets of centres."""
     est = [world.view(i).camera for i in ids]
     est_c = np.array([c.center for c in est])
     gt_c = np.array([cams[i].center for i in ids])
@@ -46,7 +47,7 @@ def _align(world, cams, ids):
 def reconstruction_metrics(world, cams: list, gt_depths: list) -> dict:
     """Metrics of a reconstructed world whose view ids index `cams` / `gt_depths`."""
     ids = [v.id for v in world.views]
-    (s, R, t), est_c, gt_c = _align(world, cams, ids)
+    (s, R, t), est_c, gt_c = align_to_gt(world, cams, ids)
     ate = float(np.sqrt(np.mean(np.sum((s * est_c @ R.T + t - gt_c) ** 2, 1))))
     res = {"registered": len(ids), "pose_ate_rmse_m": round(ate, 4), "scale_error": round(abs(1 - s), 4),
            "sim3_scale": round(float(s), 4)}

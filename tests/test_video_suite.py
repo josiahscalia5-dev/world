@@ -124,3 +124,83 @@ def test_blur_dup_and_exposure_record_what_was_applied():
     ex = build("exposure", n=8, width=160, height=120)
     g = np.array(ex.notes["gains"])
     assert g.shape == (8,) and g.max() / g.min() > 1.5
+
+
+# ---- Task 3: the suite runner ---------------------------------------------------------------------
+
+import json
+
+import benchmarks.run_video_suite as suite
+from benchmarks.video_scenarios import Scenario
+from orbis.geometry.gaussians import GaussianCloud
+
+
+def _tiny_scenario(name="hud", n=4, w=160, h=120):
+    cams = camera_track(n, w, h)
+    frames, depths = render_sequence(make_room(0), cams)
+    hud = np.zeros((h, w), bool)
+    hud[:10] = True  # a letterbox bar
+    return Scenario(name, frames, cams, depths, {"hud": [hud.copy() for _ in frames]},
+                    {"box_lo": [[-1.5, 0.3, 0.2], [1.0, 0.3, 0.2]], "box_size": [0.4, 1.15, 0.4]})
+
+
+def _splats(means, view_id, pix):
+    n = len(means)
+    return GaussianCloud(np.asarray(means, np.float32), np.full((n, 3), 0.01, np.float32),
+                         np.tile(np.array([1, 0, 0, 0], np.float32), (n, 1)), np.ones(n, np.float32),
+                         np.full((n, 3), 0.5, np.float32), np.asarray(view_id, np.int32),
+                         np.asarray(pix, np.int64), np.full(n, -1, np.int16))
+
+
+def test_suite_records_failures_instead_of_crashing(monkeypatch):
+    monkeypatch.setattr(suite, "build", lambda name, n=24: _tiny_scenario(name, n))
+
+    def boom(*a, **k):
+        raise RuntimeError("SfM failed")
+
+    monkeypatch.setattr(suite, "video_to_world", boom)
+    r = suite.run_scenario("rotation", models=None, settings=None, n=4)
+    assert r["status"] == "failed"
+    assert "SfM failed" in r["error"]
+    assert isinstance(r["seconds"], float)
+
+
+def test_hud_and_ghost_counts(monkeypatch):
+    sc = _tiny_scenario()
+    world, _ = _perfect_world(sc.cams)  # estimated cameras == ground truth: the Sim(3) is the identity
+    W = 160
+    hud_pix = [2 * W + 5, 5 * W + 80, 9 * W + 150]  # rows 2, 5, 9: inside the 10-row bar
+    clean_pix = 60 * W + 80
+    world.gaussians = GaussianCloud.concat([
+        _splats([[0.0, -1.0, 3.0]] * 3, [0, 1, 2], hud_pix),  # HUD pixels lifted into the room
+        _splats([[0.0, 1.0, 0.4],  # inside the box's swept volume
+                 [-1.2, 0.5, 0.64]],  # 4 cm beyond its side: inside the 5 cm padding
+                [1, 2], [clean_pix] * 2),
+        _splats([[0.0, 1.49, 0.4],  # floor under the swept volume: static, not a ghost
+                 [2.0, 0.0, 3.4]],  # far wall
+                [0, 3], [clean_pix] * 2),
+    ])
+    monkeypatch.setattr(suite, "build", lambda name, n=24: sc)
+    monkeypatch.setattr(suite, "video_to_world", lambda *a, **k: world)
+    r = suite.run_scenario("hud", models=None, settings=None, n=4)
+    assert r["status"] == "ok", r.get("error")
+    assert r["hud_gaussians"] == 3
+    assert r["ghost_gaussians"] == 2
+    assert r["pose_ate_rmse_m"] < 1e-6
+
+
+def test_cli_writes_results_after_every_scenario(monkeypatch, tmp_path):
+    out = tmp_path / "suite.json"
+    seen = []
+
+    def fake_run(name, models, settings, prep=None, n=24):
+        if seen:  # the first scenario's result is on disk before the second one starts
+            assert json.loads(out.read_text())["scenarios"][seen[0]]["status"] == "ok"
+        seen.append(name)
+        return {"status": "ok", "seconds": 0.0}
+
+    monkeypatch.setattr(suite, "run_scenario", fake_run)
+    monkeypatch.setattr(suite, "_models_and_settings", lambda: (None, None))
+    suite.main(["--scenarios", "clean,hud", "--out", str(out), "--frames", "4"])
+    data = json.loads(out.read_text())
+    assert seen == ["clean", "hud"] and set(data["scenarios"]) == {"clean", "hud"}

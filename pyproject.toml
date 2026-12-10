@@ -27,3 +27,6 @@ orbis = "orbis.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["orbis*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]  # deliverables/ holds git-ignored copies of the source (handoff staging)
