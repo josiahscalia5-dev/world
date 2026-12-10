@@ -13,3 +13,7 @@ deliverables/
 
 # agent plan workspaces (scratch)
 .superpowers/
+
+# local tool output and machine-specific config
+.playwright-mcp/
+.claude/launch.json

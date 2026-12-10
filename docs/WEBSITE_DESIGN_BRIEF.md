@@ -4,7 +4,7 @@ This is the owner's website brief for any session that continues the design work
 quoted word for word in the appendix (assembled from the session transcript). Sections 1–5 are the working
 summary.
 
-Last updated: 2026-12-10 (end of session 3).
+Last updated: 2026-12-10, session 5. Round 3 is current: section 6 and `design/homepage-concepts/round-3/`.
 
 ---
 
@@ -247,10 +247,63 @@ Never show customer counts, reviews, partner logos or invented generation result
 
 ---
 
+## 6. Round 3 (sessions 4 and 5): the Higgsfield "Supercomputer" layout, in stages
+
+This round is current. It replaces round 2 as the brief.
+
+**What the owner asked:**
+- Message 5 (session 4, sent again at the start of session 5): follow the organization of the Higgsfield
+  "Supercomputer" app home, with an original, bright Orbis identity.
+- Message 6 (session 5): verify and install the design tools, keep a live preview running, and work in strict
+  stages with an approval stop after each:
+  1. two upper-homepage concepts;
+  2. the approved upper homepage;
+  3. featured content;
+  4. refinement;
+  5. final desktop and mobile approval.
+
+  Silence is not approval, and nothing is merged or deployed without approval.
+
+**Where the work is:**
+- Briefs: `design/homepage-concepts/round-3/BRIEF.md` (constraints, the reference measured, labels, pictures, build
+  rules) and `round-3/STAGE-1.md` (the stage-1 scope). The reference screenshot is git-ignored at
+  `deliverables/reference/higgsfield-supercomputer-home.png`.
+- Work happens on the git branch `design/homepage-r3`. It is not merged into `claude/practical-tesla-d2761u` until the
+  owner approves.
+
+**Log of concepts:**
+
+| When | What | Outcome |
+|---|---|---|
+| Round 1 (session 3) | Dark concepts A and B (`round-1/`) | Set aside: the owner ruled out dark, brown and gray backgrounds. |
+| Round 2 (session 3) | Bright `concept-1.html` "Daylight studio" and `concept-2.html` "Golden hour", on a Grok Imagine layout | Never finished or shown (empty data arrays). Superseded by the round-3 reference. |
+| Round 3, session 4 | Three art directors: "Daylight horizon", "World orbs", "Color rooms" | Cut off by the account's usage limit before any page was written. |
+| Round 3, session 5 | The same three directions, rerun as whole pages | Stopped by Claude within minutes of starting, when Message 6 asked for staged approval. No page had been written. |
+| Round 3, stage 1 (session 5) | Two upper-homepage concepts: `round-3/horizon.html` ("Daylight horizon") and `round-3/orbs.html` ("World orbs"). "Color rooms" was dropped as the less immersive and less luxurious direction. | Being built, then shown to the owner for approval. |
+
+**Live preview:**
+- `.claude/launch.json` (git-ignored) serves `design/homepage-concepts/` on http://localhost:8765. Start it with
+  the Browser pane's `preview_start` "orbis-design-preview".
+- `round-3/stage-1.html` shows both concepts live, at desktop and phone size.
+
+**Design tools (verified 2026-12-10, session 5):**
+
+| Tool | State |
+|---|---|
+| Playwright: `design/tools/shoot.js` (playwright-core driving the installed Chrome) and the Playwright MCP plugin | Working. |
+| shadcn/ui MCP | Installed for this project only, at local scope in the user's Claude config, as `cmd /c npx -y shadcn@latest mcp`. Its health check is connected, and a real registry search returned 17 results. |
+| 21st.dev MCP | Configured with the official `npx @21st-dev/cli@latest init --client claude --write`, which writes `.mcp.json` (header `x-api-key: ${API_KEY_21ST}`). It needs the owner's API key from https://21st.dev/mcp, set as the environment variable `API_KEY_21ST`, and approval of the project server. Its docs say `get_component` and `generate` are paid on the free tier, so use them only with the owner's authorization. |
+| Figma plugin and MCP | Offered as the official plugin card. The owner adds it and signs in with Figma. Not usable until then. |
+| Frontend Design | Its guidance is applied from the copy installed with the owner's other Claude account. The plugin is offered for this account. |
+| Taste Skill, Impeccable, UI/UX Pro Max | Not in the plugin directory and not installed. They are community projects on GitHub, and are installed only on the owner's yes. |
+| Mobbin | In the plugin directory, but not set up or accessible. |
+| Claude Design | It now lives in Claude as the "Design" artifact type. |
+
 ## Appendix: the owner's website messages, word for word
 
-Sent during session 3, in this order. Message 4 is the current brief; where it differs from earlier messages,
-Message 4 wins (for example, round 1's dark palette is out).
+Messages 1–4 were sent during session 3, and Messages 5 and 6 during sessions 4 and 5, in this order. Messages 5
+and 6 are the current brief. Where they differ from earlier messages, they win; the earlier rules still hold where
+they do not conflict (for example, no dark, brown or gray backgrounds).
 
 ### Message 1: Computer Use request (2026-12-10T13:43:58.285Z UTC)
 
@@ -444,7 +497,7 @@ Message 4 wins (for example, round 1's dark palette is out).
 >
 > [Image `user_0005_line4039.webp`: in the handoff zip, `chat-history/user-attachments/`]
 
-### Message 4: Round 2: bright, Grok Imagine layout (sent with the Grok Imagine screenshot; this is the current brief) (2026-12-10T14:51:41.886Z UTC)
+### Message 4: Round 2: bright, Grok Imagine layout (sent with the Grok Imagine screenshot; superseded by Messages 5 and 6) (2026-12-10T14:51:41.886Z UTC)
 
 > I want you to act as an exceptionally talented, high-end professional website designer, UI/UX specialist and creative director for Orbis.
 >
@@ -514,3 +567,211 @@ Message 4 wins (for example, round 1's dark palette is out).
 > I want the finished website to look like it was created by an exceptional, high-end professional design agency — not a generic AI website builder.
 >
 > [Image `user_0006_line4762.webp`: in the handoff zip, `chat-history/user-attachments/`]
+
+### Message 5: "Premium website design directive" with the Higgsfield "Supercomputer" reference (sessions 4 and 5, 2026-12-10)
+
+> ORBIS — PREMIUM WEBSITE DESIGN DIRECTIVE
+>
+> I want you to act as my elite professional website designer, senior UI/UX specialist, creative director and frontend design engineer.
+>
+> Carefully study my attached homepage reference. I particularly admire its cleanliness, organization, layout, structure, proportions and professional presentation.
+>
+> I want my Orbis homepage to have a very similar overall layout and structure, without directly copying the reference website or its visual identity.
+>
+> I want YOU to make the creative decisions.
+>
+> Do not expect me to determine the colors, typography, graphics, backgrounds, animations, branding or individual design details. Independently study Orbis, understand our platform, its purpose, capabilities and target audience, and determine what you genuinely believe would be the most beautiful and appropriate design for our business.
+>
+> My expectations are that the homepage feels:
+>
+> - Exceptionally premium and high-class.
+> - Modern, sophisticated and polished.
+> - Beautiful, attractive and visually engaging.
+> - Friendly, exciting and welcoming.
+> - Extremely clean, organized and professionally balanced.
+> - Distinctive, memorable and original.
+> - Free from unnecessary clutter and awkward proportions.
+>
+> Maintain a very close relationship to the reference's overall organization, while developing an original visual identity for Orbis.
+>
+> I want a website that looks as though it was designed by an exceptional, world-class professional design agency, rather than a generic AI website builder.
+>
+> Use your strongest available design capabilities.
+>
+> Inspect your installed plugins, skills, agents and connectors. Utilize the most appropriate professional design tools available, including Frontend Design, Taste Skill, Impeccable and browser-based visual inspection tools where available.
+>
+> You may use specialized design and review agents if they meaningfully improve the result.
+>
+> Do not rush or settle for the first acceptable design. I am willing to use my existing Claude usage allowance to achieve outstanding visual quality.
+>
+> Independently explore creative concepts, critically evaluate your own work, render actual website previews, inspect screenshots and refine the designs until they meet an exceptionally high professional standard.
+>
+> Present your strongest design concepts, explain which one you personally recommend for Orbis and why, and show actual desktop and mobile previews.
+>
+> I want your own professional opinion, creativity, artistic judgment and design expertise to guide this project.
+>
+> Do not modify the existing production website until I approve the design. Preserve all existing Orbis functionality and development progress. Do not purchase additional services, subscriptions or external credits without my authorization.
+>
+> [Image: the Higgsfield "Supercomputer" app home (Mobbin capture), git-ignored at deliverables/reference/higgsfield-supercomputer-home.png]
+
+### Message 6: "Elite homepage design & development directive", staged approval (session 5, 2026-12-10; this is the current process)
+
+> ORBIS — ELITE HOMEPAGE DESIGN & DEVELOPMENT DIRECTIVE
+>
+> I want you to act as my elite professional website designer, senior UI/UX specialist, creative director and frontend development engineer.
+>
+> 1. Install and enable professional design tools
+>
+> Before beginning the homepage design, inspect your existing plugins, skills, agents and MCP connectors.
+>
+> Install, enable, configure and verify the following tools using their latest official installation instructions:
+>
+> - 21st.dev MCP: https://docs.21st.dev/mcp
+> - Figma Plugin and MCP: https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/
+> - shadcn/ui MCP: https://ui.shadcn.com/docs/mcp
+>
+> Also inspect and utilize the following tools where available and appropriate:
+>
+> - Claude Design
+> - Frontend Design
+> - Taste Skill
+> - Impeccable
+> - UI/UX Pro Max
+> - Playwright
+> - Mobbin, if already accessible
+> - Any other professional design tools you genuinely believe would improve the result.
+>
+> Do not reinstall tools that are already working. Handle installation and configuration independently wherever possible. If authentication, permissions or a restart is required, guide me through it.
+>
+> Verify that the tools are functioning correctly rather than simply assuming they are enabled.
+>
+> 2. Homepage reference and structure
+>
+> Carefully study my uploaded Higgsfield Supercomputer homepage reference.
+>
+> I particularly admire its layout, structure, cleanliness, organization, proportions, navigation, centered creation prompt box and categorized visual content.
+>
+> I want Orbis to maintain a very close resemblance to that overall layout and structure without directly copying its branding or visual identity.
+>
+> Adapt the homepage to Orbis's immersive 3D world-generation platform and its existing capabilities.
+>
+> The homepage should allow users to easily discover:
+>
+> - AI world-generation capabilities.
+> - Text, image and video creation options where supported.
+> - Featured 3D worlds.
+> - Trending worlds.
+> - Community-created worlds.
+> - World templates.
+> - Organized world categories.
+> - Other relevant Orbis features.
+>
+> Do not present nonexistent community creations or unfinished capabilities as real, operational features.
+>
+> 3. Independent creative direction
+>
+> I want YOU to independently determine what Orbis should look like.
+>
+> Use your own professional opinion, artistic judgment, creativity, design expertise and understanding of our platform.
+>
+> Independently decide the colors, backgrounds, imagery, typography, graphics, animations, icons, branding and visual styling.
+>
+> I want the homepage to feel:
+>
+> - Exceptionally luxurious and high-class.
+> - Cheerful, friendly and welcoming.
+> - Exciting, immersive and imaginative.
+> - Beautiful, attractive and visually engaging.
+> - Extremely clean and professionally organized.
+> - Modern, sophisticated and polished.
+> - Creative without appearing childish.
+> - Spacious, balanced and uncluttered.
+> - Original and memorable.
+>
+> I want the backgrounds, images, colors, typography and interface components to blend together beautifully.
+>
+> Every element must look intentionally positioned, with professional spacing, alignment and proportions.
+>
+> Avoid depressing colors, messy backgrounds, excessive visual effects, oversized components, generic AI-generated designs and unnecessary clutter.
+>
+> I want Orbis to look like it was designed by an exceptionally talented, world-class professional design agency.
+>
+> 4. Mandatory live visual preview
+>
+> Configure and utilize Claude Code's built-in Browser Preview and automatic visual verification where supported.
+>
+> Start the local development server and keep the rendered homepage preview accessible throughout development.
+>
+> Use Playwright or other available browser tools to capture and inspect actual screenshots.
+>
+> I want to see what you are building while you are building it, not only after the entire homepage is finished.
+>
+> 5. Strict progressive visual approval process
+>
+> Stage 1 — Creative concepts
+>
+> Independently explore two strong creative directions. Show me focused visual concepts of the upper homepage before committing to either design.
+>
+> Stop and wait for my approval.
+>
+> Stage 2 — Upper homepage
+>
+> Build only the approved upper homepage, including the navigation, welcoming area, background and creation prompt box.
+>
+> Show me an actual rendered preview and screenshot.
+>
+> STOP and wait for my approval before building anything further.
+>
+> Stage 3 — Featured content
+>
+> After approval, develop the featured capabilities, trending worlds, community creations and world categories.
+>
+> Show me the updated homepage preview.
+>
+> STOP and wait for my approval.
+>
+> Stage 4 — Professional refinement
+>
+> Utilize your strongest available design plugins and visual review tools.
+>
+> Critically inspect the homepage for consistency, cleanliness, visual balance, spacing, typography, responsiveness and overall professional quality.
+>
+> Correct visual imperfections and ensure everything blends harmoniously.
+>
+> Stage 5 — Final approval
+>
+> Present actual desktop and mobile website previews for my final approval.
+>
+> Do not merge or deploy the redesign without my approval.
+>
+> 6. Intelligent credit usage
+>
+> I am willing to use my existing Claude usage allowance to achieve outstanding professional quality.
+>
+> However, I do not want to waste credits developing an entire homepage based on a design I dislike.
+>
+> If I reject a design, stop expanding it immediately. Understand my feedback and revise the relevant section before continuing.
+>
+> Do not interpret silence as approval.
+>
+> Spend credits intelligently on approved creative directions, meaningful improvements, visual refinement and professional quality.
+>
+> 7. Protect existing development progress
+>
+> Continue from my existing Orbis local GitHub repository.
+>
+> - Preserve all existing development progress.
+> - Preserve the existing AI engine architecture.
+> - Preserve all existing features and functionality.
+> - Work in an isolated design branch or safe preview environment where practical.
+> - Maintain my existing automatic saving and handoff updates every five minutes without repeatedly asking me.
+> - Record all approved designs, rejected concepts and unfinished tasks in the existing handoff documents.
+> - Do not restart the project.
+> - Do not overwrite previously approved work.
+> - Do not purchase additional subscriptions, external credits or paid services without my authorization.
+>
+> I want you to take genuine creative ownership of this homepage and produce the most impressive professional design you and your available design tools are capable of achieving.
+>
+> Begin by verifying the design tools and preparing the first visual concepts. Do not build the entire homepage immediately.
+>
+> [Image: the same Higgsfield "Supercomputer" reference]
