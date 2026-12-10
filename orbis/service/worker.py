@@ -28,7 +28,7 @@ class Worker:
 
     def __init__(self, store: JobStore, jobs_dir: str | Path, concurrency: int = 1,
                  command: CommandBuilder | None = None, config: str | None = None, poll: float = 0.5,
-                 timeout_s: float | None = None, env: dict | None = None):
+                 timeout_s: float | None = None, env: dict | None = None, postprocess: bool = True):
         self.store = store
         self.jobs_dir = Path(jobs_dir)
         self.jobs_dir.mkdir(parents=True, exist_ok=True)
@@ -37,6 +37,7 @@ class Worker:
         self.poll = poll
         self.timeout_s = timeout_s
         self.env = env
+        self.postprocess = postprocess
         self._stop = threading.Event()
         self._threads: list[threading.Thread] = []
         self._procs: dict[str, subprocess.Popen] = {}
@@ -129,6 +130,8 @@ class Worker:
             status, err = "failed", f"stopped after the {self.timeout_s:.0f} s time limit"
         elif code == 0 and report.get("status") in ("ok", "dry-run"):
             status, err = "done", None
+            if report.get("status") == "ok" and self.postprocess:
+                result["postprocess"] = postprocess_job(d / "world")
         else:
             status = "failed"
             err = report.get("error") or _tail(d / "log.txt") or f"process exited with code {code}"
@@ -141,6 +144,52 @@ class Worker:
             shutil.rmtree(d)
             return True
         return False
+
+
+def postprocess_job(out: Path) -> dict:
+    """After a successful job: lighting from the panorama (+ lit GLB), the navigation grid and a world bundle.
+
+    Each step is independent and optional: a missing input skips it, an error is recorded, and none of them
+    can fail the job, because the world itself is already complete.
+    """
+    rep: dict = {}
+    export, world = out / "export", out / "world"
+    try:
+        if (export / "panorama.png").is_file():
+            from ..lighting import add_light_to_glb, estimate_lighting
+            from ..lighting.estimate import load_panorama
+            est = estimate_lighting(load_panorama(export / "panorama.png")).to_dict()
+            (export / "lighting.json").write_text(json.dumps(est, indent=1))
+            rep["lighting"] = {"key_kind": est["key_kind"], "file": "export/lighting.json"}
+            if (export / "world.glb").is_file():
+                add_light_to_glb(export / "world.glb", export / "world_lit.glb", est)
+                rep["lighting"]["lit_glb"] = "export/world_lit.glb"
+        else:
+            rep["lighting"] = {"skipped": "no export/panorama.png"}
+    except Exception as ex:
+        rep["lighting"] = {"error": f"{type(ex).__name__}: {ex}"}
+    try:
+        if (world / "mesh.npz").is_file():
+            from ..navigation.navgrid import build_navgrid, load_world_mesh
+            g = build_navgrid(*load_world_mesh(world))
+            export.mkdir(exist_ok=True)
+            g.save(export / "navgrid.json")
+            rep["navigation"] = {"file": "export/navgrid.json", **g.stats()}
+        else:
+            rep["navigation"] = {"skipped": "no world/mesh.npz"}
+    except Exception as ex:
+        rep["navigation"] = {"error": f"{type(ex).__name__}: {ex}"}
+    try:
+        if (world / "world.json").is_file():
+            from ..bundle import pack_world
+            m = pack_world(world, out / "world.orbisworld")
+            rep["bundle"] = {"file": "world.orbisworld", "bytes": (out / "world.orbisworld").stat().st_size,
+                             "files": len(m["files"])}
+        else:
+            rep["bundle"] = {"skipped": "no world/world.json"}
+    except Exception as ex:
+        rep["bundle"] = {"error": f"{type(ex).__name__}: {ex}"}
+    return rep
 
 
 def _read_report(path: Path) -> dict:

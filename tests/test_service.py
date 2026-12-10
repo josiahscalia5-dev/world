@@ -11,6 +11,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from orbis.service import JobStore, ValidationError, Worker, build_command, validate_request
@@ -218,3 +219,27 @@ def test_api_image_upload_reaches_the_job_folder(api, tmp_path):
     assert (tmp_path / "jobs" / job["id"] / "input" / "hall.png").read_bytes() == png
     req = json.loads((tmp_path / "jobs" / job["id"] / "request.json").read_text())
     assert req["params"] == {"prompt": "a hall", "input": "hall.png"}
+
+
+def test_postprocess_adds_lighting_navigation_and_bundle(tmp_path):
+    """A finished job that has a panorama, GLB and saved world gets lighting, a navgrid and a bundle."""
+    from PIL import Image
+
+    from orbis.service.worker import postprocess_job
+    from test_lighting import pano_from_radiance, sunny, tiny_glb
+    from test_navigation import room
+
+    out = tmp_path / "world"
+    (out / "export").mkdir(parents=True)
+    (out / "world").mkdir()
+    Image.fromarray(pano_from_radiance(sunny((0.2, 0.9, 0.3)))).save(out / "export" / "panorama.png")
+    tiny_glb(out / "export" / "world.glb")
+    v, f = room()
+    np.savez(out / "world" / "mesh.npz", verts=v.astype(np.float32), faces=f)
+    (out / "world" / "world.json").write_text(json.dumps({"meta": {"prompt": "room"}, "views": []}))
+    rep = postprocess_job(out)
+    assert rep["lighting"]["key_kind"] == "sun" and (out / "export" / "world_lit.glb").is_file()
+    assert rep["navigation"]["main_region_area_m2"] > 10 and (out / "export" / "navgrid.json").is_file()
+    assert rep["bundle"]["files"] >= 5 and (out / "world.orbisworld").is_file()
+    # nothing there: every step is skipped, none raises
+    assert all("skipped" in v for v in postprocess_job(tmp_path / "empty").values())

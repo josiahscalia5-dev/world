@@ -22,6 +22,8 @@ def main(argv=None) -> int:
     ap.add_argument("--config", default=None, help="Orbis YAML config passed to every job")
     ap.add_argument("--timeout", type=float, default=None, help="stop a job after this many seconds")
     ap.add_argument("--max-upload-mb", type=int, default=200)
+    ap.add_argument("--no-postprocess", action="store_true",
+                    help="skip lighting, navigation grid and bundle after each successful job")
     a = ap.parse_args(argv)
 
     token = os.environ.get("ORBIS_API_TOKEN") or None
@@ -33,7 +35,8 @@ def main(argv=None) -> int:
     n = store.recover()
     if n:
         print(f"[service] {n} job(s) were left unfinished by the last run and are marked interrupted/failed")
-    worker = Worker(store, data / "jobs", concurrency=a.concurrency, config=a.config, timeout_s=a.timeout)
+    worker = Worker(store, data / "jobs", concurrency=a.concurrency, config=a.config, timeout_s=a.timeout,
+                    postprocess=not a.no_postprocess)
     svc = OrbisService(store, worker, token=token, max_upload_bytes=a.max_upload_mb * 1024 * 1024,
                        max_body_bytes=int(a.max_upload_mb * 1024 * 1024 * 1.4) + 65536)
     srv = svc.make_server(a.host, a.port)

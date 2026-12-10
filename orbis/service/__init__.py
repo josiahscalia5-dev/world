@@ -8,7 +8,7 @@ Standard library only (sqlite3, http.server, subprocess). Start with::
 
     python -m orbis.service --port 8700
 
-See ``docs/SERVICE.md`` for the API.
+See ``DUET_CHANGES.md`` (section 1) for the API.
 """
 
 from .store import JOB_STATES, JobStore
