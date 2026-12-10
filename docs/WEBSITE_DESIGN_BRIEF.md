@@ -292,17 +292,51 @@ This round is current. It replaces round 2 as the brief.
 |---|---|
 | Playwright: `design/tools/shoot.js` (playwright-core driving the installed Chrome) and the Playwright MCP plugin | Working. |
 | shadcn/ui MCP | Installed for this project only, at local scope in the user's Claude config, as `cmd /c npx -y shadcn@latest mcp`. Its health check is connected, and a real registry search returned 17 results. |
-| 21st.dev MCP | Configured with the official `npx @21st-dev/cli@latest init --client claude --write`, which writes `.mcp.json` (header `x-api-key: ${API_KEY_21ST}`). It needs the owner's API key from https://21st.dev/mcp, set as the environment variable `API_KEY_21ST`, and approval of the project server. Its docs say `get_component` and `generate` are paid on the free tier, so use them only with the owner's authorization. |
+| 21st.dev MCP | Connected on 2026-12-10. The owner pasted the key into a local pop-up, and it never passed through chat. 21st.dev accepted it, and it is saved in the private local-scope Claude config for this project (server `21st`, HTTP, header `x-api-key`). Claude's health check says Connected, and a free `search` call worked. The project `.mcp.json` placeholder was removed. `get_component` and AI generation are paid: use them only with the owner's authorization. The "21st" plugin is also enabled on the account; if it duplicates the server, keep one. |
 | Figma plugin and MCP | Offered as the official plugin card. The owner adds it and signs in with Figma. Not usable until then. |
 | Frontend Design | Its guidance is applied from the copy installed with the owner's other Claude account. The plugin is offered for this account. |
 | Taste Skill, Impeccable, UI/UX Pro Max | Not in the plugin directory and not installed. They are community projects on GitHub, and are installed only on the owner's yes. |
 | Mobbin | In the plugin directory, but not set up or accessible. |
 | Claude Design | It now lives in Claude as the "Design" artifact type. |
 
+## 7. Round 4 (session 5): a brand-new homepage on the InVideo reference's structure
+
+This round runs alongside round 3; it does not replace it. Message 7 asks for a completely new homepage project. Its
+structure follows the InVideo "AI video generator" homepage: a top navigation header; a centered hero with an
+integrated prompt box; alternating feature rows; "ways to create" cards; use cases; how-to steps; a technology
+section; discovery; an FAQ; a footer.
+
+- **Separate in every way:**
+  - folder `design/homepage-concepts/round-4/`;
+  - preview route http://localhost:8765/round-4/index.html;
+  - brief `round-4/BRIEF.md`;
+  - direction note `round-4/DIRECTION.md`, written by its art director;
+  - screenshots in `deliverables/shots/round-4/`.
+- **It must share nothing visual with rounds 1–3** (the brief lists what is off limits). Real Orbis output pictures
+  may be reused as evidence, presented in a new way.
+- **Stages:**
+  1. the direction;
+  2. **only** the navigation header, the hero and the prompt box, then stop for approval;
+  3. feature and creative-control sections, then stop;
+  4. the remaining sections, with previews at checkpoints;
+  5. inspection and refinement, then final desktop, tablet and phone previews.
+
+  No merge or deploy without the owner's final approval.
+- **Owner decision (Message 8, 2026-12-10):** "both going, but I like to see the NVIDIA style homepage. That's what I'm mostly focusing on. But you can make it a dark background if you choose to, if you think it looks best."
+  - "NVIDIA style" means this InVideo-style homepage.
+  - Both rounds continue, and round 4 is the owner's main focus.
+  - Round 4 may use a dark background if it looks best; rounds 1–3 keep the no-dark rule.
+  - The reference is saved at `deliverables/reference/invideo-home.webp`.
+- **Status:** the first art director run (`wf_6ba4d65b-371`) was stopped by Anthropic's safeguards
+  (`reasoning_extraction`) before it built anything.
+  - The likely cause was in the brief: it asked the designer to write out the candidate directions it weighed and
+    why it chose one. Future briefs ask only for the chosen direction's spec.
+  - As the safeguard guidance advises, round 4 continues in a new session, from `round-4/BRIEF.md`.
+
 ## Appendix: the owner's website messages, word for word
 
-Messages 1–4 were sent during session 3, and Messages 5 and 6 during sessions 4 and 5, in this order. Messages 5
-and 6 are the current brief. Where they differ from earlier messages, they win; the earlier rules still hold where
+Messages 1–4 were sent during session 3, and Messages 5–7 during sessions 4 and 5, in this order. Messages 5
+and 6 are the current brief for round 3, and Message 7 for round 4. Where they differ from earlier messages, they win; the earlier rules still hold where
 they do not conflict (for example, no dark, brown or gray backgrounds).
 
 ### Message 1: Computer Use request (2026-12-10T13:43:58.285Z UTC)
@@ -775,3 +809,174 @@ they do not conflict (for example, no dark, brown or gray backgrounds).
 > Begin by verifying the design tools and preparing the first visual concepts. Do not build the entire homepage immediately.
 >
 > [Image: the same Higgsfield "Supercomputer" reference]
+
+### Message 7: "Brand-new world-class homepage design directive", InVideo reference (session 5, 2026-12-10; the round-4 brief)
+
+> ORBIS — BRAND-NEW WORLD-CLASS HOMEPAGE DESIGN DIRECTIVE
+> 1. Mandatory brand-new design
+> I want you to create a completely new, independently designed homepage for Orbis, inspired by my attached InVideo AI Video Generator homepage reference.
+> This is a BRAND-NEW DESIGN PROJECT.
+> Do not copy, transfer, recycle, repurpose or transplant any of the visual designs, layouts, backgrounds, artwork, styling or distinctive components from the previous Orbis homepages you have already built or are currently building.
+> Do not modify an old homepage and present it as a new one.
+> Each homepage concept must have its own original personality, creative direction, visual identity and professional design.
+> Preserve all previous homepage designs separately. You may reuse necessary functional infrastructure, but the visual design must be completely new.
+> 2. Study the entire uploaded reference
+> Carefully examine my attached InVideo homepage screenshot from the very top to the very bottom.
+> I particularly admire its:
+>
+> * Clean and professionally organized navigation header.
+> * Beautiful homepage hero.
+> * Integrated AI generation prompt box.
+> * Professional presentation of features.
+> * Alternating visual and written content sections.
+> * Beautifully organized creative possibilities.
+> * Consistent spacing and proportions.
+> * Natural flow between homepage sections.
+> * Sophisticated visual storytelling.
+> * Clean presentation throughout the entire page.
+>
+> I want my Orbis homepage to have a very similar level of cleanliness, structural organization, professional quality and visual appeal.
+> Maintain a reasonably close resemblance to the reference's overall structural flow without directly copying its distinctive visual identity, branding, artwork, wording or business features.
+> Adapt everything specifically to Orbis.
+> 3. Independent artistic and professional judgment
+> I want YOU to decide what this homepage should look like.
+> I want your own professional opinion, artistic judgment, creativity, imagination and design expertise.
+> Act as an exceptionally talented, world-class creative director, senior UI/UX specialist, brand designer and professional frontend development engineer.
+> Independently determine what you genuinely believe would make Orbis an outstanding, memorable and visually remarkable platform.
+> You have creative freedom over the colors, backgrounds, typography, graphics, artwork, animations, branding and overall artistic direction.
+> I want the homepage to feel:
+>
+> * Exceptionally luxurious and premium.
+> * Beautiful, creative and imaginative.
+> * Modern and sophisticated.
+> * Cheerful, friendly and welcoming.
+> * Exciting and immersive.
+> * Extremely clean and organized.
+> * Visually attractive and appealing.
+> * Rich-looking and professionally polished.
+> * Original and memorable.
+> * Spacious, balanced and uncluttered.
+>
+> Ensure everything blends beautifully together, including the backgrounds, images, typography, colors, visual effects and individual website components.
+> Nothing should look randomly positioned, messy, excessively stretched, overcrowded or generically AI-generated.
+> 4. Complete homepage content and structure
+> Use the uploaded InVideo homepage's overall content sequence as inspiration, but independently adapt it to Orbis's 3D world-generation platform.
+> A. Professional navigation header
+> Create a sophisticated, clean navigation header with original Orbis branding, account access and relevant navigation destinations.
+> Determine the most appropriate navigation categories based on Orbis's actual platform and capabilities.
+> B. Impressive homepage hero
+> Create a remarkable and visually engaging hero section that immediately communicates the purpose and possibilities of Orbis.
+> Include an attractive, professionally designed generation prompt box where users can describe the 3D world they want to create and upload supported reference materials.
+> The hero and generation prompt box must feel naturally integrated, clean and appropriately proportioned, similar to the professional structural balance of my reference.
+> C. AI world generation and creative control
+> Create professionally designed visual sections demonstrating Orbis's world-generation capabilities and creative possibilities.
+> Consider relevant capabilities such as:
+>
+> * Text-to-3D World.
+> * Image-to-3D World.
+> * Video-to-3D World.
+> * Immersive world exploration.
+> * Environment reconstruction.
+> * AI world editing.
+> * World expansion.
+> * 3D environment customization.
+> * Game-ready exports.
+>
+> Use the alternating visual-and-text presentation style of the reference as structural inspiration while independently determining the artistic execution.
+> D. Different ways to create 3D worlds
+> Create a beautifully organized section explaining the different supported methods users can use to generate their worlds.
+> Make this section visually attractive, informative and exceptionally easy to understand.
+> E. Creative possibilities and real-world applications
+> Showcase the possibilities of Orbis for relevant audiences, including game developers, filmmakers, designers, architects, independent creators and other potential users.
+> Independently determine which use cases would be most compelling and appropriate for our platform.
+> F. How to create a 3D world
+> Create a polished, professionally organized section explaining how users can use Orbis.
+> Make the process feel approachable, exciting and easy to understand.
+> G. Technology and platform capabilities
+> Where appropriate, showcase Orbis's underlying technologies, supported capabilities and export possibilities.
+> Do not invent AI models, partnerships, integrations or capabilities that do not exist.
+> Clearly distinguish working, experimental and upcoming functionality.
+> H. Discover and explore
+> Create attractive discovery sections where appropriate, including featured worlds, community-created worlds, trending environments, creative templates, world categories and educational resources.
+> Clearly label demonstration content. Do not fabricate real community activity or customer testimonials.
+> I. Additional content and professional footer
+> Independently determine the most appropriate additional sections, frequently asked questions, resources, calls to action and footer content.
+> I want a complete, professionally designed homepage from beginning to end, not just an attractive hero section.
+> 5. Enable the strongest professional design tools
+> Inspect your existing plugins, skills, agents and connectors.
+> Install, enable, configure and verify the following tools where supported:
+>
+> * Claude Design.
+> * Frontend Design.
+> * Taste Skill.
+> * Impeccable.
+> * UI/UX Pro Max.
+> * Playwright.
+> * 21st.dev MCP.
+> * Figma Plugin and MCP.
+> * shadcn/ui MCP.
+> * Mobbin, if already accessible.
+> * Any additional professional design tools that you genuinely believe would improve the result.
+>
+> Configuration resources:
+> 21st.dev:
+> https://docs.21st.dev/mcp
+> Figma:
+> https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/
+> shadcn/ui:
+> https://ui.shadcn.com/docs/mcp
+> Follow the latest official installation instructions.
+> Do not reinstall tools that are already functioning. Verify connections and permissions.
+> Use these tools intelligently and selectively to achieve the strongest possible design quality.
+> You may use specialized creative agents, professional design review agents and visual testing agents where beneficial.
+> 6. Mandatory live previews and visual approval checkpoints
+> Enable Claude Code's Browser Preview and automatic visual verification where supported.
+> Keep the local website preview accessible while developing the homepage.
+> I want to see actual rendered visual progress, not simply written descriptions of what you intend to build.
+> Stage 1 — Independent creative direction
+> Study the reference and establish an entirely original artistic direction for this new Orbis homepage.
+> Stage 2 — Navigation and hero preview
+> Build ONLY the navigation header, homepage hero and generation prompt box.
+> Show me the actual rendered website.
+> STOP and wait for my approval.
+> Stage 3 — Initial feature sections
+> After approval, build the initial feature and creative-control sections.
+> Show me the updated website preview.
+> STOP and wait for my approval.
+> Stage 4 — Remaining homepage sections
+> After approval, gradually develop the remaining homepage sections, including creative possibilities, use cases, educational content, discovery sections and footer.
+> Continue providing visual previews at meaningful development checkpoints.
+> Stage 5 — Professional inspection and refinement
+> Critically inspect the entire homepage using your strongest professional design and browser inspection tools.
+> Review every section for visual consistency, spacing, proportions, responsiveness, typography, attractiveness and overall professional quality.
+> Correct any visual imperfections before presenting the final desktop, tablet and mobile previews.
+> Do not merge or deploy the new homepage without my final approval.
+> 7. Intelligent credit usage
+> I am willing to use my existing Claude usage allowance to achieve exceptional design quality.
+> However, I do not want to waste credits developing an entire homepage based on a design that I do not like.
+> If I reject a design, stop expanding it immediately and address my feedback.
+> Do not interpret silence as approval.
+> Spend credits wisely on approved creative directions, meaningful visual improvements and professional refinement.
+> 8. Preserve all existing Orbis development
+> Continue within my existing local GitHub project.
+>
+> * Keep this new homepage completely separate from previous homepage designs.
+> * Provide a separate preview route or isolated development branch for this concept.
+> * Preserve all existing homepage concepts.
+> * Preserve all existing AI engine functionality and architecture.
+> * Do not interrupt or overwrite other homepage development work.
+> * Maintain my existing automatic saving and handoff updates every five minutes.
+> * Do not repeatedly ask me for permission to perform routine autosaves.
+> * Record all progress, design decisions and approval checkpoints in my existing handoff documents.
+> * Use commercially permitted assets and technologies.
+> * Do not purchase external subscriptions, services or credits without my authorization.
+>
+> 9. Ultimate creative objective
+> I want this homepage to look like it was created by one of the world's finest professional website design agencies.
+> I want users to immediately feel impressed, welcomed, inspired and excited to explore what Orbis can do.
+> Use your strongest independent creativity, professional design opinion, artistic judgment and available design technology.
+> I want something remarkable, beautiful, original and exceptionally polished — not another recycled Orbis homepage.
+> Begin by studying my uploaded InVideo reference, verifying your design tools and creating the first completely original navigation and homepage hero preview.
+> Do not build the entire homepage before receiving my visual approval.
+>
+> [Image: a full-page screenshot of the InVideo "AI video generator" homepage (dark), sent in chat; not saved as a file]

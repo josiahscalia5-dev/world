@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbis: concept "Paperweights", stage 1 (upper homepage)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Concept "Paperweights": every Orbis world is a glass orb on a sunlit pearl desk.
+   Palette from the worlds themselves: bakery rose, parlor mint, lagoon, greenhouse ink. */
+:root{
+  --pearl:#F6F2F1;      /* page ground: pearl with its rose overtone */
+  --lustre:#FCFBF8;     /* the lit desk */
+  --mint:#E3F0E9;       /* parlor mint: desk floor, highlighted pill */
+  --mint-2:#D3E9DE;
+  --rose:#F8DFE4;       /* bakery rose: Preview tags */
+  --rose-ink:#8A2E44;
+  --lagoon:#0D6E6A;     /* primary action, focus */
+  --lagoon-2:#0A5A56;
+  --ink:#14302A;        /* greenhouse ink: text */
+  --ink-2:#4E625C;      /* secondary text */
+  --line:rgba(20,48,42,.11);
+  --line-2:rgba(20,48,42,.18);
+  --wash:rgba(20,48,42,.055);
+  --sb:224px;
+  --core:660px;
+  --font:"Jost","Futura","Century Gothic","Avenir Next",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
+body{margin:0;background:var(--pearl);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45;
+  -webkit-font-smoothing:antialiased;overflow-x:clip}
+img{display:block;max-width:none}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+ul{list-style:none;margin:0;padding:0}
+svg{flex:none}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--lagoon);outline-offset:2px}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--ink);color:#fff;padding:10px 14px;border-radius:12px;font-weight:500}
+.skip:focus{top:12px}
+
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ic-s{width:16px;height:16px}
+
+.tag{display:inline-flex;align-items:center;font-size:13px;line-height:1;font-weight:500;padding:4px 7px 4px;border-radius:999px;white-space:nowrap;letter-spacing:.005em}
+.tag-rose{background:var(--rose);color:var(--rose-ink)}
+.tag-quiet{background:var(--wash);color:var(--ink-2)}
+
+/* ---------- App frame ---------- */
+.app{display:grid;grid-template-columns:var(--sb) minmax(0,1fr);min-height:100vh}
+main{min-width:0}
+
+/* ---------- Sidebar ---------- */
+.sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:14px 12px 16px;background:var(--pearl);z-index:30}
+.brand-row{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 4px 0 8px}
+.brand{display:inline-flex;align-items:center;gap:9px;font-weight:600;font-size:20px;letter-spacing:.01em;border-radius:10px}
+.brand .mark{width:26px;height:26px}
+.icon-btn{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;border:0;background:none;color:var(--ink-2)}
+.icon-btn:hover{background:var(--wash);color:var(--ink)}
+.drawer-close{display:none}
+
+.nav{margin-top:14px;display:flex;flex-direction:column;min-height:0;flex:1}
+.nav-new{display:flex;align-items:center;gap:11px;height:44px;padding:0 12px 0 9px;border-radius:14px;background:#fff;border:1px solid var(--line);
+  font-weight:500;font-size:15px;box-shadow:0 1px 2px rgba(20,48,42,.05)}
+.nav-new:hover{border-color:var(--line-2)}
+.nav-new .plus{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--lagoon);color:#fff}
+.nav-new .plus .ic{width:14px;height:14px;stroke-width:2}
+.nav-list{margin-top:10px;display:flex;flex-direction:column;gap:2px}
+.nav-list a{display:flex;align-items:center;gap:12px;height:42px;padding:0 10px 0 13px;border-radius:12px;font-size:15px;font-weight:500;color:var(--ink)}
+.nav-list a .ic{color:var(--ink-2)}
+.nav-list a:hover{background:var(--wash)}
+.nav-list a .tag{margin-left:auto}
+
+.group{margin-top:22px}
+.group-label{display:flex;align-items:center;gap:8px;padding:0 10px 0 13px;height:28px;font-size:13px;font-weight:500;color:var(--ink-2)}
+.group-label .tag{margin-left:auto}
+.recent{margin-top:4px;display:flex;flex-direction:column;gap:2px}
+.recent a{display:flex;align-items:center;gap:11px;height:38px;padding:0 10px 0 11px;border-radius:12px;font-size:14px;color:var(--ink)}
+.recent a:hover{background:var(--wash)}
+.mini-orb{position:relative;width:22px;height:22px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 1px rgba(20,48,42,.08),0 1px 2px rgba(20,48,42,.18)}
+.mini-orb img{width:100%;height:100%;object-fit:cover}
+.mini-orb::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.55),rgba(255,255,255,0) 38%),radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 55%,rgba(14,36,31,.35) 100%)}
+
+.sb-foot{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:16px}
+.pill-hi{display:flex;align-items:center;gap:10px;height:42px;padding:0 14px 0 12px;border-radius:999px;background:var(--mint);color:var(--ink);font-size:14px;font-weight:500;
+  box-shadow:inset 0 0 0 1px rgba(13,110,106,.14)}
+.pill-hi .ic{color:var(--lagoon)}
+.pill-hi:hover{background:var(--mint-2)}
+.signin-row{display:flex;align-items:center;gap:11px;height:44px;padding:0 10px 0 11px;border-radius:12px;font-size:15px;font-weight:500}
+.signin-row:hover{background:var(--wash)}
+.signin-row .avatar{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px dashed rgba(20,48,42,.3);color:var(--ink-2)}
+.signin-row .avatar .ic{width:14px;height:14px}
+.concept-note{margin:2px 0 0;padding:0 11px;font-size:13px;color:var(--ink-2)}
+
+/* Collapsed sidebar on desktop: an icon rail */
+@media (min-width:1024px){
+  .app.sb-collapsed{--sb:76px}
+  .sb-collapsed .sidebar{padding:14px 10px 16px}
+  .sb-collapsed .brand-row{flex-direction:column;justify-content:flex-start;height:auto;gap:8px;padding:4px 0 0}
+  .sb-collapsed .brand span,.sb-collapsed .group,.sb-collapsed .concept-note,.sb-collapsed .nav .tag{display:none}
+  .sb-collapsed .nav-new,.sb-collapsed .nav-list a,.sb-collapsed .pill-hi,.sb-collapsed .signin-row{font-size:0;gap:0;justify-content:center;padding:0}
+  .sb-collapsed .pill-hi{border-radius:14px}
+}
+
+/* ---------- Top bar and drawer scrim (below 1024 only) ---------- */
+.topbar,.scrim{display:none}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;border-radius:0 0 32px 32px;overflow:hidden;isolation:isolate;
+  background:
+    radial-gradient(90% 75% at 8% -6%,rgba(255,254,249,1) 0%,rgba(255,254,249,.75) 30%,rgba(255,254,249,0) 62%),
+    linear-gradient(180deg,#FBFAF7 0%,#F6F7F3 48%,#EAF3EE 82%,#E3F0E9 100%);
+  box-shadow:inset 0 0 0 1px rgba(20,48,42,.04)}
+.utility{position:absolute;top:16px;right:20px;z-index:4;display:flex;gap:8px}
+.u-pill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 12px;border-radius:999px;background:rgba(255,255,255,.72);
+  border:1px solid var(--line);font-size:14px;font-weight:500;color:var(--ink)}
+.u-pill:hover{background:#fff}
+.u-pill .dot{width:8px;height:8px;border-radius:50%;background:#2E9C7E;box-shadow:0 0 0 3px rgba(46,156,126,.16)}
+.u-pill .ic{color:var(--ink-2)}
+
+.hero-core{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px;pointer-events:none}
+.hero-core>*{pointer-events:auto}
+.hero-orb{position:relative;display:block;width:48px;height:48px}
+.hero-orb::before{content:"";position:absolute;left:20px;top:36px;width:44px;height:16px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(20,48,42,.28),rgba(20,48,42,0));transform:rotate(20deg);filter:blur(2px)}
+.hero-mark{position:relative;display:block;width:48px;height:48px}
+.hero h1{margin:20px 0 0;font-weight:500;font-size:40px;line-height:1.1;letter-spacing:-.018em;color:var(--ink);max-width:22ch;text-wrap:balance}
+
+/* Composer */
+.composer{position:relative;width:100%;max-width:612px;margin-top:28px;background:#fff;border-radius:22px;text-align:left;
+  border:1px solid rgba(20,48,42,.10);
+  box-shadow:0 1px 2px rgba(20,48,42,.05),0 14px 34px -14px rgba(20,48,42,.22),0 34px 70px -40px rgba(13,110,106,.28)}
+.composer:focus-within{border-color:rgba(13,110,106,.38)}
+.composer textarea{display:block;width:100%;height:66px;resize:none;border:0;background:none;padding:15px 20px 0;font-size:17px;line-height:1.45;color:var(--ink);border-radius:22px 22px 0 0}
+.composer textarea::placeholder{color:#5F716B;opacity:1}
+.composer textarea:focus-visible{outline:none}
+.c-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px 10px}
+.c-left,.c-right{display:flex;align-items:center;gap:6px}
+.round-btn{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.round-btn:hover{background:var(--pearl)}
+.seg{display:flex;align-items:center;gap:2px;margin:0;padding:3px;border:0;border-radius:999px;background:#F1EEEC;min-width:0}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.seg label{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:999px;font-size:14px;font-weight:500;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.seg label:hover{color:var(--ink)}
+.seg input:checked+label{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(20,48,42,.12),0 0 0 1px rgba(20,48,42,.06)}
+.seg input:focus-visible+label{outline:2px solid var(--lagoon);outline-offset:1px}
+.seg .tag{padding:3px 6px}
+.picker{position:relative}
+.picker-btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 10px 0 13px;border-radius:999px;border:0;background:none;font-size:14px;font-weight:500;color:var(--ink);white-space:nowrap}
+.picker-btn:hover,.picker-btn[aria-expanded="true"]{background:var(--wash)}
+.picker-btn .ic{color:var(--ink-2)}
+.picker-btn .ic-r{width:14px;height:14px}
+.picker-btn .tag{display:none;padding:3px 6px}
+.picker-btn.is-preview .tag{display:inline-flex}
+.menu{position:absolute;right:0;top:calc(100% + 8px);z-index:10;min-width:232px;padding:6px;border-radius:16px;background:#fff;border:1px solid var(--line);
+  box-shadow:0 2px 4px rgba(20,48,42,.06),0 18px 40px -14px rgba(20,48,42,.28)}
+.menu[hidden]{display:none}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;height:42px;padding:0 12px;border:0;border-radius:11px;background:none;font-size:15px;font-weight:500;color:var(--ink);text-align:left}
+.menu button:hover,.menu button:focus-visible{background:var(--wash);outline:none}
+.menu button .ic{color:var(--lagoon);visibility:hidden}
+.menu button[aria-checked="true"] .ic{visibility:visible}
+.menu .tag{margin-left:auto}
+.menu .note{margin-left:auto;font-size:13px;font-weight:400;color:var(--ink-2)}
+.generate{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 17px 0 13px;border:0;border-radius:999px;background:var(--lagoon);color:#fff;font-size:15px;font-weight:600;letter-spacing:.01em;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(10,90,86,.3),0 6px 14px -6px rgba(10,90,86,.55)}
+.generate:hover{background:var(--lagoon-2)}
+.gen-ic{width:18px;height:18px}
+.gen-tip{position:absolute;right:8px;top:calc(100% + 8px);z-index:5;margin:0;padding:8px 12px;border-radius:12px;background:var(--ink);color:#fff;font-size:13px;line-height:1.3;
+  opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .2s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 20px -8px rgba(20,48,42,.4)}
+.composer.tip .gen-tip{opacity:1;transform:none}
+
+/* Chips */
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 13px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.66);
+  font-size:15px;font-weight:500;color:var(--ink);white-space:nowrap}
+.chip .ic{color:var(--ink-2)}
+.chip:hover{background:#fff;border-color:var(--line-2)}
+
+.legend{position:relative;z-index:3;display:flex;gap:10px;align-items:flex-start;margin:0;font-size:13px;line-height:1.45;color:var(--ink-2)}
+.legend .lg-orb{flex:none;width:14px;height:14px;margin-top:2px;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#fff 0,#F7C9D2 35%,#9FD9C4 75%,#5FA79B 100%);box-shadow:0 1px 2px rgba(20,48,42,.25)}
+
+/* ---------- Orbs ---------- */
+.scene{pointer-events:none}
+.orb{position:absolute;width:var(--d);height:var(--d);padding:0;border:0;background:none;border-radius:50%;pointer-events:auto;-webkit-tap-highlight-color:transparent;will-change:transform}
+/* Cast shadow on the desk (light from the upper left), with the caustic a glass sphere focuses into it */
+.orb-shadow{position:absolute;left:calc(var(--d)*.36);top:calc(var(--d)*.70);width:calc(var(--d)*1.02);height:calc(var(--d)*.42);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(20,48,42,.34),rgba(20,48,42,.17) 52%,rgba(20,48,42,0));
+  transform:rotate(22deg);filter:blur(calc(var(--d)*.028))}
+.orb-caustic{position:absolute;left:calc(var(--d)*.93);top:calc(var(--d)*.955);width:calc(var(--d)*.22);height:calc(var(--d)*.095);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,255,255,.9),var(--glow) 52%,rgba(255,255,255,0));transform:rotate(22deg);filter:blur(calc(var(--d)*.01));opacity:.72}
+.orb-body{position:absolute;inset:0;border-radius:50%;overflow:hidden;isolation:isolate;background:var(--tint);
+  box-shadow:0 0 0 1px rgba(20,48,42,.10),0 calc(var(--d)*.014) calc(var(--d)*.022) rgba(20,48,42,.30)}
+.orb-body img{position:absolute;left:-8%;top:-8%;width:116%;height:116%;object-fit:cover;object-position:var(--focus,50% 55%);will-change:transform}
+/* Glass: curvature falloff, a broad window sheen, a refracted rim opposite the light */
+.orb-glass{position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:
+    radial-gradient(58% 46% at 31% 22%,rgba(255,255,255,.30),rgba(255,255,255,0) 72%),
+    radial-gradient(circle at 44% 40%,rgba(12,32,28,0) 50%,rgba(12,32,28,.14) 72%,rgba(12,32,28,.44) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.30),
+    inset calc(var(--d)*-.05) calc(var(--d)*-.07) calc(var(--d)*.085) calc(var(--d)*-.055) rgba(255,255,255,.85),
+    inset calc(var(--d)*.02) calc(var(--d)*.03) calc(var(--d)*.06) calc(var(--d)*-.03) rgba(255,255,255,.22)}
+/* the window the sun comes through, reflected: two panes */
+.orb-glass::before{content:"";position:absolute;left:17%;top:15%;width:17%;height:9.5%;border-radius:50% 50% 40% 40%/60% 60% 40% 40%;
+  background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0));transform:rotate(-38deg);opacity:.42;filter:blur(calc(var(--d)*.0035));
+  -webkit-mask:linear-gradient(90deg,#000 46%,transparent 46% 54%,#000 54%);mask:linear-gradient(90deg,#000 46%,transparent 46% 54%,#000 54%)}
+/* far orbs sit back in the light: a pearl haze */
+.orb.far .orb-body::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(251,250,247,.18);pointer-events:none}
+.orb.far .orb-shadow{opacity:.75}
+.orb-label{position:absolute;left:-20px;right:calc(var(--d)*.18 - 20px);top:calc(100% + 12px);font-size:13px;font-weight:500;color:var(--ink-2);white-space:nowrap;text-align:center}
+.orb:hover .orb-label,.orb:focus-visible .orb-label{color:var(--ink)}
+.orb:focus-visible{outline-offset:4px}
+
+/* ---------- Stage note ---------- */
+.stage-note{margin:0;padding:18px 24px 20px;text-align:center;font-size:14px;color:var(--ink-2)}
+
+/* ---------- Wide desktop: orbs in two wings around the core ---------- */
+@media (min-width:1200px){
+  .hero{height:max(660px,calc(100vh - 58px));container-type:size;display:flex;flex-direction:column;justify-content:center}
+  .hero-core{padding:40px 24px 70px}
+  .hero h1{max-width:none;font-size:clamp(36px,2.8vw,40px)}
+  .scene{position:absolute;inset:0;z-index:1}
+  .orb{
+    --W:calc((100cqw - var(--core)) / 2);
+    --d:min(calc(var(--W) * var(--k)),calc(100cqh * var(--kh)),var(--cap));
+    left:calc(var(--side) * (100cqw - var(--W)) + var(--W) * var(--x) - var(--d) / 2);
+    top:calc(100cqh * var(--y) - var(--d) / 2)}
+  .legend{position:absolute;left:32px;bottom:28px;max-width:290px}
+}
+
+/* ---------- 1024 to 1199: sidebar, orbs as a still life above the headline ---------- */
+@media (max-width:1199.98px){
+  .hero{display:flex;flex-direction:column;justify-content:center;padding:28px 24px 30px;min-height:calc(100vh - 58px)}
+  .hero-core{padding:0}
+  .scene{position:relative;order:-1;width:100%;max-width:760px;height:372px;margin:0 auto 10px}
+  .orb{--d:var(--tbd);left:calc(var(--tbx) - var(--d) / 2);top:calc(var(--tby) - var(--d) / 2)}
+  .hero-orb{display:none}
+  .hero h1{margin-top:6px}
+  .legend{order:5;justify-content:center;max-width:440px;margin:22px auto 0;text-align:left}
+}
+
+/* ---------- Below 1024: top bar and drawer ---------- */
+@media (max-width:1023.98px){
+  .app{display:block}
+  .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;height:64px;padding:0 12px 0 18px;background:rgba(246,242,241,.92);
+    backdrop-filter:saturate(1.2) blur(10px);-webkit-backdrop-filter:saturate(1.2) blur(10px)}
+  .topbar .brand{font-size:20px}
+  .brand{min-height:44px}
+  .tb-right{display:flex;align-items:center;gap:6px}
+  .tb-signin{display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:15px;font-weight:500}
+  .menu-btn{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:0;background:none;color:var(--ink)}
+  .menu-btn:hover{background:var(--wash)}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;height:auto;width:min(320px,86vw);padding:12px 12px 18px;box-shadow:0 0 0 1px var(--line),24px 0 60px -30px rgba(20,48,42,.35);
+    transform:translateX(-104%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.7,.2,1),visibility 0s linear .28s;overflow-y:auto;z-index:60}
+  body.menu-open .sidebar{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.7,.2,1),visibility 0s}
+  .scrim{position:fixed;inset:0;z-index:50;background:rgba(20,48,42,.26);opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s linear .2s}
+  body.menu-open .scrim{opacity:1;visibility:visible;transition:opacity .2s}
+  .collapse{display:none}
+  .drawer-close{display:inline-grid;width:44px;height:44px;border-radius:50%}
+  .nav-list a,.recent a,.signin-row,.nav-new,.pill-hi{min-height:44px}
+  .utility{display:none}
+  .hero{border-radius:0 0 28px 28px;min-height:calc(100vh - 64px - 58px)}
+  .seg{padding:1px}
+  .seg label{height:44px}
+  .round-btn{width:46px;height:46px}
+  .picker-btn{height:44px}
+  .menu button{height:46px}
+  .generate{height:46px}
+  .chip{height:44px}
+}
+
+/* Tablet tuning */
+@media (min-width:600px) and (max-width:1023.98px){
+  .hero{padding:36px 32px 36px}
+}
+
+/* ---------- Phone ---------- */
+@media (max-width:599.98px){
+  .hero{padding:14px 16px 20px;justify-content:flex-start;min-height:calc(100vh - 64px - 72px)}
+  .scene{height:206px;margin-bottom:2px}
+  .orb{--d:var(--bd);left:calc(var(--bx) - var(--d) / 2);top:calc(var(--by) - var(--d) / 2)}
+  .orb-label{display:none}
+  .hero h1{font-size:31px;line-height:1.12;letter-spacing:-.02em;max-width:none}
+  .composer{margin-top:20px}
+  .composer textarea{height:92px;font-size:16px;padding:14px 16px 0}
+  .c-row{flex-wrap:wrap;row-gap:8px;padding:6px 8px 8px}
+  .c-left{width:100%;gap:6px}
+  .c-right{width:100%;justify-content:space-between}
+  .seg{flex:1}
+  .seg label{flex:1;justify-content:center;padding:0 8px}
+  .chips{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;margin:16px -16px 0;padding:0 16px 2px;scroll-padding:0 16px;scrollbar-width:none;width:calc(100% + 32px)}
+  .chips::-webkit-scrollbar{display:none}
+  .chips li{scroll-snap-align:start;flex:none}
+  .legend{margin-top:16px}
+  .stage-note{font-size:13px;padding:14px 20px 18px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#prompt">Skip to the prompt</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- The Orbis mark: an orb lit through a window, the same window every world orb reflects. -->
+    <symbol id="mark" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="21.6" fill="#0D6E6A"/>
+      <path d="M41.6 28.4A18.2 18.2 0 0 1 28.4 41.6" fill="none" stroke="#9FDCCB" stroke-width="2.2" stroke-linecap="round"/>
+      <g transform="rotate(-38 16.6 14.6)" fill="#FFFFFF">
+        <rect x="10.8" y="11.4" width="5.2" height="6.4" rx="2"/>
+        <rect x="17.2" y="11.4" width="5.2" height="6.4" rx="2"/>
+      </g>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4.2v11.6M4.2 10h11.6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.4"/><path d="M13.1 13.1 16.4 16.4"/></symbol>
+    <symbol id="i-explore" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M12.9 7.1 11.3 11.3 7.1 12.9 8.7 8.7Z"/></symbol>
+    <symbol id="i-templates" viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="5.4" height="5.4" rx="1.6"/><rect x="11.1" y="3.5" width="5.4" height="5.4" rx="1.6"/><rect x="3.5" y="11.1" width="5.4" height="5.4" rx="1.6"/><rect x="11.1" y="11.1" width="5.4" height="5.4" rx="1.6"/></symbol>
+    <symbol id="i-community" viewBox="0 0 20 20"><circle cx="7.6" cy="7.4" r="2.6"/><path d="M3 16.2c.3-2.6 2.2-4.2 4.6-4.2s4.3 1.6 4.6 4.2"/><circle cx="13.6" cy="7.9" r="2.1"/><path d="M13.4 12.1c2 .1 3.4 1.5 3.6 3.6"/></symbol>
+    <symbol id="i-worlds" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.8"/><path d="M3.6 11.6c2.6 1.7 10.2 1.7 12.8 0"/></symbol>
+    <symbol id="i-collapse" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="2.8"/><path d="M8.2 4v12"/></symbol>
+    <symbol id="i-close" viewBox="0 0 20 20"><path d="M5.5 5.5 14.5 14.5M14.5 5.5 5.5 14.5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 20 20"><path d="M3.8 7.2h12.4M3.8 12.8h12.4"/></symbol>
+    <symbol id="i-docs" viewBox="0 0 20 20"><path d="M3.8 4.6h4.4a1.9 1.9 0 0 1 1.8 1.9v9.4a1.6 1.6 0 0 0-1.6-1.5H3.8Z"/><path d="M16.2 4.6h-4.4A1.9 1.9 0 0 0 10 6.5v9.4a1.6 1.6 0 0 1 1.6-1.5h4.6Z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 20 20"><circle cx="10" cy="7.6" r="3"/><path d="M4.6 16.4c.7-2.6 2.8-4 5.4-4s4.7 1.4 5.4 4"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 20 20"><rect x="3" y="4.4" width="14" height="11.2" rx="2.4"/><circle cx="7.4" cy="8.4" r="1.3"/><path d="M3.6 14.2 7.6 10.6l2.8 2.4 2-1.7 4 3.4"/></symbol>
+    <symbol id="i-grow" viewBox="0 0 20 20"><path d="M4 8V4h4M16 8V4h-4M4 12v4h4M16 12v4h-4"/><circle cx="10" cy="10" r="2.2"/></symbol>
+    <symbol id="i-export" viewBox="0 0 20 20"><path d="M10 3.6v8.8M6.6 9.2 10 12.6l3.4-3.4"/><path d="M4 12.8v1.8a1.6 1.6 0 0 0 1.6 1.6h8.8a1.6 1.6 0 0 0 1.6-1.6v-1.8"/></symbol>
+    <symbol id="i-walk" viewBox="0 0 20 20"><circle cx="11.2" cy="4.2" r="1.6"/><path d="M9.6 7.4 8.4 11.6l2.6 2.2.8 3.4M8.4 11.6l-1.6 2.6-2 2.4M9.6 7.4l2.6 1.4 2 2.2M9.6 7.4 7.2 8.6 6 10.6"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 20 20"><path d="M6 8.2 10 12.2l4-4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 20 20"><path d="M4.8 10.4 8.4 14l6.8-7.6"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 20 20"><rect x="5.6" y="5.6" width="8.8" height="8.8" rx="1.8"/><path d="M8.2 3.4v2.2M11.8 3.4v2.2M8.2 14.4v2.2M11.8 14.4v2.2M3.4 8.2h2.2M3.4 11.8h2.2M14.4 8.2h2.2M14.4 11.8h2.2"/></symbol>
+  </defs>
+</svg>
+
+<div class="app" id="app">
+
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+    <div class="brand-row">
+      <a class="brand" href="#" aria-label="Orbis home"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg><span>Orbis</span></a>
+      <button class="icon-btn collapse" type="button" aria-label="Collapse sidebar" aria-controls="sidebar" aria-expanded="true"><svg class="ic" aria-hidden="true"><use href="#i-collapse"/></svg></button>
+      <button class="icon-btn drawer-close" type="button" aria-label="Close menu"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+
+    <nav class="nav" aria-label="Main">
+      <a class="nav-new" href="#prompt"><span class="plus"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></span>New world</a>
+      <ul class="nav-list">
+        <li><a href="#"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Search</a></li>
+        <li><a href="#" title="Featured and trending worlds"><svg class="ic" aria-hidden="true"><use href="#i-explore"/></svg>Explore</a></li>
+        <li><a href="#"><svg class="ic" aria-hidden="true"><use href="#i-templates"/></svg>Templates</a></li>
+        <li><a href="#"><svg class="ic" aria-hidden="true"><use href="#i-community"/></svg>Community<span class="tag tag-quiet">Soon</span></a></li>
+        <li><a href="#"><svg class="ic" aria-hidden="true"><use href="#i-worlds"/></svg>My worlds</a></li>
+      </ul>
+
+      <div class="group">
+        <div class="group-label" id="recent-label">Recent worlds<span class="tag tag-quiet">Examples</span></div>
+        <ul class="recent" aria-labelledby="recent-label">
+          <li><a href="#"><span class="mini-orb"><img src="media/ice-cream-s21.jpg" alt="" style="object-position:45% 60%"></span>Ice cream parlor</a></li>
+          <li><a href="#"><span class="mini-orb"><img src="media/bakery-s7.jpg" alt="" style="object-position:55% 50%"></span>Pink bakery</a></li>
+          <li><a href="#"><span class="mini-orb"><img src="media/greenhouse-cafe-s7.jpg" alt="" style="object-position:50% 60%"></span>Greenhouse café</a></li>
+        </ul>
+      </div>
+
+      <div class="sb-foot">
+        <a class="pill-hi" href="#"><svg class="ic" aria-hidden="true"><use href="#i-cpu"/></svg>Runs on ordinary CPUs</a>
+        <a class="signin-row" href="#"><span class="avatar"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></span>Sign in</a>
+        <p class="concept-note">Concept mock-up</p>
+      </div>
+    </nav>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main id="main">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Orbis home"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg><span>Orbis</span></a>
+      <div class="tb-right">
+        <a class="tb-signin" href="#">Sign in</a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
+      </div>
+    </header>
+
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="utility">
+        <a class="u-pill" href="#"><span class="dot" aria-hidden="true"></span>What works today</a>
+        <a class="u-pill" href="#"><svg class="ic ic-s" aria-hidden="true"><use href="#i-docs"/></svg>Docs</a>
+      </div>
+
+      <div class="hero-core">
+        <span class="hero-orb" aria-hidden="true"><svg class="hero-mark"><use href="#mark"/></svg></span>
+        <h1 id="hero-title">Which world would you like to stand in?</h1>
+
+        <form class="composer" id="composer" action="#" novalidate>
+          <label class="sr-only" for="prompt">Describe a world</label>
+          <textarea id="prompt" name="prompt" rows="2" placeholder="A pastel retro ice cream parlor with pink and mint counters, a checkered floor and big windows"></textarea>
+          <div class="c-row">
+            <div class="c-left">
+              <button type="button" class="round-btn" aria-label="Add a photo or video"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button>
+              <fieldset class="seg">
+                <legend class="sr-only">Start from</legend>
+                <input type="radio" name="mode" id="m-text" value="text" checked><label for="m-text">Text</label>
+                <input type="radio" name="mode" id="m-photo" value="photo"><label for="m-photo">Photo</label>
+                <input type="radio" name="mode" id="m-video" value="video"><label for="m-video">Video <span class="tag tag-rose">Preview</span></label>
+              </fieldset>
+            </div>
+            <div class="c-right">
+              <div class="picker">
+                <button type="button" class="picker-btn" id="scene-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="scene-menu">
+                  <span class="sr-only">Scene type: </span><span id="scene-val">Interior</span><span class="tag tag-rose">Preview</span><svg class="ic ic-r" aria-hidden="true"><use href="#i-chev"/></svg>
+                </button>
+                <div class="menu" id="scene-menu" role="menu" aria-labelledby="scene-btn" hidden>
+                  <button type="button" role="menuitemradio" aria-checked="true" data-value="Interior"><svg class="ic ic-s" aria-hidden="true"><use href="#i-check"/></svg>Interior<span class="note">Available</span></button>
+                  <button type="button" role="menuitemradio" aria-checked="false" data-value="Outdoor"><svg class="ic ic-s" aria-hidden="true"><use href="#i-check"/></svg>Outdoor<span class="tag tag-rose">Preview</span></button>
+                </div>
+                <input type="hidden" name="scene" id="scene-input" value="Interior">
+              </div>
+              <button type="submit" class="generate"><svg class="gen-ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.4" fill="#fff"/><g transform="rotate(-38 7.6 7.4)" fill="#0D6E6A"><rect x="4.7" y="5.7" width="2.5" height="3.1" rx="1"/><rect x="7.8" y="5.7" width="2.5" height="3.1" rx="1"/></g></svg>Generate</button>
+            </div>
+          </div>
+          <p class="gen-tip" id="gen-tip" role="status" aria-live="polite"></p>
+        </form>
+
+        <ul class="chips" aria-label="Quick starts">
+          <li><button type="button" class="chip" data-mode="photo"><svg class="ic" aria-hidden="true"><use href="#i-photo"/></svg>Photo to world</button></li>
+          <li><button type="button" class="chip"><svg class="ic" aria-hidden="true"><use href="#i-grow"/></svg>Grow a world</button></li>
+          <li><button type="button" class="chip"><svg class="ic" aria-hidden="true"><use href="#i-export"/></svg>Export to GLB</button></li>
+          <li><button type="button" class="chip"><svg class="ic" aria-hidden="true"><use href="#i-walk"/></svg>Walk mode <span class="tag tag-rose">Preview</span></button></li>
+        </ul>
+      </div>
+
+      <div class="scene" role="group" aria-label="Example worlds">
+        <!-- side: 0 left wing, 1 right wing; x: position in the wing; y: share of hero height; k: diameter as share of wing; kh: share of hero height -->
+        <button type="button" class="orb far" data-depth=".35"
+          data-prompt="a sunlit greenhouse cafe with hanging plants, white iron frames, pastel tiles and small marble tables"
+          style="--side:0;--x:.78;--y:.24;--k:.38;--kh:.14;--cap:120px;--bx:9%;--by:30%;--bd:clamp(58px,15vw,104px);--tbx:8%;--tby:27%;--tbd:112px;--tint:rgb(101 105 97);--glow:#CBE7A6;--focus:50% 62%">
+          <span class="orb-shadow" aria-hidden="true"></span><span class="orb-caustic" aria-hidden="true"></span>
+          <span class="orb-body"><img src="media/greenhouse-cafe-s7.jpg" alt="First view Orbis made from the prompt: a sunlit greenhouse cafe with hanging plants, white iron frames, pastel tiles and small marble tables" width="512" height="512"><span class="orb-glass" aria-hidden="true"></span></span>
+          <span class="orb-label">Greenhouse café</span>
+        </button>
+        <button type="button" class="orb" data-depth=".62"
+          data-prompt="a pastel french bakery with pink walls and glass cases full of macarons and pastries, golden light"
+          style="--side:0;--x:.46;--y:.60;--k:.70;--kh:.25;--cap:210px;--bx:26%;--by:58%;--bd:clamp(92px,24vw,170px);--tbx:29%;--tby:58%;--tbd:190px;--tint:rgb(162 106 102);--glow:#FFBACB;--focus:56% 48%">
+          <span class="orb-shadow" aria-hidden="true"></span><span class="orb-caustic" aria-hidden="true"></span>
+          <span class="orb-body"><img src="media/bakery-s7.jpg" alt="First view Orbis made from the prompt: a pastel french bakery with pink walls and glass cases full of macarons and pastries, golden light" width="512" height="512"><span class="orb-glass" aria-hidden="true"></span></span>
+          <span class="orb-label">Pink bakery</span>
+        </button>
+        <button type="button" class="orb far" data-depth=".4"
+          data-prompt="a bright beach house living room with white wood walls, rattan chairs, turquoise cushions and an ocean view"
+          style="--side:1;--x:.30;--y:.26;--k:.40;--kh:.15;--cap:124px;--bx:84%;--by:24%;--bd:clamp(62px,16vw,118px);--tbx:89%;--tby:30%;--tbd:130px;--tint:rgb(113 109 100);--glow:#93DEE2;--focus:42% 58%">
+          <span class="orb-shadow" aria-hidden="true"></span><span class="orb-caustic" aria-hidden="true"></span>
+          <span class="orb-body"><img src="media/beach-house-s7.jpg" alt="First view Orbis made from the prompt: a bright beach house living room with white wood walls, rattan chairs, turquoise cushions and an ocean view" width="512" height="512"><span class="orb-glass" aria-hidden="true"></span></span>
+          <span class="orb-label">Beach house</span>
+        </button>
+        <button type="button" class="orb" data-depth="1"
+          data-prompt="a pastel retro ice cream parlor with pink and mint counters, a checkered floor and big windows"
+          style="--side:1;--x:.50;--y:.70;--k:.84;--kh:.30;--cap:290px;--bx:60%;--by:52%;--bd:clamp(136px,38vw,236px);--tbx:59%;--tby:50%;--tbd:286px;--tint:rgb(157 145 142);--glow:#A9E7CE;--focus:42% 58%">
+          <span class="orb-shadow" aria-hidden="true"></span><span class="orb-caustic" aria-hidden="true"></span>
+          <span class="orb-body"><img src="media/ice-cream-s21.jpg" alt="First view Orbis made from the prompt: a pastel retro ice cream parlor with pink and mint counters, a checkered floor and big windows" width="512" height="512"><span class="orb-glass" aria-hidden="true"></span></span>
+          <span class="orb-label">Ice cream parlor</span>
+        </button>
+      </div>
+
+      <p class="legend"><span class="lg-orb" aria-hidden="true"></span><span>Every orb holds a real first view: the picture Orbis made from a prompt, which the world grows from. Choose one to use its prompt.</span></p>
+    </section>
+
+    <p class="stage-note">Concept, stage 1: the upper homepage. The sections below follow after approval.</p>
+  </main>
+</div>
+
+<script>
+(function(){
+  var doc = document, body = doc.body;
+  var prompt = doc.getElementById('prompt');
+  var hero = doc.getElementById('hero');
+
+  /* Placeholders follow the chosen start: text, photo or video */
+  var holders = {
+    text: prompt.getAttribute('placeholder'),
+    photo: 'Add one photo of a room with the + button, and Orbis builds the world around it',
+    video: 'Add a short video walking through a space. Video to world is in preview'
+  };
+  doc.querySelectorAll('input[name="mode"]').forEach(function(r){
+    r.addEventListener('change', function(){ prompt.setAttribute('placeholder', holders[r.value]); });
+  });
+  doc.querySelectorAll('.chip[data-mode]').forEach(function(c){
+    c.addEventListener('click', function(){
+      var r = doc.getElementById('m-' + c.dataset.mode); r.checked = true; r.dispatchEvent(new Event('change'));
+      prompt.focus();
+    });
+  });
+
+  /* An orb hands its prompt to the composer */
+  doc.querySelectorAll('.orb').forEach(function(o){
+    o.addEventListener('click', function(){
+      var t = o.dataset.prompt; prompt.value = t.charAt(0).toUpperCase() + t.slice(1);
+      var r = doc.getElementById('m-text'); if (!r.checked){ r.checked = true; r.dispatchEvent(new Event('change')); }
+      prompt.focus(); prompt.setSelectionRange(prompt.value.length, prompt.value.length);
+    });
+  });
+  /* Generate is not wired up in this mock-up: say so, briefly */
+  var form = doc.getElementById('composer'), tip = doc.getElementById('gen-tip'), tipTimer = 0;
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    tip.textContent = 'Concept mock-up: generation is not connected here.';
+    form.classList.add('tip'); clearTimeout(tipTimer);
+    tipTimer = setTimeout(function(){ form.classList.remove('tip'); }, 2600);
+  });
+
+  /* Collapse the sidebar to an icon rail (desktop) */
+  var app = doc.getElementById('app'), colBtn = doc.querySelector('.collapse');
+  colBtn.addEventListener('click', function(){
+    var c = app.classList.toggle('sb-collapsed');
+    colBtn.setAttribute('aria-expanded', String(!c));
+    colBtn.setAttribute('aria-label', c ? 'Expand sidebar' : 'Collapse sidebar');
+  });
+
+  /* Scene type menu: Interior (available) or Outdoor (preview) */
+  var sBtn = doc.getElementById('scene-btn'), sMenu = doc.getElementById('scene-menu'), sVal = doc.getElementById('scene-val'), sIn = doc.getElementById('scene-input');
+  var sItems = Array.prototype.slice.call(sMenu.querySelectorAll('[role="menuitemradio"]'));
+  function sOpen(focusIdx){
+    sMenu.hidden = false; sBtn.setAttribute('aria-expanded','true');
+    var i = typeof focusIdx === 'number' ? focusIdx : Math.max(0, sItems.findIndex(function(b){ return b.getAttribute('aria-checked') === 'true'; }));
+    sItems[i].focus();
+  }
+  function sClose(refocus){ if (sMenu.hidden) return; sMenu.hidden = true; sBtn.setAttribute('aria-expanded','false'); if (refocus) sBtn.focus(); }
+  sBtn.addEventListener('click', function(){ sMenu.hidden ? sOpen() : sClose(false); });
+  sBtn.addEventListener('keydown', function(e){ if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); sOpen(e.key === 'ArrowUp' ? sItems.length - 1 : 0); } });
+  sItems.forEach(function(b, i){
+    b.addEventListener('click', function(){
+      sItems.forEach(function(x){ x.setAttribute('aria-checked', String(x === b)); });
+      sVal.textContent = b.dataset.value; sIn.value = b.dataset.value;
+      sBtn.classList.toggle('is-preview', b.dataset.value === 'Outdoor'); sClose(true);
+    });
+    b.addEventListener('keydown', function(e){
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); sItems[(i + (e.key === 'ArrowDown' ? 1 : -1) + sItems.length) % sItems.length].focus(); }
+      else if (e.key === 'Escape'){ e.stopPropagation(); sClose(true); }
+      else if (e.key === 'Tab'){ sClose(false); }
+    });
+  });
+  doc.addEventListener('click', function(e){ if (!sMenu.hidden && !sMenu.contains(e.target) && !sBtn.contains(e.target)) sClose(false); });
+
+  /* Drawer below 1024 px */
+  var menuBtn = doc.querySelector('.menu-btn'), closeBtn = doc.querySelector('.drawer-close'), scrim = doc.getElementById('scrim');
+  function openMenu(){ body.classList.add('menu-open'); menuBtn.setAttribute('aria-expanded','true'); setTimeout(function(){ closeBtn.focus(); }, 30); }
+  function closeMenu(){ if (!body.classList.contains('menu-open')) return; body.classList.remove('menu-open'); menuBtn.setAttribute('aria-expanded','false'); menuBtn.focus(); }
+  menuBtn.addEventListener('click', openMenu);
+  closeBtn.addEventListener('click', closeMenu);
+  scrim.addEventListener('click', closeMenu);
+  doc.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeMenu(); });
+
+  /* The one motion moment: look into the worlds. Pointer parallax by depth on wide screens with a fine pointer. */
+  var still = matchMedia('(prefers-reduced-motion: reduce)');
+  var fine = matchMedia('(hover: hover) and (pointer: fine)');
+  var wide = matchMedia('(min-width: 1200px)');
+  var orbs = Array.prototype.map.call(doc.querySelectorAll('.orb'), function(el){
+    return { el: el, img: el.querySelector('img'), k: parseFloat(el.dataset.depth) || .5 };
+  });
+  var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+  function tick(){
+    cx += (tx - cx) * .07; cy += (ty - cy) * .07;
+    orbs.forEach(function(o){
+      o.el.style.transform = 'translate3d(' + (-cx * 16 * o.k).toFixed(2) + 'px,' + (-cy * 10 * o.k).toFixed(2) + 'px,0)';
+      o.img.style.transform = 'translate3d(' + (cx * 11 * o.k).toFixed(2) + 'px,' + (cy * 8 * o.k).toFixed(2) + 'px,0)';
+    });
+    raf = (Math.abs(tx - cx) > .002 || Math.abs(ty - cy) > .002) ? requestAnimationFrame(tick) : 0;
+  }
+  function onMove(e){
+    var r = hero.getBoundingClientRect();
+    tx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - .5) * 2));
+    ty = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - .5) * 2));
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  function reset(){ tx = 0; ty = 0; if (!raf) raf = requestAnimationFrame(tick); }
+  function sync(){
+    var on = !still.matches && fine.matches && wide.matches;
+    if (on){ hero.addEventListener('pointermove', onMove); hero.addEventListener('pointerleave', reset); }
+    else {
+      hero.removeEventListener('pointermove', onMove); hero.removeEventListener('pointerleave', reset);
+      if (raf) cancelAnimationFrame(raf); raf = 0; tx = ty = cx = cy = 0;
+      orbs.forEach(function(o){ o.el.style.transform = ''; o.img.style.transform = ''; });
+    }
+  }
+  [still, fine, wide].forEach(function(m){ m.addEventListener('change', sync); });
+  sync();
+})();
+</script>
+</body>
+</html>

@@ -6,6 +6,33 @@ next session (or the next Claude account) can pick up from here.
 
 **Last updated:** 2026-12-10, session 5 (local Windows laptop). **Branch:** `design/homepage-r3`. It is a design
 branch made from `claude/practical-tesla-d2761u` at `9f23f2f`. Nothing is merged without the owner's approval.
+Session 6 (about 16:50 the same day) only added the backup and sync section below. The design status is still
+session 5's.
+
+## Backup and sync status (2026-12-10, about 17:00, session 6)
+
+Session 6 did only backup, sync preparation and handoff. It followed Claude Duet's sync steps in the doc "Orbis
+engine review and roadmap". It changed no engine code and no design page.
+- **The GitHub repository is public.** This was checked at 16:31 local without credentials. The owner's rule: upload
+  nothing more until it is private. Nothing was pushed.
+- Full local recovery backup: `%USERPROFILE%\OrbisBackups\2026-12-10_pre-sync\`. It holds a byte-identical copy of
+  this folder without `.venv`, a git bundle of every ref, the uncommitted changes as a patch, the venv package list
+  and `MANIFEST.md`.
+- Local-only sync branch, named as Claude Duet asked: `sync/pc-latest`. It is `design/homepage-r3` plus this working
+  tree: round-3 `horizon.html` and `orbs.html`, `round-4/BRIEF.md`, this file and `docs/WEBSITE_DESIGN_BRIEF.md`.
+  HEAD, the index and the working tree were left as they were.
+- For Claude Duet, in `%USERPROFILE%\OrbisBackups\2026-12-10_pre-sync\for_claude_duet\`: `orbis_all.bundle` (every
+  branch, `sync/pc-latest` included) and private zips of the git-ignored files. The owner uploads them in Duet's
+  chat, never to GitHub.
+- Cloud check: everything cloud session 3 pushed is here (GitHub `9f23f2f`, the worktree heads in its bundle and its
+  `source/` copy). Its record in the handoff zip ends at 15:09 UTC. Anything it did after its last push at 15:14 UTC
+  exists only in that cloud session ("Continue previous session"). The same goes for the round-4 session: if it
+  built anything (`round-4/index.html`, `DIRECTION.md`, `PROGRESS.md`), it is not here. Only `round-4/BRIEF.md` is.
+- Secret scan of everything that would be uploaded, and of all history: no keys, passwords or personal emails.
+- Push only after the owner makes the repository private: `git push -u origin sync/pc-latest`. Then check that
+  `git ls-remote origin refs/heads/sync/pc-latest` prints the same hash as `git rev-parse sync/pc-latest`.
+- Details: `deliverables/handoff/SYNC_HANDOFF_2026-12-10.md` (git-ignored). Copies are in the backup folder and in
+  `Downloads\ORBIS_HANDOFF\`.
 
 ## The task now
 
@@ -46,6 +73,18 @@ The rules for each stage:
     `round-3/stage-1.html` shows both concepts live.
   - A whole-page run of three directors was stopped as soon as Message 6 asked for stages. No files had been written.
 
+## Two homepage projects run side by side (both on the design branch, in separate folders)
+
+- **Round 3**: the Higgsfield "Supercomputer" layout, owner's Message 6. Stage 1: two upper-homepage concepts,
+  `round-3/horizon.html` and `round-3/orbs.html`. Live: http://localhost:8765/round-3/stage-1.html.
+- **Round 4**: a brand-new homepage on the InVideo structure, owner's Message 7.
+  - Stage 2: only the navigation header, the hero and the prompt box, in `round-4/index.html`.
+  - Its direction note is `round-4/DIRECTION.md`. Live: http://localhost:8765/round-4/index.html.
+  - It must share nothing visual with rounds 1–3. Do not merge or mix the two projects.
+- Both stop for the owner's approval. Silence is not approval.
+- **Owner decision (2026-12-10, about 12:47):** keep both going; **round 4 (InVideo style) is the main focus**;
+  round 4 may use a dark background if it looks best. The round-4 session has been told.
+
 ## In progress
 
 - Stage 1. Workflow run `wf_2ed6170f-aea` has two art directors building the upper homepage only, then a critic
@@ -53,7 +92,13 @@ The rules for each stage:
   - `design/homepage-concepts/round-3/horizon.html`, "Daylight horizon";
   - `round-3/orbs.html`, "World orbs".
 - Renders go to `deliverables/shots/round-3/<slug>/s1v*` (git-ignored).
-- If the session stops mid-run: the two pages on disk are the work. Render them with `design/tools/shoot.js`, fix
+- Round 4: the first art director (workflow run `wf_6ba4d65b-371`) was stopped by Anthropic's safeguards
+  (`reasoning_extraction`) about 2 minutes in, before it wrote anything.
+  - The likely trigger was in Claude's brief: it asked the designer to write out the directions it weighed and why
+    it picked one. Never ask a designer agent for that; ask only for the chosen direction's spec.
+  - The safeguard guidance says to continue in a new session. The owner was asked whether to start round 4 in one.
+  - Only `round-4/BRIEF.md` exists.
+- If the session stops mid-run: the pages on disk are the work. Render them with `design/tools/shoot.js`, fix
   them, and show them. Do not restart the directors.
 
 ## Next, in order
@@ -65,6 +110,27 @@ The rules for each stage:
    - a private artifact link.
    Recommend one, then **stop and wait for approval**.
 3. After approval: stage 2 (the approved upper homepage, built for real), then stop again.
+4. Round 4: review the render of the navigation header and hero, fix what is weak, show it (desktop, tablet and
+   phone), then stop for approval before any feature section.
+5. 21st.dev is connected. The key was saved through a local pop-up into the private local-scope config. Claude's
+   health check says Connected, and a free search worked. Its paid tools need the owner's authorization. The 21st
+   and Figma plugins are also enabled on the account and load in the next session.
+6. Round 4 continues in its own session, "Orbis round 4: InVideo-style nav + hero concept". It records progress in
+   `design/homepage-concepts/round-4/PROGRESS.md`.
+
+## Usage warning (2026-12-10, 12:43 local)
+
+The account's 5-hour window was at 84%. It resets at 16:50 local (21:50 UTC). If work stops there, resume as below.
+
+- **Round 3:** both pages exist.
+  - `round-3/orbs.html`: latest render `deliverables/shots/round-3/orbs/s1v3-*`.
+  - `round-3/horizon.html`: latest render `horizon/s1v1-*` or later.
+  - Re-render both with `shoot.js`, review them (the critic may not have run), fix the weak spots, then show the owner.
+  - Weak spots Claude saw so far:
+    - "World orbs": the orbs look scattered; the colored glows next to the orbs look like smudges; the hero
+      background is very pale.
+    - "Daylight horizon": the lower half (the sea) is empty; the arched windows crowd the composer's edges.
+- **Round 4:** check `round-4/PROGRESS.md` and the round-4 session. Nothing was built before 12:43.
 
 ## Rules in force
 
