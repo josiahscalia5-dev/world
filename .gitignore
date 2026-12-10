@@ -9,3 +9,4 @@ runs/
 .pytest_cache/
 results/*_world/
 *.mp4
+deliverables/

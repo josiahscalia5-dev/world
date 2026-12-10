@@ -220,7 +220,7 @@ def export_all(world: World, out_dir, formats=("ply", "splat", "glb", "godot", "
         rep["glb"] = export_glb(world, out / "world.glb", max_faces=glb_max_faces)
         files["textured_mesh_glb"] = "world.glb"
     cam0 = world.views[0].camera
-    if "godot" in formats and "glb" in files:
+    if "godot" in formats and "textured_mesh_glb" in files:
         export_godot_scene(out / "world.tscn", "world.glb", cam0)
         files["godot_scene"] = "world.tscn"
     if "camera" in formats:

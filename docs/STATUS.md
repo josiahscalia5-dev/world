@@ -1,0 +1,334 @@
+# Orbis: project status and handoff (single source of truth)
+
+This file holds the progress log, the decisions, the measured results and the open work. It lets any new
+session (this Claude account or another one) continue without the conversation history. **Update it
+whenever something is completed, measured or decided.**
+
+Last updated: 2026-12-10 (session on branch `claude/spatial-ai-world-generation-vzge0o`).
+
+---
+
+## 0. Resume in a new session (read first)
+
+### 0.1 Restore the code
+
+The handoff archive (`orbis_handoff.tar.gz`) contains the source tree and `orbis_repo.bundle`, which holds the
+full git history.
+
+```bash
+tar xzf orbis_handoff.tar.gz            # gives orbis_handoff/
+git clone orbis_handoff/orbis_repo.bundle world
+cd world && git checkout claude/spatial-ai-world-generation-vzge0o
+# Optional: publish it to GitHub yourself (from your own computer, with your own credentials):
+git remote set-url origin https://github.com/josiahscalia5-dev/world.git
+git push -u origin claude/spatial-ai-world-generation-vzge0o
+```
+
+Pushing from the cloud session failed with **HTTP 403**: the Claude GitHub App has no access to
+`josiahscalia5-dev/world`. To fix it, open https://claude.ai/connect-github, connect GitHub and install the
+Claude GitHub App on the repository. Then any Claude Code session that has the repo can pull and push this branch.
+
+### 0.2 Recreate the environment (CPU, free)
+
+The environment is Python 3.13 on Linux. No GPU, no API keys or paid services are needed. Model weights download
+from Hugging Face on first use, roughly 6 GB in total.
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+pip install -r requirements-lock.txt     # exact versions used; or: pip install -e .[dev]
+# MoGe (MIT) without its GPU/gradio extras (already pinned in the lock file):
+pip install --no-deps "git+https://github.com/microsoft/MoGe.git@74fbce054ebed49800de42d0ad0e83495065719a" \
+  "utils3d_moge @ git+https://github.com/EasternJournalist/utils3d-moge.git@62f09d58509485564e24d5d9f6aac9ee9ebc0c37" \
+  "pipeline @ git+https://github.com/EasternJournalist/pipeline.git@1c511390d90226c00c101f34b84df26a0f8789b4"
+python -m pytest -q tests                # expect all tests to pass
+```
+
+### 0.3 Prompt to paste into the new Claude session
+
+> Continue developing the Orbis spatial world-generation engine in this repo. Read `docs/STATUS.md` first: it
+> holds all decisions, results and open tasks. Constraints: free and open-source resources only, CPU
+> environment, no paid APIs or GPU rental, and never call the World Labs Atlas tools (they spend credits)
+> without my explicit authorization. Be honest about what is tested. Continue with section 6 "Open work" in
+> priority order, and update docs/STATUS.md and commit after each milestone.
+
+---
+
+## 1. Goal and hard constraints
+
+- **Goal:** an independent, commercially deployable spatial-intelligence agent and 3D world generator. It should
+  match or exceed World Labs Marble/Atlas over time, measured with real benchmarks. It must not be an API
+  wrapper.
+- **Budget:** free and open-source only. No subscriptions, GPU rental or paid API calls without the owner's
+  explicit authorization.
+  - A World Labs Atlas MCP connector is attached to the cloud session. Its task tools spend credits. **None has
+    ever been called.**
+  - The engine's `SpendGuard` blocks every paid call unless all four are set: `allow_paid`, a per-job cap, a
+    per-month cap, and `ORBIS_SPEND_AUTHORIZATION=<job_id>`.
+- **Honesty:** no simulated results. Every number in this file comes from a real run in this repo, and the file
+  says which runs produced it.
+- **Licensing:** commercial use must be permitted. GPL/AGPL libraries are not linked: plyfile, pymeshfix and
+  pymeshlab are avoided, and Blender may only run as a separate process. Non-commercial weights are excluded by
+  the default `LicensePolicy`. See `docs/AUDIT.md`.
+
+## 2. Hardware actually available
+
+| Item | Value |
+|---|---|
+| CPU | 4-core Xeon with AVX-512 and AMX-BF16 |
+| RAM | 15 GiB |
+| GPU | none |
+| Python | 3.13 |
+| torch | 2.15 CPU build |
+
+Network reaches PyPI, Hugging Face, the pytorch CPU index, npm and public git. Measured model speeds on this CPU:
+
+| Model | Time | Settings |
+|---|---|---|
+| MoGe-2 ViT-S | 4.1–6.6 s per image | |
+| Depth Anything V2 Small | 0.25 s | |
+| Dreamshaper-8-LCM text-to-image | 8 s | 512², 4 steps, bf16 |
+| Dreamshaper-8 inpaint + LCM-LoRA | 9.9 s | 512², 6 steps |
+
+## 3. Architecture and key decisions (details in docs/ARCHITECTURE.md, docs/AUDIT.md)
+
+1. **The engine owns the 3D state. Models are swappable plug-ins.**
+   - `orbis/registry.py` holds a `ModelCard` per model: license, commercial flag, RAM, devices, priority, cost.
+   - `LicensePolicy` selects the best permitted model for each task and device.
+   - `ModelManager` keeps loaded models within a RAM budget (LRU).
+   - A stronger GPU model is one registration. For example, `moge2-vitl` is already registered as CUDA-only.
+2. **Geometry backbone:** MoGe-2 (MIT). It gives metric depth, intrinsics, normals and a sky/validity mask.
+   - Why: it is the only commercially licensed monocular model that gives metric geometry together with the
+     camera FOV.
+   - Depth Anything V2-S (Apache) is the fallback.
+3. **Generation:** Dreamshaper-8 LCM (OpenRAIL-M), plus the inpaint variant with LCM-LoRA, for CPU speed.
+   - Matrix-3D and WorldGen were rejected as dependencies. They need FLUX.1-dev, which is non-commercial, and
+     16–80 GB of VRAM.
+   - HunyuanWorld was rejected because its license excludes the EU, UK and South Korea.
+4. **World = posed views + fused Gaussians + fused mesh + spatial memory.**
+   - Conventions: OpenCV cameras, world frame = first camera, metres.
+   - Exports convert to Y-up.
+5. **Expansion algorithm**, from `pipelines/core.py: expand_view`:
+   1. Next-best-view is chosen from spatial memory.
+   2. Render the mesh, then build a hole mask with a morphological open.
+   3. Inpaint the dilated holes.
+   4. Run MoGe at the fixed FOV.
+   5. Robust IRLS scale fit on a ring around the holes: median init plus Cauchy weights.
+   6. Harmonic (Laplace) fill of the log-depth residual, for seamless seams.
+   7. Fuse only the new pixels: a discontinuity-cut mesh plus surface-aligned Gaussians.
+   8. Seam-error gate at 0.15 relative error, with one retry, then rollback.
+6. **Spatial memory** (`memory/spatial_memory.py`): a sparse voxel hash.
+   - It stores occupied voxels and carves free space along camera rays.
+   - It answers unknown/free/occupied queries, reveal/overlap ray-marching, next-best-view selection and
+     collision checks.
+   - Labeled anchors are used for edits. It is saved with the world.
+7. **Renderers are our own numba CPU code**, so they need no CUDA and have no license issues:
+   - z-buffer triangle rasterizer;
+   - EWA Gaussian splatting with front-to-back alpha compositing.
+8. **Video:**
+   1. pycolmap SfM: PINHOLE camera, shared intrinsics, CPU.
+   2. Per-frame MoGe with the SfM FOV.
+   3. Global metric scale, then per-frame scale fit to the sparse points.
+   4. Multi-view consistency filter.
+   5. Numba TSDF and marching cubes, plus voxel-deduplicated Gaussians.
+   6. Held-out frames are used for novel-view metrics.
+9. **QC** (`qc/metrics.py`) measures: fidelity PSNR/SSIM, coverage from probe cameras, floater ratio, SigLIP text
+   alignment, multi-view consistency and held-out PSNR. Configurable gates turn these into pass/fail.
+10. **Exports:**
+    - 3DGS PLY;
+    - `.splat`;
+    - textured GLB: repair → quadric decimation to 200k faces → xatlas UVs → texture baked from the source
+      views, plus a 20k-face collider node;
+    - Godot `.tscn`;
+    - camera path JSON;
+    - viewer HTML;
+    - `manifest.json` with model licenses.
+11. **Spend and compute control** (`budget.py`):
+    - a cost and time estimate before every job (`TimingCalibration` learns from real stage timings);
+    - a compute-minute cap;
+    - a fail-closed `SpendGuard` with a JSONL ledger.
+
+## 4. Implementation inventory
+
+The ✅/🧪/❌ status of each feature is in section 7.
+
+| Area | Files |
+|---|---|
+| Cameras, paths, quaternions | `orbis/camera.py` |
+| Hardware detection | `orbis/hardware.py` |
+| Model registry and license policy | `orbis/registry.py` |
+| Budget, spend guard, timing | `orbis/budget.py` |
+| Model backends and manager | `orbis/models/backends.py`, `orbis/models/manager.py`, `orbis/models/paid.py` (template only) |
+| Rasterizer and splat renderer | `orbis/geometry/raster.py` |
+| Gaussian cloud and PLY/.splat IO | `orbis/geometry/gaussians.py` |
+| Back-projection and mesh from depth | `orbis/geometry/backproject.py` |
+| Scale alignment, harmonic fill | `orbis/geometry/align.py` |
+| Mesh repair and decimation | `orbis/geometry/mesh_ops.py` |
+| TSDF fusion | `orbis/geometry/tsdf.py` |
+| World container and IO | `orbis/world.py` |
+| Spatial memory | `orbis/memory/spatial_memory.py` |
+| Scene planner | `orbis/planner/scene_planner.py` |
+| Core lift/expand | `orbis/pipelines/core.py` |
+| Text/image-to-world, expansion loop | `orbis/pipelines/generate.py` |
+| Video-to-world | `orbis/pipelines/video.py` |
+| Editing | `orbis/pipelines/edit.py` |
+| Camera control and video render | `orbis/pipelines/camera_control.py` |
+| QC | `orbis/qc/metrics.py` |
+| Export | `orbis/export/exporters.py` |
+| Gallery renders | `orbis/viz.py` |
+| Orchestrator, config, CLI | `orbis/orchestrator.py`, `orbis/config.py`, `orbis/cli.py` (`python -m orbis ...`) |
+| Benchmarks | `benchmarks/synthetic.py`, `benchmarks/run_video_benchmark.py`, `benchmarks/run_image_edit_demo.py` |
+| Tests | `tests/test_core.py` |
+
+CLI commands:
+
+```
+python -m orbis models | hardware
+python -m orbis text2world --prompt "..." --steps 10 --out runs/x [--dry-run]
+python -m orbis image2world --image photo.jpg --steps 6 --out runs/y
+python -m orbis video2world --video clip.mp4 --out runs/z
+python -m orbis expand --world runs/x/world --steps 4
+python -m orbis edit --world runs/x/world --select "chair" --op remove|move|recolor|regenerate
+python -m orbis export --world runs/x/world --out runs/x/export
+python -m orbis evaluate --world runs/x/world
+python -m orbis render-path --world runs/x/world --kind look-around|dolly|orbit
+```
+
+## 5. Measured results (real runs on the CPU box)
+
+### 5.1 Unit tests
+
+13/13 pass. Two real bugs were found and fixed by them:
+- the IRLS scale fit was biased by outliers;
+- spatial-memory overlap missed the unknown shell in front of carved surfaces.
+
+### 5.2 Image to world, single view (COCO living-room photo)
+
+| Metric | Value |
+|---|---|
+| MoGe FOV | 77.6° |
+| Mesh | 528k faces |
+| Splat render | 0.34 s for 272k Gaussians |
+| Source-view splat PSNR / SSIM | 27.8 / 0.855 |
+| Novel-view coverage, mesh / splat | 0.65 / 0.68 |
+
+Disocclusions are visible from the novel view.
+
+### 5.3 Text to world, 10 steps: run `.runs/t2w_living`
+
+- Prompt: "a cozy scandinavian living room with a sofa, wooden floor and large windows". Seed 7.
+- This run predates the scale-fit fix in 5.1.
+- **Timing:** estimate 5.1 min; text-to-image 12.1 s; geometry 6.3 s; each expansion step 16.5–20.3 s.
+- **Accepted steps** (seam relative error), 9 in total:
+  - yaw 0 pitch 26: .018
+  - yaw −26: .021
+  - yaw −52: .026
+  - yaw −52 pitch 26: .022
+  - yaw −78: .011
+  - yaw −103: .027
+  - yaw −129: .069
+  - yaw −129 pitch 26: .054
+  - yaw −129 pitch 52: .038
+- **Rejected:** yaw −78 pitch 52 twice (seam .221 and .270), then rolled back. The quality gate works.
+- **Result:** 1.55M Gaussians, 3.07M mesh faces, 10 views.
+- **GLB:** 200k faces; texture coverage 0.634; 8.9 MB. Repair removed 14,947 stretched faces, 26 slivers and 12
+  small components.
+- **Gallery coverage** (`orbis/viz.py`; fraction of pixels with content, scene median distance 4.59 m):
+
+| View | Coverage |
+|---|---|
+| Rotate yaw 0 / −60 / −120 | 0.999 / 0.998 / 0.996 |
+| **Rotate yaw +60** | **0.0** (never generated: the planner only expanded toward negative yaw) |
+| Pitch +30 | 0.911 |
+| Pitch −35 (floor) | 0.271 |
+| Walk forward 1.6 m | 0.972 |
+| Step left 1.45 m | 0.826 |
+| Step right and up 1.6 m | 0.967 |
+
+- **Visual inspection:**
+  - Rotations within the generated arc look coherent: windows, sofa, table and ceiling are consistent.
+  - Translations show thin black disocclusion cracks behind objects, plus wall-edge slivers.
+  - The bird's-eye view shows about a 150° arc of the room generated, not a closed room.
+
+### 5.4 Video to world, synthetic ground-truth benchmark
+
+Command: `benchmarks/run_video_benchmark.py`. Input: 24 frames at 480×360 of a procedural textured room, with
+holdout every 6th frame. Output: `results/video_bench.json`.
+
+| Metric | Value |
+|---|---|
+| Registered frames | 24/24 |
+| Pose ATE RMSE (after Sim3) | **2.8 mm** |
+| Metric scale error | **2.21×** (Sim3 scale; MoGe metric scale is wrong on this synthetic domain) |
+| Depth AbsRel / δ1 (after alignment) | 0.057 / 0.9997 |
+| Chamfer accuracy / completeness | 13.4 cm / 15.8 cm |
+| F-score @5 cm / @10 cm | **0.136 / 0.318** (weak: per-frame monocular depth error dominates) |
+| Held-out novel views, splat | PSNR 28.3, SSIM 0.857, coverage 0.998 |
+| Held-out novel views, mesh | PSNR 25.3, SSIM 0.844, coverage 0.994 |
+| Total time | 145 s (MoGe per frame 126 s, SfM 3.4 s, TSDF 1.1 s) |
+
+## 6. Open work, in priority order
+
+1. **Coverage planner** (in progress):
+   - balanced 360° ring, then pitch rings for floor and ceiling;
+   - translated "walk-in" candidates in free space to fill disocclusions;
+   - an automatic probe-camera hole detection and repair pass;
+   - per-view color/exposure harmonization at seams.
+   - Measure gallery coverage before and after with the same prompt and seed.
+2. **Interactive preview:** our own WebGL2 splat viewer plus a three.js GLB mode, 6DoF WASD/QE + mouse,
+   published as an artifact. Walkthrough MP4 through the same world. Send the GLB, PLY and .splat files.
+3. **Video depth accuracy:**
+   - an SfM-anchored smooth depth-correction field (harmonic fill of the log-ratio at the sparse points);
+   - check the scale chain;
+   - re-run the benchmark, target F@10cm > 0.6;
+   - test real video.
+4. **Run the edit demo** (`benchmarks/run_image_edit_demo.py`) and an exterior text-to-world run.
+5. **Docs:** README, BENCHMARKS, ROADMAP, EVALUATION (comparison with Marble/Atlas).
+6. **GPU tier** (needs the owner's approval to rent any GPU; nothing is rented):
+   - MoGe-2-L;
+   - gsplat optimization of splats against the source views;
+   - a permissive panorama/video world model;
+   - MapAnything/DA3 multi-view geometry;
+   - an LLM scene planner;
+   - Infinigen (BSD) synthetic data to fine-tune custom weights.
+
+## 7. Capability status (honest)
+
+✅ = working and tested here · 🧪 = implemented but experimental or only partly tested · ❌ = not implemented
+
+| Capability | Status | Notes |
+|---|---|---|
+| Text → 3D world (interior) | ✅ | 10-step run; partial 360° (see 5.3) |
+| Image → 3D world | ✅ | single view plus expansion |
+| Video → 3D world | 🧪 | tested on synthetic video only; geometry accuracy weak |
+| Exterior worlds | 🧪 | sky dome and planner path exist; no end-to-end exterior run yet |
+| World expansion with quality gate and rollback | ✅ | seam gate rejects bad steps |
+| Spatial memory (persistent, saved with world) | ✅ | unit-tested; used for NBV and collision |
+| Editing (remove/move/recolor/regenerate) | 🧪 | implemented; demo not run yet |
+| Gaussian splats (fused, unoptimized) | ✅ | no photometric optimization (GPU tier) |
+| Textured mesh GLB with collider | ✅ | 8.9 MB GLB produced and baked |
+| Godot scene export | 🧪 | a bug skipped it; fixed 2026-12-10, not yet re-run |
+| Web viewer (Spark CDN, `viewer.html`) | 🧪 | untested; own WebGL2 viewer in progress |
+| Camera paths and MP4 render | 🧪 | implemented; walkthrough render pending |
+| QC metrics and gates | ✅ | coverage gate failed a 1-step world, correctly |
+| Cost estimate, spend guard | ✅ | fail-closed unit test |
+| Paid provider adapter | ❌ | template only, disabled |
+| Splat optimization (3DGS training) | ❌ | needs GPU (gsplat, Apache-2.0) |
+| LLM planner | ❌ | keyword plus SigLIP planner only |
+| Custom model weights | ❌ | plan in roadmap |
+
+## 8. Failed commands and resolutions log
+
+| When | Command or step | Failure | Resolution |
+|---|---|---|---|
+| backends | MoGe `infer` on CPU | "Input type Half and bias float" | `use_fp16=False` on CPU |
+| backends | `load_lora_weights` | needs PEFT | `pip install peft` (Apache) |
+| backends | SigLIP tokenizer | needs SentencePiece | `pip install sentencepiece protobuf` |
+| scratch | run script outside the package | `ModuleNotFoundError: orbis` | `PYTHONPATH=/home/user/world` |
+| t2w | planner stopped after 1 step | fixed 45° yaw candidates had no overlap with a 47° FOV | FOV-relative `fov_grid` candidates |
+| tests | scale fit gave 1.66 instead of 2.5 | IRLS started from least squares, biased by outliers | median init plus Cauchy weights |
+| tests | memory overlap 0 | unknown shell in front of carved surface | 4-cell look-ahead in `reveal_fraction` |
+| export | GLB bake | `cv2.remap` asserts on more than 32767 sample rows | own numpy bilinear sampler |
+| export | Godot `.tscn` missing | key check `"glb" in files`; actual key is `textured_mesh_glb` | fixed |
+| shell | `sleep N; ...` | blocked by harness | background runs with until-loops |
+| git | `git push` | HTTP 403: Claude GitHub App lacks repo access | owner must connect GitHub or install the App; meanwhile the git bundle is in the handoff archive |
