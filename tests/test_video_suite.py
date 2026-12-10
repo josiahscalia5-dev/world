@@ -53,3 +53,74 @@ def test_degenerate_trajectory_does_not_produce_nan():
     m = reconstruction_metrics(w, cams, depths)
     assert all(np.isfinite(v) for v in m.values() if isinstance(v, float))
     assert m["pose_ate_rmse_m"] < 1e-6 and m["depth_absrel"] < 1e-6
+
+
+# ---- Task 2: ground-truth scenarios ---------------------------------------------------------------
+
+import cv2
+import pytest
+
+from benchmarks.video_scenarios import SCENARIOS, build
+
+
+@pytest.mark.parametrize("name", SCENARIOS)
+def test_every_scenario_builds_consistent_sequences(name):
+    sc = build(name, n=8, width=160, height=120)
+    assert sc.name == name and len(sc.frames) == len(sc.cams) == len(sc.depths) == 8
+    for f, d in zip(sc.frames, sc.depths):
+        assert f.dtype == np.uint8 and f.shape == (120, 160, 3) and d.shape == (120, 160)
+    for masks in sc.masks.values():
+        assert len(masks) == 8 and all(m.shape == (120, 160) and m.dtype == bool for m in masks)
+
+
+def test_hud_mask_covers_the_overlays_only():
+    sc = build("hud", n=6, width=160, height=120)
+    clean = build("clean", n=6, width=160, height=120)
+    m = sc.masks["hud"][0]
+    assert all((h == m).all() for h in sc.masks["hud"])  # a static overlay
+    assert m[: int(0.08 * 120)].all() and m[-int(0.08 * 120):].all()  # letterbox bars
+    assert 0.16 < m.mean() < 0.25
+    for f, c, h in zip(sc.frames, clean.frames, sc.masks["hud"]):
+        assert (f[~h] == c[~h]).all() and (f[h] != c[h]).any(axis=-1).mean() > 0.5
+
+
+def test_dynamic_mask_marks_the_moving_box_in_front_of_the_room():
+    sc = build("moving_object", n=8, width=160, height=120)
+    clean = build("clean", n=8, width=160, height=120)
+    dyn = sc.masks["dynamic"]
+    assert sum(m.any() for m in dyn) >= 4
+    for d, c, m in zip(sc.depths, clean.depths, dyn):
+        assert (d[m] < c[m] - 0.01).all()  # the box occludes the room
+        assert np.allclose(d[~m], c[~m])
+    lo = np.array(sc.notes["box_lo"])
+    assert lo.shape == (8, 3) and np.ptp(lo[:, 0]) > 2.0  # it really moves
+
+
+def test_rotation_track_has_no_translation():
+    sc = build("rotation", n=8, width=160, height=120)
+    centres = np.array([c.center for c in sc.cams])
+    assert np.ptp(centres, axis=0).max() < 1e-9
+    assert np.degrees(np.arccos(np.clip(sc.cams[0].forward @ sc.cams[-1].forward, -1, 1))) > 80
+
+
+def _hsv_hist(img):
+    h = cv2.calcHist([cv2.cvtColor(img, cv2.COLOR_RGB2HSV)], [0, 1], None, [30, 32], [0, 180, 0, 256])
+    return cv2.normalize(h, h).flatten()
+
+
+def test_cut_switches_rooms():
+    sc = build("cut", n=8, width=160, height=120)
+    k = sc.notes["cut_index"]
+    d = lambda a, b: cv2.compareHist(_hsv_hist(sc.frames[a]), _hsv_hist(sc.frames[b]), cv2.HISTCMP_BHATTACHARYYA)
+    assert 0 < k < 8
+    assert d(k - 1, k) > 2 * max(d(k - 2, k - 1), d(k, k + 1))
+
+
+def test_blur_dup_and_exposure_record_what_was_applied():
+    bd = build("blur_dup", n=24, width=160, height=120)
+    assert bd.notes["blurred"] and bd.notes["duplicates"]
+    src = bd.notes["duplicates"][0] - 1
+    assert all((bd.frames[i] == bd.frames[src]).all() for i in bd.notes["duplicates"])
+    ex = build("exposure", n=8, width=160, height=120)
+    g = np.array(ex.notes["gains"])
+    assert g.shape == (8,) and g.max() / g.min() > 1.5

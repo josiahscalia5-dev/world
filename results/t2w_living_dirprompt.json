@@ -1,0 +1,2262 @@
+{
+ "tag": "t2w_living_dirprompt",
+ "job_id": "text2world-20261210-040516-14f635",
+ "status": "ok",
+ "prompt": "a cozy scandinavian living room with a sofa, wooden floor and large windows",
+ "planner": "complete",
+ "estimate_min": 15.8,
+ "actual_min": 33.9,
+ "views": 30,
+ "gaussians": 3214927,
+ "mesh_faces": 6249895,
+ "expansion": {
+  "view_keys_tried": 35,
+  "accepted_views": 29,
+  "soft_accepted": 0,
+  "failed_views": [
+   "yaw-90_pitch-38",
+   "yaw135_pitch-38",
+   "yaw-135_pitch-38",
+   "yaw180_pitch-38",
+   "repair:rot_y180_p-40",
+   "repair:rot_y270_p-40"
+  ],
+  "rejected_attempts": 33,
+  "attempts_total": 62,
+  "by_class": {
+   "ring": {
+    "hard": 10,
+    "soft": 0,
+    "failed": 0,
+    "skipped": 0,
+    "failed_keys": []
+   },
+   "floor": {
+    "hard": 4,
+    "soft": 0,
+    "failed": 4,
+    "skipped": 0,
+    "failed_keys": [
+     "yaw-90_pitch-38",
+     "yaw135_pitch-38",
+     "yaw-135_pitch-38",
+     "yaw180_pitch-38"
+    ]
+   },
+   "nadir": {
+    "hard": 1,
+    "soft": 0,
+    "failed": 0,
+    "skipped": 0,
+    "failed_keys": []
+   },
+   "ceiling": {
+    "hard": 7,
+    "soft": 0,
+    "failed": 0,
+    "skipped": 0,
+    "failed_keys": []
+   },
+   "zenith": {
+    "hard": 1,
+    "soft": 0,
+    "failed": 0,
+    "skipped": 0,
+    "failed_keys": []
+   },
+   "walk": {
+    "hard": 4,
+    "soft": 0,
+    "failed": 0,
+    "skipped": 0,
+    "failed_keys": []
+   },
+   "repair": {
+    "hard": 2,
+    "soft": 0,
+    "failed": 2,
+    "skipped": 0,
+    "failed_keys": [
+     "repair:rot_y180_p-40",
+     "repair:rot_y270_p-40"
+    ]
+   }
+  },
+  "field_used_attempts": 39,
+  "field_used_accepted": 7,
+  "field_hole_shift_p95_max": 0.46193385124206543,
+  "per_view": [
+   {
+    "phase": "ring",
+    "view_key": "yaw0_pitch0",
+    "attempt": 0,
+    "hole_frac": 0.6142,
+    "seam_rel_err": 0.027,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 89.8,
+    "color_seam_before": 5.02,
+    "color_seam_after": 5.02,
+    "note": "",
+    "align": {
+     "scale": 0.9758941350513378,
+     "seam_samples": 2524,
+     "seam_eligible": 2524,
+     "seam_raw": 0.026953276246786118,
+     "seam_raw_p90": 0.6360186338424683,
+     "field_used": false
+    }
+   },
+   {
+    "phase": "ring",
+    "view_key": "yaw36_pitch0",
+    "attempt": 0,
+    "hole_frac": 0.5346,
+    "seam_rel_err": 0.0307,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 23.5,
+    "color_seam_before": 5.27,
+    "color_seam_after": 5.27,
+    "note": "",
+    "align": {
+     "scale": 1.0200691829917325,
+     "seam_samples": 1548,
+     "seam_eligible": 1548,
+     "seam_raw": 0.3373875916004181,
+     "seam_raw_p90": 1.3553528785705566,
+     "seam_field": 0.03066261112689972,
+     "seam_field_p90": 1.2838268280029297,
+     "field_used": true,
+     "field_hole_shift_p95": 0.09200950711965561,
+     "field_hole_shift_max": 0.1190393939614296
+    }
+   },
+   {
+    "phase": "ring",
+    "view_key": "yaw-36_pitch0",
+    "attempt": 0,
+    "hole_frac": 0.5346,
+    "seam_rel_err": 0.0462,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 25.7,
+    "color_seam_before": 4.77,
+    "color_seam_after": 4.77,
+    "note": "",
+    "align": {
+     "scale": 0.7913326970038194,
+     "seam_samples": 1649,
+     "seam_eligible": 1649,
+     "seam_raw": 0.23275431990623474,
+     "seam_raw_p90": 0.9069980978965759,
+     "seam_field": 0.04616721346974373,
+     "seam_field_p90": 0.8567283153533936,
+     "field_used": true,
+     "field_hole_shift_p95": 0.3500484824180603,
+     "field_hole_shift_max": 0.38643088936805725
+    }
+   },
+   {
+    "phase": "ring",
+    "view_key": "yaw72_pitch0",
+    "attempt": 0,
+    "hole_frac": 0.5336,
+    "seam_rel_err": 0.0457,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 23.9,
+    "color_seam_before": 4.43,
+    "color_seam_after": 4.43,
+    "note": "",
+    "align": {
+     "scale": 0.5663547854772676,
+     "seam_samples": 1439,
+     "seam_eligible": 1439,
+     "seam_raw": 0.04566314443945885,
+     "seam_raw_p90": 0.0789945051074028,
+     "field_used": false
+    }
+   },
+   {
+    "phase": "ring",
+    "view_key": "yaw-72_pitch0",
+    "attempt": 0,
+    "hole_frac": 0.5337,
+    "seam_rel_err": 0.1337,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 24.1,
+    "color_seam_before": 2.88,
+    "color_seam_after": 2.88,
+    "note": "",
+    "align": {
+     "scale": 0.40877428652807385,
+     "seam_samples": 1477,
+     "seam_eligible": 1477,
+     "seam_raw": 0.13367222249507904,
+     "seam_raw_p90": 0.23870696127414703,
+     "field_used": false
+    }
+   },
+   {
+    "phase": "ring",
+    "view_key": "yaw108_pitch0",
+    "attempt": 0,
+    "hole_frac": 0.5339,
+    "seam_rel_err": 0.0435,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 23.7,
+    "color_seam_before": 2.96,
+    "color_seam_after": 2.96,
+    "note": "",
+    "align": {
+     "scale": 0.30785441719326995,
+     "seam_samples": 1451,
+     "seam_eligible": 1451,
+     "seam_raw": 0.043539151549339294,
+     "seam_raw_p90": 0.22060875594615936,
+     "field_used": false
+    }
+   },
+   {
+    "phase": "ring",
+    "view_key": "yaw-108_pitch0",
+    "attempt": 0,
+    "hole_frac": 0.5336,
+    "seam_rel_err": 0.0084,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 24.2,
+    "color_seam_before": 3.13,
+    "color_seam_after": 3.13,
+    "note": "",
+    "align": {
+     "scale": 0.3601927857218011,
+     "seam_samples": 1431,
+     "seam_eligible": 1431,
+     "seam_raw": 0.008398269303143024,
+     "seam_raw_p90": 0.054196104407310486,
+     "field_used": false
+    }
+   },
+   {
+    "phase": "ring",
+    "view_key": "yaw144_pitch0",
+    "attempt": 0,
+    "hole_frac": 0.5336,
+    "seam_rel_err": 0.1266,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 24.3,
+    "color_seam_before": 2.05,
+    "color_seam_after": 2.05,
+    "note": "",
+    "align": {
+     "scale": 0.2125878542885557,
+     "seam_samples": 1442,
+     "seam_eligible": 1442,
+     "seam_raw": 0.12660114467144012,
+     "seam_raw_p90": 0.23566384613513947,
+     "field_used": false
+    }
+   },
+   {
+    "phase": "ring",
+    "view_key": "yaw-144_pitch0",
+    "attempt": 0,
+    "hole_frac": 0.5336,
+    "seam_rel_err": 0.0244,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 35.8,
+    "color_seam_before": 2.1,
+    "color_seam_after": 2.1,
+    "note": "",
+    "align": {
+     "scale": 0.2976274343975556,
+     "seam_samples": 1438,
+     "seam_eligible": 1438,
+     "seam_raw": 0.024375278502702713,
+     "seam_raw_p90": 0.08254308998584747,
+     "field_used": false
+    }
+   },
+   {
+    "phase": "ring",
+    "view_key": "yaw180_pitch0",
+    "attempt": 0,
+    "hole_frac": 0.0672,
+    "seam_rel_err": 0.0967,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 24.1,
+    "color_seam_before": 3.12,
+    "color_seam_after": 3.12,
+    "note": "",
+    "align": {
+     "scale": 0.258156533943558,
+     "seam_samples": 2888,
+     "seam_eligible": 2888,
+     "seam_raw": 0.09671849757432938,
+     "seam_raw_p90": 0.17614524066448212,
+     "field_used": false
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw0_pitch-38",
+    "attempt": 0,
+    "hole_frac": 0.51,
+    "seam_rel_err": 0.0058,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 25.6,
+    "color_seam_before": 4.52,
+    "color_seam_after": 4.52,
+    "note": "",
+    "align": {
+     "scale": 1.2759171227658956,
+     "seam_samples": 1259,
+     "seam_eligible": 1259,
+     "seam_raw": 0.2258390337228775,
+     "seam_raw_p90": 0.2841419577598572,
+     "seam_field": 0.005774211138486862,
+     "seam_field_p90": 0.018862999975681305,
+     "field_used": true,
+     "field_hole_shift_p95": 0.46193385124206543,
+     "field_hole_shift_max": 0.46472597122192383
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw45_pitch-38",
+    "attempt": 0,
+    "hole_frac": 0.2336,
+    "seam_rel_err": 0.1429,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 21.8,
+    "color_seam_before": 2.85,
+    "color_seam_after": 2.85,
+    "note": "",
+    "align": {
+     "scale": 0.8855539334710905,
+     "seam_samples": 1657,
+     "seam_eligible": 1657,
+     "seam_raw": 0.14291320741176605,
+     "seam_raw_p90": 0.22086361050605774,
+     "field_used": false
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw-45_pitch-38",
+    "attempt": 0,
+    "hole_frac": 0.2332,
+    "seam_rel_err": 0.1107,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 22.8,
+    "color_seam_before": 3.48,
+    "color_seam_after": 3.48,
+    "note": "",
+    "align": {
+     "scale": 0.7459000008834163,
+     "seam_samples": 1568,
+     "seam_eligible": 1568,
+     "seam_raw": 0.11069484055042267,
+     "seam_raw_p90": 0.48821133375167847,
+     "field_used": false
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw90_pitch-38",
+    "attempt": 0,
+    "hole_frac": 0.2338,
+    "seam_rel_err": 0.0494,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 23.0,
+    "color_seam_before": 2.25,
+    "color_seam_after": 2.25,
+    "note": "",
+    "align": {
+     "scale": 0.6010818519292718,
+     "seam_samples": 1607,
+     "seam_eligible": 1607,
+     "seam_raw": 0.049422528594732285,
+     "seam_raw_p90": 0.10784406960010529,
+     "field_used": false
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw-90_pitch-38",
+    "attempt": 0,
+    "hole_frac": 0.2338,
+    "seam_rel_err": 0.0399,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 19.1,
+    "color_seam_before": 3.01,
+    "color_seam_after": 3.01,
+    "note": "implausible orientation: 0.12 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.6115889745805869,
+     "seam_samples": 1586,
+     "seam_eligible": 1586,
+     "seam_raw": 0.23679202795028687,
+     "seam_raw_p90": 1.5273211002349854,
+     "seam_field": 0.03985108807682991,
+     "seam_field_p90": 0.5752134323120117,
+     "field_used": true,
+     "field_hole_shift_p95": 0.37330564856529236,
+     "field_hole_shift_max": 0.43833476305007935
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw-90_pitch-38",
+    "attempt": 1,
+    "hole_frac": 0.2338,
+    "seam_rel_err": 0.0297,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 22.8,
+    "color_seam_before": 3.2,
+    "color_seam_after": 3.2,
+    "note": "implausible orientation: 0.09 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.5341514389462528,
+     "seam_samples": 1586,
+     "seam_eligible": 1586,
+     "seam_raw": 0.18387481570243835,
+     "seam_raw_p90": 1.378222942352295,
+     "seam_field": 0.02974579855799675,
+     "seam_field_p90": 0.4762522280216217,
+     "field_used": true,
+     "field_hole_shift_p95": 0.3310297727584839,
+     "field_hole_shift_max": 0.380939245223999
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw-90_pitch-38",
+    "attempt": 2,
+    "hole_frac": 0.2338,
+    "seam_rel_err": 0.0319,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 19.2,
+    "color_seam_before": 3.45,
+    "color_seam_after": 3.45,
+    "note": "implausible orientation: 0.11 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.5893350140900541,
+     "seam_samples": 1586,
+     "seam_eligible": 1586,
+     "seam_raw": 0.21148909628391266,
+     "seam_raw_p90": 1.5293450355529785,
+     "seam_field": 0.031876109540462494,
+     "seam_field_p90": 0.5721076130867004,
+     "field_used": true,
+     "field_hole_shift_p95": 0.3507768213748932,
+     "field_hole_shift_max": 0.41101282835006714
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw135_pitch-38",
+    "attempt": 0,
+    "hole_frac": 0.2325,
+    "seam_rel_err": 0.016,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 18.3,
+    "color_seam_before": 2.59,
+    "color_seam_after": 2.59,
+    "note": "implausible orientation: 0.12 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.3831640925467662,
+     "seam_samples": 1573,
+     "seam_eligible": 1573,
+     "seam_raw": 0.3350437879562378,
+     "seam_raw_p90": 0.6742194294929504,
+     "seam_field": 0.016033684834837914,
+     "seam_field_p90": 0.05826951935887337,
+     "field_used": true,
+     "field_hole_shift_p95": 0.21771679818630219,
+     "field_hole_shift_max": 0.2841488718986511
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw135_pitch-38",
+    "attempt": 1,
+    "hole_frac": 0.2325,
+    "seam_rel_err": 0.0134,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 18.3,
+    "color_seam_before": 1.68,
+    "color_seam_after": 1.68,
+    "note": "implausible orientation: 0.13 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.38993052751187113,
+     "seam_samples": 1573,
+     "seam_eligible": 1573,
+     "seam_raw": 0.36329519748687744,
+     "seam_raw_p90": 0.6488005518913269,
+     "seam_field": 0.01341202575713396,
+     "seam_field_p90": 0.03850502148270607,
+     "field_used": true,
+     "field_hole_shift_p95": 0.23296578228473663,
+     "field_hole_shift_max": 0.2931419014930725
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw135_pitch-38",
+    "attempt": 2,
+    "hole_frac": 0.2325,
+    "seam_rel_err": 0.0142,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 17.9,
+    "color_seam_before": 2.05,
+    "color_seam_after": 2.05,
+    "note": "implausible orientation: 0.11 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.3842837911347169,
+     "seam_samples": 1573,
+     "seam_eligible": 1573,
+     "seam_raw": 0.3539981245994568,
+     "seam_raw_p90": 0.6284779906272888,
+     "seam_field": 0.014216938987374306,
+     "seam_field_p90": 0.04708857834339142,
+     "field_used": true,
+     "field_hole_shift_p95": 0.21754220128059387,
+     "field_hole_shift_max": 0.26739442348480225
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw-135_pitch-38",
+    "attempt": 0,
+    "hole_frac": 0.4202,
+    "seam_rel_err": 0.0841,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 19.4,
+    "color_seam_before": 2.7,
+    "color_seam_after": 2.7,
+    "note": "implausible orientation: 0.29 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.3122864980268721,
+     "seam_samples": 2022,
+     "seam_eligible": 2022,
+     "seam_raw": 0.4857196807861328,
+     "seam_raw_p90": 0.7191014289855957,
+     "seam_field": 0.08412377536296844,
+     "seam_field_p90": 0.2127082347869873,
+     "field_used": true,
+     "field_hole_shift_p95": 0.30925270915031433,
+     "field_hole_shift_max": 0.4108855128288269
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw-135_pitch-38",
+    "attempt": 1,
+    "hole_frac": 0.4202,
+    "seam_rel_err": 0.056,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 25.0,
+    "color_seam_before": 2.73,
+    "color_seam_after": 2.73,
+    "note": "implausible orientation: 0.28 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.32717338838331383,
+     "seam_samples": 2022,
+     "seam_eligible": 2022,
+     "seam_raw": 0.46138298511505127,
+     "seam_raw_p90": 0.6383589506149292,
+     "seam_field": 0.05596844106912613,
+     "seam_field_p90": 0.20035816729068756,
+     "field_used": true,
+     "field_hole_shift_p95": 0.30871710181236267,
+     "field_hole_shift_max": 0.41159090399742126
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw-135_pitch-38",
+    "attempt": 2,
+    "hole_frac": 0.4202,
+    "seam_rel_err": 0.0761,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 21.3,
+    "color_seam_before": 2.54,
+    "color_seam_after": 2.54,
+    "note": "implausible orientation: 0.29 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.3337845193333987,
+     "seam_samples": 2022,
+     "seam_eligible": 2022,
+     "seam_raw": 0.4804267883300781,
+     "seam_raw_p90": 0.6993849277496338,
+     "seam_field": 0.07614479959011078,
+     "seam_field_p90": 0.22655783593654633,
+     "field_used": true,
+     "field_hole_shift_p95": 0.3270745277404785,
+     "field_hole_shift_max": 0.4278726279735565
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw180_pitch-38",
+    "attempt": 0,
+    "hole_frac": 0.4191,
+    "seam_rel_err": 0.0175,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 21.7,
+    "color_seam_before": 2.54,
+    "color_seam_after": 2.54,
+    "note": "implausible orientation: 0.22 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.28261957014522326,
+     "seam_samples": 2013,
+     "seam_eligible": 2013,
+     "seam_raw": 0.2667956054210663,
+     "seam_raw_p90": 0.5343921184539795,
+     "seam_field": 0.0174888726323843,
+     "seam_field_p90": 0.2323424369096756,
+     "field_used": true,
+     "field_hole_shift_p95": 0.4513702988624573,
+     "field_hole_shift_max": 0.5050755143165588
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw180_pitch-38",
+    "attempt": 1,
+    "hole_frac": 0.4191,
+    "seam_rel_err": 0.0178,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 26.9,
+    "color_seam_before": 2.8,
+    "color_seam_after": 2.8,
+    "note": "implausible orientation: 0.22 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.2654489644410384,
+     "seam_samples": 2013,
+     "seam_eligible": 2013,
+     "seam_raw": 0.2624441385269165,
+     "seam_raw_p90": 0.5239084959030151,
+     "seam_field": 0.0177575945854187,
+     "seam_field_p90": 0.21505780518054962,
+     "field_used": true,
+     "field_hole_shift_p95": 0.4471201002597809,
+     "field_hole_shift_max": 0.5035027265548706
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw180_pitch-38",
+    "attempt": 2,
+    "hole_frac": 0.4191,
+    "seam_rel_err": 0.0141,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 19.6,
+    "color_seam_before": 2.7,
+    "color_seam_after": 2.7,
+    "note": "implausible orientation: 0.22 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.27214693247214866,
+     "seam_samples": 2013,
+     "seam_eligible": 2013,
+     "seam_raw": 0.2423233687877655,
+     "seam_raw_p90": 0.528236985206604,
+     "seam_field": 0.014070111326873302,
+     "seam_field_p90": 0.22841228544712067,
+     "field_used": true,
+     "field_hole_shift_p95": 0.43865126371383667,
+     "field_hole_shift_max": 0.4986822009086609
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw0_pitch-90",
+    "attempt": 0,
+    "hole_frac": 0.4213,
+    "seam_rel_err": 0.1406,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 43.0,
+    "color_seam_before": 2.2,
+    "color_seam_after": 2.2,
+    "note": "",
+    "align": {
+     "scale": 0.9266885563328425,
+     "seam_samples": 1968,
+     "seam_eligible": 1968,
+     "seam_raw": 0.1405567228794098,
+     "seam_raw_p90": 0.6816626191139221,
+     "field_used": false
+    }
+   },
+   {
+    "phase": "ceiling",
+    "view_key": "yaw0_pitch38",
+    "attempt": 0,
+    "hole_frac": 0.5109,
+    "seam_rel_err": 0.0901,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 110.2,
+    "color_seam_before": 3.96,
+    "color_seam_after": 3.96,
+    "note": "",
+    "align": {
+     "scale": 1.476290671010954,
+     "seam_samples": 1437,
+     "seam_eligible": 1437,
+     "seam_raw": 0.09008461982011795,
+     "seam_raw_p90": 0.3007146418094635,
+     "field_used": false
+    }
+   },
+   {
+    "phase": "ceiling",
+    "view_key": "yaw45_pitch38",
+    "attempt": 0,
+    "hole_frac": 0.2344,
+    "seam_rel_err": 0.1279,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 21.4,
+    "color_seam_before": 3.95,
+    "color_seam_after": 3.95,
+    "note": "",
+    "align": {
+     "scale": 1.2270417514723961,
+     "seam_samples": 1842,
+     "seam_eligible": 1842,
+     "seam_raw": 0.12788107991218567,
+     "seam_raw_p90": 0.4654999375343323,
+     "field_used": false
+    }
+   },
+   {
+    "phase": "ceiling",
+    "view_key": "yaw-45_pitch38",
+    "attempt": 0,
+    "hole_frac": 0.2332,
+    "seam_rel_err": 0.1144,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 21.0,
+    "color_seam_before": 3.62,
+    "color_seam_after": 3.62,
+    "note": "",
+    "align": {
+     "scale": 0.7849358304039552,
+     "seam_samples": 1575,
+     "seam_eligible": 1575,
+     "seam_raw": 0.11436706781387329,
+     "seam_raw_p90": 0.6032501459121704,
+     "field_used": false
+    }
+   },
+   {
+    "phase": "ceiling",
+    "view_key": "yaw90_pitch38",
+    "attempt": 0,
+    "hole_frac": 0.2345,
+    "seam_rel_err": 0.1226,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 16.0,
+    "color_seam_before": 2.94,
+    "color_seam_after": 2.94,
+    "note": "implausible orientation: 0.20 of new geometry faces the expected way (< 0.25)",
+    "align": {
+     "scale": 0.6659927525378146,
+     "seam_samples": 1761,
+     "seam_eligible": 1761,
+     "seam_raw": 0.12256959825754166,
+     "seam_raw_p90": 0.39811989665031433,
+     "field_used": false
+    }
+   },
+   {
+    "phase": "ceiling",
+    "view_key": "yaw90_pitch38",
+    "attempt": 1,
+    "hole_frac": 0.2345,
+    "seam_rel_err": 0.1247,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 19.2,
+    "color_seam_before": 2.82,
+    "color_seam_after": 2.82,
+    "note": "",
+    "align": {
+     "scale": 0.6699552203322068,
+     "seam_samples": 1761,
+     "seam_eligible": 1761,
+     "seam_raw": 0.12472893297672272,
+     "seam_raw_p90": 0.3488938510417938,
+     "field_used": false
+    }
+   },
+   {
+    "phase": "ceiling",
+    "view_key": "yaw-90_pitch38",
+    "attempt": 0,
+    "hole_frac": 0.2338,
+    "seam_rel_err": 0.0107,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 15.2,
+    "color_seam_before": 4.02,
+    "color_seam_after": 4.02,
+    "note": "implausible orientation: 0.24 of new geometry faces the expected way (< 0.25)",
+    "align": {
+     "scale": 0.5520958785358335,
+     "seam_samples": 1607,
+     "seam_eligible": 1607,
+     "seam_raw": 0.24697858095169067,
+     "seam_raw_p90": 0.4208625555038452,
+     "seam_field": 0.010684486478567123,
+     "seam_field_p90": 0.0334651842713356,
+     "field_used": true,
+     "field_hole_shift_p95": 0.13195161521434784,
+     "field_hole_shift_max": 0.16919685900211334
+    }
+   },
+   {
+    "phase": "ceiling",
+    "view_key": "yaw-90_pitch38",
+    "attempt": 1,
+    "hole_frac": 0.2338,
+    "seam_rel_err": 0.0109,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 44.6,
+    "color_seam_before": 3.96,
+    "color_seam_after": 3.96,
+    "note": "",
+    "align": {
+     "scale": 0.5326421003085642,
+     "seam_samples": 1607,
+     "seam_eligible": 1607,
+     "seam_raw": 0.25211015343666077,
+     "seam_raw_p90": 0.4098915755748749,
+     "seam_field": 0.010873937979340553,
+     "seam_field_p90": 0.033512722700834274,
+     "field_used": true,
+     "field_hole_shift_p95": 0.13118766248226166,
+     "field_hole_shift_max": 0.15621806681156158
+    }
+   },
+   {
+    "phase": "ceiling",
+    "view_key": "yaw135_pitch38",
+    "attempt": 0,
+    "hole_frac": 0.233,
+    "seam_rel_err": 0.1234,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 99.0,
+    "color_seam_before": 2.71,
+    "color_seam_after": 2.71,
+    "note": "",
+    "align": {
+     "scale": 0.5199649649699595,
+     "seam_samples": 1672,
+     "seam_eligible": 1672,
+     "seam_raw": 0.12337411940097809,
+     "seam_raw_p90": 0.4834904074668884,
+     "field_used": false
+    }
+   },
+   {
+    "phase": "ceiling",
+    "view_key": "yaw-135_pitch38",
+    "attempt": 0,
+    "hole_frac": 0.1417,
+    "seam_rel_err": 0.0092,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 118.0,
+    "color_seam_before": 2.67,
+    "color_seam_after": 2.67,
+    "note": "implausible orientation: 0.21 of new geometry faces the expected way (< 0.25)",
+    "align": {
+     "scale": 0.47145171700331345,
+     "seam_samples": 2353,
+     "seam_eligible": 2353,
+     "seam_raw": 0.1954273283481598,
+     "seam_raw_p90": 0.2612352967262268,
+     "seam_field": 0.009232441894710064,
+     "seam_field_p90": 0.02612937055528164,
+     "field_used": true,
+     "field_hole_shift_p95": 0.059337910264730453,
+     "field_hole_shift_max": 0.08569374680519104
+    }
+   },
+   {
+    "phase": "ceiling",
+    "view_key": "yaw-135_pitch38",
+    "attempt": 1,
+    "hole_frac": 0.1417,
+    "seam_rel_err": 0.0084,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 127.5,
+    "color_seam_before": 2.73,
+    "color_seam_after": 2.73,
+    "note": "",
+    "align": {
+     "scale": 0.4530541590212625,
+     "seam_samples": 2353,
+     "seam_eligible": 2353,
+     "seam_raw": 0.17672045528888702,
+     "seam_raw_p90": 0.25843626260757446,
+     "seam_field": 0.008419780060648918,
+     "seam_field_p90": 0.02861485257744789,
+     "field_used": true,
+     "field_hole_shift_p95": 0.05287459120154381,
+     "field_hole_shift_max": 0.07573507726192474
+    }
+   },
+   {
+    "phase": "ceiling",
+    "view_key": "yaw0_pitch90",
+    "attempt": 0,
+    "hole_frac": 0.1571,
+    "seam_rel_err": 0.004,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 22.1,
+    "color_seam_before": 2.7,
+    "color_seam_after": 2.7,
+    "note": "",
+    "align": {
+     "scale": 1.4583253981662543,
+     "seam_samples": 1911,
+     "seam_eligible": 1911,
+     "seam_raw": 0.15880003571510315,
+     "seam_raw_p90": 0.23540721833705902,
+     "seam_field": 0.003972748294472694,
+     "seam_field_p90": 0.0538700670003891,
+     "field_used": true,
+     "field_hole_shift_p95": 0.04441208019852638,
+     "field_hole_shift_max": 0.047947850078344345
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw-90_pitch-38",
+    "attempt": 0,
+    "hole_frac": 0.1036,
+    "seam_rel_err": 0.0319,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 15.7,
+    "color_seam_before": 3.34,
+    "color_seam_after": 3.34,
+    "note": "implausible orientation: 0.03 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.581237699867118,
+     "seam_samples": 1560,
+     "seam_eligible": 1560,
+     "seam_raw": 0.20916306972503662,
+     "seam_raw_p90": 1.669297456741333,
+     "seam_field": 0.03192418813705444,
+     "seam_field_p90": 0.6490414142608643,
+     "field_used": true,
+     "field_hole_shift_p95": 0.2520347833633423,
+     "field_hole_shift_max": 0.30343544483184814
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw-90_pitch-38",
+    "attempt": 1,
+    "hole_frac": 0.1036,
+    "seam_rel_err": 0.0343,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 15.1,
+    "color_seam_before": 3.24,
+    "color_seam_after": 3.24,
+    "note": "implausible orientation: 0.03 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.5757445932627303,
+     "seam_samples": 1560,
+     "seam_eligible": 1560,
+     "seam_raw": 0.19729918241500854,
+     "seam_raw_p90": 1.6307364702224731,
+     "seam_field": 0.03425802290439606,
+     "seam_field_p90": 0.631322979927063,
+     "field_used": true,
+     "field_hole_shift_p95": 0.24923238158226013,
+     "field_hole_shift_max": 0.2996103763580322
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw-90_pitch-38",
+    "attempt": 2,
+    "hole_frac": 0.1036,
+    "seam_rel_err": 0.0347,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 15.7,
+    "color_seam_before": 3.5,
+    "color_seam_after": 3.5,
+    "note": "implausible orientation: 0.03 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.5729574652846028,
+     "seam_samples": 1560,
+     "seam_eligible": 1560,
+     "seam_raw": 0.179849773645401,
+     "seam_raw_p90": 1.7044731378555298,
+     "seam_field": 0.03470689803361893,
+     "seam_field_p90": 0.6804636120796204,
+     "field_used": true,
+     "field_hole_shift_p95": 0.2536475658416748,
+     "field_hole_shift_max": 0.30411651730537415
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw135_pitch-38",
+    "attempt": 0,
+    "hole_frac": 0.1327,
+    "seam_rel_err": 0.0171,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 15.5,
+    "color_seam_before": 2.01,
+    "color_seam_after": 2.01,
+    "note": "implausible orientation: 0.05 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.44135332263345467,
+     "seam_samples": 1647,
+     "seam_eligible": 1647,
+     "seam_raw": 0.28851214051246643,
+     "seam_raw_p90": 0.7267425060272217,
+     "seam_field": 0.0171265359967947,
+     "seam_field_p90": 0.16864773631095886,
+     "field_used": true,
+     "field_hole_shift_p95": 0.07973915338516235,
+     "field_hole_shift_max": 0.11439818143844604
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw135_pitch-38",
+    "attempt": 1,
+    "hole_frac": 0.1327,
+    "seam_rel_err": 0.017,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 16.3,
+    "color_seam_before": 2.07,
+    "color_seam_after": 2.07,
+    "note": "implausible orientation: 0.03 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.39787395049566027,
+     "seam_samples": 1647,
+     "seam_eligible": 1647,
+     "seam_raw": 0.2961830496788025,
+     "seam_raw_p90": 0.5969935655593872,
+     "seam_field": 0.01704038307070732,
+     "seam_field_p90": 0.031994711607694626,
+     "field_used": true,
+     "field_hole_shift_p95": 0.09169848263263702,
+     "field_hole_shift_max": 0.1420007199048996
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw135_pitch-38",
+    "attempt": 2,
+    "hole_frac": 0.1327,
+    "seam_rel_err": 0.0179,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 17.1,
+    "color_seam_before": 1.97,
+    "color_seam_after": 1.97,
+    "note": "implausible orientation: 0.05 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.4392983804992919,
+     "seam_samples": 1647,
+     "seam_eligible": 1647,
+     "seam_raw": 0.25339385867118835,
+     "seam_raw_p90": 0.6421982645988464,
+     "seam_field": 0.01792294904589653,
+     "seam_field_p90": 0.08707035332918167,
+     "field_used": true,
+     "field_hole_shift_p95": 0.08072514832019806,
+     "field_hole_shift_max": 0.11831289529800415
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw-135_pitch-38",
+    "attempt": 0,
+    "hole_frac": 0.2284,
+    "seam_rel_err": 0.128,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 16.7,
+    "color_seam_before": 2.57,
+    "color_seam_after": 2.57,
+    "note": "implausible orientation: 0.02 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.7801057437112657,
+     "seam_samples": 2940,
+     "seam_eligible": 2940,
+     "seam_raw": 0.15901143848896027,
+     "seam_raw_p90": 2.2200372219085693,
+     "seam_field": 0.12799698114395142,
+     "seam_field_p90": 0.9539762139320374,
+     "field_used": true,
+     "field_hole_shift_p95": 0.2806905210018158,
+     "field_hole_shift_max": 0.3421952724456787
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw-135_pitch-38",
+    "attempt": 1,
+    "hole_frac": 0.2284,
+    "seam_rel_err": 0.1183,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 16.3,
+    "color_seam_before": 2.79,
+    "color_seam_after": 2.79,
+    "note": "implausible orientation: 0.06 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.5520327174452344,
+     "seam_samples": 2940,
+     "seam_eligible": 2940,
+     "seam_raw": 0.43302562832832336,
+     "seam_raw_p90": 1.273175597190857,
+     "seam_field": 0.11832159757614136,
+     "seam_field_p90": 0.395670622587204,
+     "field_used": true,
+     "field_hole_shift_p95": 0.23551508784294128,
+     "field_hole_shift_max": 0.31702178716659546
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw-135_pitch-38",
+    "attempt": 2,
+    "hole_frac": 0.2284,
+    "seam_rel_err": 0.1378,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 17.1,
+    "color_seam_before": 2.69,
+    "color_seam_after": 2.69,
+    "note": "implausible orientation: 0.06 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.5628456080526206,
+     "seam_samples": 2940,
+     "seam_eligible": 2940,
+     "seam_raw": 0.45249316096305847,
+     "seam_raw_p90": 1.2909718751907349,
+     "seam_field": 0.13776695728302002,
+     "seam_field_p90": 0.40871095657348633,
+     "field_used": true,
+     "field_hole_shift_p95": 0.23570524156093597,
+     "field_hole_shift_max": 0.32125699520111084
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw180_pitch-38",
+    "attempt": 0,
+    "hole_frac": 0.2155,
+    "seam_rel_err": 0.0458,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 18.7,
+    "color_seam_before": 2.5,
+    "color_seam_after": 2.5,
+    "note": "implausible orientation: 0.03 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.335660780805653,
+     "seam_samples": 2502,
+     "seam_eligible": 2502,
+     "seam_raw": 0.49775612354278564,
+     "seam_raw_p90": 0.6180168986320496,
+     "seam_field": 0.0458286851644516,
+     "seam_field_p90": 0.1767415702342987,
+     "field_used": true,
+     "field_hole_shift_p95": 0.16102784872055054,
+     "field_hole_shift_max": 0.18958032131195068
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw180_pitch-38",
+    "attempt": 1,
+    "hole_frac": 0.2155,
+    "seam_rel_err": 0.0623,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 15.7,
+    "color_seam_before": 2.58,
+    "color_seam_after": 2.58,
+    "note": "implausible orientation: 0.04 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.365756854899957,
+     "seam_samples": 2502,
+     "seam_eligible": 2502,
+     "seam_raw": 0.4950156807899475,
+     "seam_raw_p90": 0.7268208265304565,
+     "seam_field": 0.06232350319623947,
+     "seam_field_p90": 0.173820361495018,
+     "field_used": true,
+     "field_hole_shift_p95": 0.15931066870689392,
+     "field_hole_shift_max": 0.19256120920181274
+    }
+   },
+   {
+    "phase": "floor",
+    "view_key": "yaw180_pitch-38",
+    "attempt": 2,
+    "hole_frac": 0.2155,
+    "seam_rel_err": 0.0586,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 17.5,
+    "color_seam_before": 2.42,
+    "color_seam_after": 2.42,
+    "note": "implausible orientation: 0.04 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.3341785819658555,
+     "seam_samples": 2502,
+     "seam_eligible": 2502,
+     "seam_raw": 0.4922384023666382,
+     "seam_raw_p90": 0.6677184104919434,
+     "seam_field": 0.058594606816768646,
+     "seam_field_p90": 0.16816823184490204,
+     "field_used": true,
+     "field_hole_shift_p95": 0.15352840721607208,
+     "field_hole_shift_max": 0.17898106575012207
+    }
+   },
+   {
+    "phase": "walk",
+    "view_key": "walk[0.0, 0.0, 2.0]_yaw240_pitch-25",
+    "attempt": 0,
+    "hole_frac": 0.7966,
+    "seam_rel_err": 0.0438,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 30.1,
+    "color_seam_before": 5.1,
+    "color_seam_after": 5.1,
+    "note": "",
+    "align": {
+     "scale": 0.7262715935627243,
+     "seam_samples": 2383,
+     "seam_eligible": 2383,
+     "seam_raw": 0.28594499826431274,
+     "seam_raw_p90": 0.40209534764289856,
+     "seam_field": 0.04375641420483589,
+     "seam_field_p90": 0.20971718430519104,
+     "field_used": true,
+     "field_hole_shift_p95": 0.2767225205898285,
+     "field_hole_shift_max": 0.30830439925193787
+    }
+   },
+   {
+    "phase": "walk",
+    "view_key": "walk[0.0, 0.0, 1.39]_yaw60_pitch-25",
+    "attempt": 0,
+    "hole_frac": 0.6957,
+    "seam_rel_err": 0.0347,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 26.5,
+    "color_seam_before": 3.29,
+    "color_seam_after": 3.29,
+    "note": "",
+    "align": {
+     "scale": 0.8445299402312262,
+     "seam_samples": 3087,
+     "seam_eligible": 3087,
+     "seam_raw": 0.03474697843194008,
+     "seam_raw_p90": 0.2898713946342468,
+     "field_used": false
+    }
+   },
+   {
+    "phase": "walk",
+    "view_key": "walk[0.0, 0.0, 2.0]_yaw300_pitch0",
+    "attempt": 0,
+    "hole_frac": 0.4542,
+    "seam_rel_err": 0.0498,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 25.1,
+    "color_seam_before": 4.4,
+    "color_seam_after": 4.4,
+    "note": "",
+    "align": {
+     "scale": 0.91967524150669,
+     "seam_samples": 4263,
+     "seam_eligible": 4263,
+     "seam_raw": 0.04983723536133766,
+     "seam_raw_p90": 0.16145966947078705,
+     "field_used": false
+    }
+   },
+   {
+    "phase": "walk",
+    "view_key": "walk[0.0, 0.0, 2.0]_yaw60_pitch0",
+    "attempt": 0,
+    "hole_frac": 0.2791,
+    "seam_rel_err": 0.0373,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 24.4,
+    "color_seam_before": 3.41,
+    "color_seam_after": 3.41,
+    "note": "",
+    "align": {
+     "scale": 0.911770469918125,
+     "seam_samples": 3798,
+     "seam_eligible": 3798,
+     "seam_raw": 0.03733787685632706,
+     "seam_raw_p90": 0.15912814438343048,
+     "field_used": false
+    }
+   },
+   {
+    "phase": "repair",
+    "view_key": "repair:rot_y180_p-40",
+    "attempt": 0,
+    "hole_frac": 0.2131,
+    "seam_rel_err": 0.0477,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 16.6,
+    "color_seam_before": 2.69,
+    "color_seam_after": 2.69,
+    "note": "implausible orientation: 0.04 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.3514817489760571,
+     "seam_samples": 2515,
+     "seam_eligible": 2515,
+     "seam_raw": 0.49080440402030945,
+     "seam_raw_p90": 0.6656681895256042,
+     "seam_field": 0.047739699482917786,
+     "seam_field_p90": 0.16452868282794952,
+     "field_used": true,
+     "field_hole_shift_p95": 0.14930276572704315,
+     "field_hole_shift_max": 0.17769229412078857
+    }
+   },
+   {
+    "phase": "repair",
+    "view_key": "repair:rot_y180_p-40",
+    "attempt": 1,
+    "hole_frac": 0.2131,
+    "seam_rel_err": 0.0514,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 16.4,
+    "color_seam_before": 2.44,
+    "color_seam_after": 2.44,
+    "note": "implausible orientation: 0.05 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.3604323327112776,
+     "seam_samples": 2515,
+     "seam_eligible": 2515,
+     "seam_raw": 0.48674991726875305,
+     "seam_raw_p90": 0.6685847640037537,
+     "seam_field": 0.051417846232652664,
+     "seam_field_p90": 0.15661713480949402,
+     "field_used": true,
+     "field_hole_shift_p95": 0.14311803877353668,
+     "field_hole_shift_max": 0.17261528968811035
+    }
+   },
+   {
+    "phase": "repair",
+    "view_key": "repair:rot_y180_p-40",
+    "attempt": 2,
+    "hole_frac": 0.2131,
+    "seam_rel_err": 0.0498,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 15.2,
+    "color_seam_before": 2.46,
+    "color_seam_after": 2.46,
+    "note": "implausible orientation: 0.04 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.34111497991691647,
+     "seam_samples": 2515,
+     "seam_eligible": 2515,
+     "seam_raw": 0.5040104985237122,
+     "seam_raw_p90": 0.6760666370391846,
+     "seam_field": 0.04981490224599838,
+     "seam_field_p90": 0.19017834961414337,
+     "field_used": true,
+     "field_hole_shift_p95": 0.1683543175458908,
+     "field_hole_shift_max": 0.20125091075897217
+    }
+   },
+   {
+    "phase": "repair",
+    "view_key": "repair:rot_y270_p-40",
+    "attempt": 0,
+    "hole_frac": 0.1032,
+    "seam_rel_err": 0.0433,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 14.7,
+    "color_seam_before": 3.24,
+    "color_seam_after": 3.24,
+    "note": "implausible orientation: 0.04 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.5922621999094152,
+     "seam_samples": 1568,
+     "seam_eligible": 1568,
+     "seam_raw": 0.20659038424491882,
+     "seam_raw_p90": 1.7197058200836182,
+     "seam_field": 0.04332441836595535,
+     "seam_field_p90": 0.691923201084137,
+     "field_used": true,
+     "field_hole_shift_p95": 0.2568240761756897,
+     "field_hole_shift_max": 0.3090246021747589
+    }
+   },
+   {
+    "phase": "repair",
+    "view_key": "repair:rot_y270_p-40",
+    "attempt": 1,
+    "hole_frac": 0.1032,
+    "seam_rel_err": 0.0317,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 16.1,
+    "color_seam_before": 3.38,
+    "color_seam_after": 3.38,
+    "note": "implausible orientation: 0.04 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.5512618663503571,
+     "seam_samples": 1568,
+     "seam_eligible": 1568,
+     "seam_raw": 0.2571221590042114,
+     "seam_raw_p90": 1.58473539352417,
+     "seam_field": 0.031709760427474976,
+     "seam_field_p90": 0.6031742095947266,
+     "field_used": true,
+     "field_hole_shift_p95": 0.24091170728206635,
+     "field_hole_shift_max": 0.2968559265136719
+    }
+   },
+   {
+    "phase": "repair",
+    "view_key": "repair:rot_y270_p-40",
+    "attempt": 2,
+    "hole_frac": 0.1032,
+    "seam_rel_err": 0.0327,
+    "accepted": false,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 15.5,
+    "color_seam_before": 3.03,
+    "color_seam_after": 3.03,
+    "note": "implausible orientation: 0.04 of new geometry faces the expected way (< 0.40)",
+    "align": {
+     "scale": 0.5617359396031494,
+     "seam_samples": 1568,
+     "seam_eligible": 1568,
+     "seam_raw": 0.19864775240421295,
+     "seam_raw_p90": 1.644260287284851,
+     "seam_field": 0.03270912915468216,
+     "seam_field_p90": 0.6408031582832336,
+     "field_used": true,
+     "field_hole_shift_p95": 0.24663251638412476,
+     "field_hole_shift_max": 0.29922184348106384
+    }
+   },
+   {
+    "phase": "repair",
+    "view_key": "repair:move_fwd_1.62m_look_back",
+    "attempt": 0,
+    "hole_frac": 0.0626,
+    "seam_rel_err": 0.0886,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 21.8,
+    "color_seam_before": 8.05,
+    "color_seam_after": 8.05,
+    "note": "",
+    "align": {
+     "scale": 0.46668633984749414,
+     "seam_samples": 3404,
+     "seam_eligible": 3416,
+     "seam_raw": 0.08858726173639297,
+     "seam_raw_p90": 0.23777860403060913,
+     "field_used": false
+    }
+   },
+   {
+    "phase": "repair",
+    "view_key": "repair:move_fwd_1.62m_look_along",
+    "attempt": 0,
+    "hole_frac": 0.0232,
+    "seam_rel_err": 0.0143,
+    "accepted": true,
+    "soft_accept": false,
+    "skipped": false,
+    "seam_vacuous": false,
+    "seconds": 22.6,
+    "color_seam_before": 5.5,
+    "color_seam_after": 5.5,
+    "note": "",
+    "align": {
+     "scale": 0.9595358862724545,
+     "seam_samples": 2363,
+     "seam_eligible": 2363,
+     "seam_raw": 0.014266620390117168,
+     "seam_raw_p90": 0.05692413076758385,
+     "field_used": false
+    }
+   }
+  ],
+  "seconds_per_attempt_median": 21.6
+ },
+ "completion": {
+  "steps": 39,
+  "fov_expand": 70.0,
+  "unresolved_sphere_keys": [
+   "yaw-90_pitch-38",
+   "yaw135_pitch-38",
+   "yaw-135_pitch-38",
+   "yaw180_pitch-38"
+  ]
+ },
+ "gallery": {
+  "rotate yaw 0 pitch 0": 1.0,
+  "rotate yaw -60 pitch 0": 1.0,
+  "rotate yaw -120 pitch 0": 1.0,
+  "rotate yaw 60 pitch 0": 1.0,
+  "rotate yaw 0 pitch 30": 1.0,
+  "rotate yaw 0 pitch -35": 1.0,
+  "walk forward (0.43 m)": 1.0,
+  "step left (0.39 m)": 0.997,
+  "step right + up (0.43 m)": 1.0
+ },
+ "gallery_clay": {
+  "rotate yaw 0 pitch 0": 0.993,
+  "walk forward (0.43 m)": 0.992,
+  "step left (0.39 m)": 0.987
+ },
+ "gallery_scene_scale_m": 1.236,
+ "completeness": {
+  "n_probes": 20,
+  "coverage_mean": 0.9913,
+  "coverage_min": 0.958,
+  "solid_coverage_mean": 0.991,
+  "solid_coverage_min": 0.9569,
+  "probes_ge_99": 15,
+  "worst": [
+   [
+    "rot_y90_p0",
+    0.958
+   ],
+   [
+    "move_fwd_1.62m_look_back",
+    0.982
+   ],
+   [
+    "move_fwd_1.62m_look_along",
+    0.986
+   ],
+   [
+    "rot_y180_p-40",
+    0.987
+   ],
+   [
+    "rot_p90",
+    0.99
+   ]
+  ]
+ },
+ "rotation_probes": {
+  "n": 18,
+  "mean": 0.9921,
+  "min": 0.958,
+  "per_probe": {
+   "rot_y0_p0": 0.9932,
+   "rot_y45_p0": 0.9926,
+   "rot_y90_p0": 0.958,
+   "rot_y135_p0": 0.9941,
+   "rot_y180_p0": 0.9999,
+   "rot_y225_p0": 0.998,
+   "rot_y270_p0": 0.9926,
+   "rot_y315_p0": 0.9946,
+   "rot_y0_p40": 0.9962,
+   "rot_y90_p40": 0.9935,
+   "rot_y180_p40": 0.9957,
+   "rot_y270_p40": 0.9956,
+   "rot_y0_p-40": 0.9968,
+   "rot_y90_p-40": 0.9912,
+   "rot_y180_p-40": 0.9868,
+   "rot_y270_p-40": 0.9936,
+   "rot_p90": 0.9899,
+   "rot_p-90": 0.996
+  }
+ },
+ "walk_probes": {
+  "n": 2,
+  "mean": 0.9836,
+  "per_probe": {
+   "move_fwd_1.62m_look_along": 0.9855,
+   "move_fwd_1.62m_look_back": 0.9816
+  }
+ },
+ "provenance": {
+  "surface_splats": 3140372,
+  "inconsistent": 0,
+  "orphans": 0,
+  "inconsistent_frac": 0.0,
+  "per_view": {}
+ },
+ "orientation": {
+  "n_views": 13,
+  "below_threshold": 0,
+  "mean_by_surface": {
+   "floor": 0.6657,
+   "ceiling": 0.5261
+  },
+  "views": [
+   {
+    "view": 11,
+    "pitch": -38.5,
+    "surface": "floor",
+    "threshold_key": "floor",
+    "frac": 0.8187,
+    "min": 0.4,
+    "pass": true
+   },
+   {
+    "view": 12,
+    "pitch": -38.5,
+    "surface": "floor",
+    "threshold_key": "floor",
+    "frac": 0.7183,
+    "min": 0.4,
+    "pass": true
+   },
+   {
+    "view": 13,
+    "pitch": -38.5,
+    "surface": "floor",
+    "threshold_key": "floor",
+    "frac": 0.5885,
+    "min": 0.4,
+    "pass": true
+   },
+   {
+    "view": 14,
+    "pitch": -38.5,
+    "surface": "floor",
+    "threshold_key": "floor",
+    "frac": 0.4393,
+    "min": 0.4,
+    "pass": true
+   },
+   {
+    "view": 15,
+    "pitch": -90.0,
+    "surface": "floor",
+    "threshold_key": "pole",
+    "frac": 0.7638,
+    "min": 0.5,
+    "pass": true
+   },
+   {
+    "view": 16,
+    "pitch": 38.5,
+    "surface": "ceiling",
+    "threshold_key": "ceiling",
+    "frac": 0.9572,
+    "min": 0.25,
+    "pass": true
+   },
+   {
+    "view": 17,
+    "pitch": 38.5,
+    "surface": "ceiling",
+    "threshold_key": "ceiling",
+    "frac": 0.6217,
+    "min": 0.25,
+    "pass": true
+   },
+   {
+    "view": 18,
+    "pitch": 38.5,
+    "surface": "ceiling",
+    "threshold_key": "ceiling",
+    "frac": 0.5299,
+    "min": 0.25,
+    "pass": true
+   },
+   {
+    "view": 19,
+    "pitch": 38.5,
+    "surface": "ceiling",
+    "threshold_key": "ceiling",
+    "frac": 0.3356,
+    "min": 0.25,
+    "pass": true
+   },
+   {
+    "view": 20,
+    "pitch": 38.5,
+    "surface": "ceiling",
+    "threshold_key": "ceiling",
+    "frac": 0.2637,
+    "min": 0.25,
+    "pass": true
+   },
+   {
+    "view": 21,
+    "pitch": 38.5,
+    "surface": "ceiling",
+    "threshold_key": "ceiling",
+    "frac": 0.3808,
+    "min": 0.25,
+    "pass": true
+   },
+   {
+    "view": 22,
+    "pitch": 38.5,
+    "surface": "ceiling",
+    "threshold_key": "ceiling",
+    "frac": 0.2556,
+    "min": 0.25,
+    "pass": true
+   },
+   {
+    "view": 23,
+    "pitch": 90.0,
+    "surface": "ceiling",
+    "threshold_key": "pole",
+    "frac": 0.8642,
+    "min": 0.5,
+    "pass": true
+   }
+  ]
+ },
+ "fidelity": 27.73,
+ "coverage_mean": 0.9905,
+ "floater_frac": 0.00021,
+ "seam_rel_err_max": 0.1429,
+ "consistency": {
+  "accepted_steps": 29,
+  "rejected_attempts": 33,
+  "soft_accepted_steps": 0,
+  "seam_vacuous_steps": 0,
+  "seam_rel_err_median": 0.0462,
+  "seam_rel_err_max": 0.1429
+ },
+ "alignment": {
+  "siglip_prob_novel_mean": 0.1136,
+  "siglip_prob_keyframe": 0.5933,
+  "style_consistency_vs_keyframe": 0.8247
+ },
+ "gate": {
+  "checks": {
+   "fidelity.psnr_mean": {
+    "value": 27.73,
+    "threshold": ">= 24.0",
+    "pass": true
+   },
+   "coverage.coverage_mean": {
+    "value": 0.9905,
+    "threshold": ">= 0.8",
+    "pass": true
+   },
+   "completeness.coverage_mean": {
+    "value": 0.9913,
+    "threshold": ">= 0.95",
+    "pass": true
+   },
+   "splats.floater_frac": {
+    "value": 0.00021,
+    "threshold": "<= 0.02",
+    "pass": true
+   },
+   "consistency.seam_rel_err_max": {
+    "value": 0.1429,
+    "threshold": "<= 0.15",
+    "pass": true
+   }
+  },
+  "pass": true
+ },
+ "export": {
+  "files": {
+   "gaussian_splats_ply": "world.ply",
+   "gaussian_splats_splat": "world.splat",
+   "textured_mesh_glb": "world.glb",
+   "godot_scene": "world.tscn",
+   "camera_path": "camera_path.json",
+   "source_cameras": "cameras.json",
+   "web_viewer": "viewer.html"
+  },
+  "stats": {
+   "gaussians": 3214927,
+   "mesh_faces": 6249895,
+   "views": 30
+  }
+ },
+ "export_report": {
+  "glb": {
+   "repair": {
+    "faces_in": 6248559,
+    "removed_degenerate": 0,
+    "removed_slivers": 6,
+    "removed_stretched": 33775,
+    "removed_duplicates": 0,
+    "removed_small_component_faces": 10318,
+    "removed_components": 1519,
+    "faces_out": 6204460
+   },
+   "faces": 199999,
+   "texture_coverage": 0.66,
+   "sky_faces": 1336,
+   "collider_faces": 20000,
+   "bytes": 9906216
+  }
+ },
+ "stages": [
+  {
+   "stage": "load:dreamshaper8-lcm",
+   "seconds": 11.5
+  },
+  {
+   "stage": "text2image:keyframe",
+   "seconds": 68.75
+  },
+  {
+   "stage": "load:moge2-vits",
+   "seconds": 4.37
+  },
+  {
+   "stage": "geometry:keyframe",
+   "seconds": 16.72
+  },
+  {
+   "stage": "load:dreamshaper8-inpaint-lcm",
+   "seconds": 39.85
+  },
+  {
+   "stage": "expand:yaw0_pitch0",
+   "seconds": 89.83
+  },
+  {
+   "stage": "expand:yaw36_pitch0",
+   "seconds": 23.48
+  },
+  {
+   "stage": "expand:yaw-36_pitch0",
+   "seconds": 25.7
+  },
+  {
+   "stage": "expand:yaw72_pitch0",
+   "seconds": 23.94
+  },
+  {
+   "stage": "expand:yaw-72_pitch0",
+   "seconds": 24.06
+  },
+  {
+   "stage": "expand:yaw108_pitch0",
+   "seconds": 23.73
+  },
+  {
+   "stage": "expand:yaw-108_pitch0",
+   "seconds": 24.21
+  },
+  {
+   "stage": "expand:yaw144_pitch0",
+   "seconds": 24.31
+  },
+  {
+   "stage": "expand:yaw-144_pitch0",
+   "seconds": 35.84
+  },
+  {
+   "stage": "expand:yaw180_pitch0",
+   "seconds": 24.12
+  },
+  {
+   "stage": "expand:yaw0_pitch-38",
+   "seconds": 25.59
+  },
+  {
+   "stage": "expand:yaw45_pitch-38",
+   "seconds": 21.75
+  },
+  {
+   "stage": "expand:yaw-45_pitch-38",
+   "seconds": 22.82
+  },
+  {
+   "stage": "expand:yaw90_pitch-38",
+   "seconds": 22.96
+  },
+  {
+   "stage": "expand:yaw-90_pitch-38",
+   "seconds": 19.13
+  },
+  {
+   "stage": "expand:yaw-90_pitch-38",
+   "seconds": 22.77
+  },
+  {
+   "stage": "expand:yaw-90_pitch-38",
+   "seconds": 19.2
+  },
+  {
+   "stage": "expand:yaw135_pitch-38",
+   "seconds": 18.34
+  },
+  {
+   "stage": "expand:yaw135_pitch-38",
+   "seconds": 18.31
+  },
+  {
+   "stage": "expand:yaw135_pitch-38",
+   "seconds": 17.9
+  },
+  {
+   "stage": "expand:yaw-135_pitch-38",
+   "seconds": 19.36
+  },
+  {
+   "stage": "expand:yaw-135_pitch-38",
+   "seconds": 24.97
+  },
+  {
+   "stage": "expand:yaw-135_pitch-38",
+   "seconds": 21.32
+  },
+  {
+   "stage": "expand:yaw180_pitch-38",
+   "seconds": 21.74
+  },
+  {
+   "stage": "expand:yaw180_pitch-38",
+   "seconds": 26.88
+  },
+  {
+   "stage": "expand:yaw180_pitch-38",
+   "seconds": 19.58
+  },
+  {
+   "stage": "expand:yaw0_pitch-90",
+   "seconds": 42.98
+  },
+  {
+   "stage": "expand:yaw0_pitch38",
+   "seconds": 110.17
+  },
+  {
+   "stage": "expand:yaw45_pitch38",
+   "seconds": 21.42
+  },
+  {
+   "stage": "expand:yaw-45_pitch38",
+   "seconds": 21.03
+  },
+  {
+   "stage": "expand:yaw90_pitch38",
+   "seconds": 16.02
+  },
+  {
+   "stage": "expand:yaw90_pitch38",
+   "seconds": 19.25
+  },
+  {
+   "stage": "expand:yaw-90_pitch38",
+   "seconds": 15.23
+  },
+  {
+   "stage": "expand:yaw-90_pitch38",
+   "seconds": 44.64
+  },
+  {
+   "stage": "expand:yaw135_pitch38",
+   "seconds": 99.01
+  },
+  {
+   "stage": "expand:yaw-135_pitch38",
+   "seconds": 118.0
+  },
+  {
+   "stage": "expand:yaw-135_pitch38",
+   "seconds": 127.47
+  },
+  {
+   "stage": "expand:yaw0_pitch90",
+   "seconds": 22.14
+  },
+  {
+   "stage": "expand:yaw-90_pitch-38",
+   "seconds": 15.74
+  },
+  {
+   "stage": "expand:yaw-90_pitch-38",
+   "seconds": 15.09
+  },
+  {
+   "stage": "expand:yaw-90_pitch-38",
+   "seconds": 15.66
+  },
+  {
+   "stage": "expand:yaw135_pitch-38",
+   "seconds": 15.53
+  },
+  {
+   "stage": "expand:yaw135_pitch-38",
+   "seconds": 16.33
+  },
+  {
+   "stage": "expand:yaw135_pitch-38",
+   "seconds": 17.07
+  },
+  {
+   "stage": "expand:yaw-135_pitch-38",
+   "seconds": 16.66
+  },
+  {
+   "stage": "expand:yaw-135_pitch-38",
+   "seconds": 16.34
+  },
+  {
+   "stage": "expand:yaw-135_pitch-38",
+   "seconds": 17.14
+  },
+  {
+   "stage": "expand:yaw180_pitch-38",
+   "seconds": 18.65
+  },
+  {
+   "stage": "expand:yaw180_pitch-38",
+   "seconds": 15.65
+  },
+  {
+   "stage": "expand:yaw180_pitch-38",
+   "seconds": 17.45
+  },
+  {
+   "stage": "expand:walk[0.0, 0.0, 2.0]_yaw240_pitch-25",
+   "seconds": 30.14
+  },
+  {
+   "stage": "expand:walk[0.0, 0.0, 1.39]_yaw60_pitch-25",
+   "seconds": 26.55
+  },
+  {
+   "stage": "expand:walk[0.0, 0.0, 2.0]_yaw300_pitch0",
+   "seconds": 25.05
+  },
+  {
+   "stage": "expand:walk[0.0, 0.0, 2.0]_yaw60_pitch0",
+   "seconds": 24.44
+  },
+  {
+   "stage": "expand:repair:rot_y180_p-40",
+   "seconds": 16.57
+  },
+  {
+   "stage": "expand:repair:rot_y180_p-40",
+   "seconds": 16.42
+  },
+  {
+   "stage": "expand:repair:rot_y180_p-40",
+   "seconds": 15.24
+  },
+  {
+   "stage": "expand:repair:rot_y270_p-40",
+   "seconds": 14.74
+  },
+  {
+   "stage": "expand:repair:rot_y270_p-40",
+   "seconds": 16.1
+  },
+  {
+   "stage": "expand:repair:rot_y270_p-40",
+   "seconds": 15.49
+  },
+  {
+   "stage": "expand:repair:move_fwd_1.62m_look_back",
+   "seconds": 21.85
+  },
+  {
+   "stage": "expand:repair:move_fwd_1.62m_look_along",
+   "seconds": 22.61
+  },
+  {
+   "stage": "load:siglip-base",
+   "seconds": 1.2
+  },
+  {
+   "stage": "qc",
+   "seconds": 74.63
+  },
+  {
+   "stage": "export",
+   "seconds": 52.49
+  }
+ ]
+}

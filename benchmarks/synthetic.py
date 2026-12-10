@@ -36,19 +36,29 @@ def _noise(h, w, rng, octaves=5):
     return out / out.max()
 
 
-def _quad(p0, du, dv, nu, nv, base, rng):
-    """Subdivided textured quad p0 + s*du + t*dv."""
+def _quad(p0, du, dv, nu, nv, base, rng, texture="noise"):
+    """Subdivided textured quad p0 + s*du + t*dv.
+
+    texture: "noise" (multi-scale noise, the default), "flat" (cel-shaded: the base colour in four
+    broad shading bands, no fine texture) or "low" (noise at 6 % contrast)."""
     s, t = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nv))
     V = p0 + s[..., None] * du + t[..., None] * dv
-    tex = _noise(nv, nu, rng)
-    C = np.clip(0.35 * tex + 0.65 * np.asarray(base) * (0.6 + 0.8 * tex[..., :1]), 0, 1)
+    base = np.asarray(base)
+    if texture == "flat":
+        band = np.floor(_noise(nv, nu, rng, octaves=1)[..., :1] * 3.999) / 3.0
+        C = np.clip(base * (0.7 + 0.3 * band), 0, 1) * np.ones(3)
+    elif texture == "low":
+        C = np.clip(base * (1.0 + 0.06 * (_noise(nv, nu, rng) - 0.5)), 0, 1)
+    else:
+        tex = _noise(nv, nu, rng)
+        C = np.clip(0.35 * tex + 0.65 * base * (0.6 + 0.8 * tex[..., :1]), 0, 1)
     idx = np.arange(nu * nv).reshape(nv, nu)
     a, b, c, d = idx[:-1, :-1], idx[:-1, 1:], idx[1:, :-1], idx[1:, 1:]
     F = np.concatenate([np.stack([a, c, b], -1).reshape(-1, 3), np.stack([b, c, d], -1).reshape(-1, 3)])
     return V.reshape(-1, 3), F, C.reshape(-1, 3)
 
 
-def _box(lo, hi, base, rng, res=40):
+def _box(lo, hi, base, rng, res=40, texture="noise"):
     lo, hi = np.asarray(lo, float), np.asarray(hi, float)
     e = hi - lo
     X, Y, Z = np.eye(3)
@@ -57,25 +67,25 @@ def _box(lo, hi, base, rng, res=40):
         (lo, Y * e[1], Z * e[2]), (lo + X * e[0], Z * e[2], Y * e[1]),
         (lo, Z * e[2], X * e[0]), (lo + Y * e[1], X * e[0], Z * e[2]),
     ]
-    return [_quad(p, du, dv, res, res, base, rng) for p, du, dv in faces]
+    return [_quad(p, du, dv, res, res, base, rng, texture) for p, du, dv in faces]
 
 
-def make_room(seed: int = 0, size=(6.0, 3.0, 7.0)) -> MeshData:
+def make_room(seed: int = 0, size=(6.0, 3.0, 7.0), texture: str = "noise") -> MeshData:
     """Room in the OpenCV-style world frame: y down, floor at y=+1.5, camera near origin."""
     rng = np.random.default_rng(seed)
     W, H, D = size
     x0, x1, y0, y1, z0, z1 = -W / 2, W / 2, -H / 2, H / 2, -D / 2, D / 2
     parts = [
-        _quad(np.array([x0, y1, z0]), np.array([W, 0, 0]), np.array([0, 0, D]), 180, 210, (0.55, 0.38, 0.22), rng),  # floor
-        _quad(np.array([x0, y0, z0]), np.array([0, 0, D]), np.array([W, 0, 0]), 120, 140, (0.9, 0.9, 0.85), rng),  # ceiling
-        _quad(np.array([x0, y0, z1]), np.array([W, 0, 0]), np.array([0, H, 0]), 180, 90, (0.7, 0.75, 0.85), rng),  # far wall
-        _quad(np.array([x0, y0, z0]), np.array([0, H, 0]), np.array([W, 0, 0]), 90, 180, (0.85, 0.7, 0.6), rng),  # back wall
-        _quad(np.array([x0, y0, z0]), np.array([0, 0, D]), np.array([0, H, 0]), 210, 90, (0.6, 0.8, 0.65), rng),  # left
-        _quad(np.array([x1, y0, z0]), np.array([0, H, 0]), np.array([0, 0, D]), 90, 210, (0.8, 0.8, 0.55), rng),  # right
+        _quad(np.array([x0, y1, z0]), np.array([W, 0, 0]), np.array([0, 0, D]), 180, 210, (0.55, 0.38, 0.22), rng, texture),  # floor
+        _quad(np.array([x0, y0, z0]), np.array([0, 0, D]), np.array([W, 0, 0]), 120, 140, (0.9, 0.9, 0.85), rng, texture),  # ceiling
+        _quad(np.array([x0, y0, z1]), np.array([W, 0, 0]), np.array([0, H, 0]), 180, 90, (0.7, 0.75, 0.85), rng, texture),  # far wall
+        _quad(np.array([x0, y0, z0]), np.array([0, H, 0]), np.array([W, 0, 0]), 90, 180, (0.85, 0.7, 0.6), rng, texture),  # back wall
+        _quad(np.array([x0, y0, z0]), np.array([0, 0, D]), np.array([0, H, 0]), 210, 90, (0.6, 0.8, 0.65), rng, texture),  # left
+        _quad(np.array([x1, y0, z0]), np.array([0, H, 0]), np.array([0, 0, D]), 90, 210, (0.8, 0.8, 0.55), rng, texture),  # right
     ]
-    parts += _box([-2.2, 0.6, 1.5], [-0.8, 1.5, 2.6], (0.3, 0.35, 0.6), rng)  # sofa block
-    parts += _box([0.6, 0.9, 0.8], [1.6, 1.5, 1.6], (0.6, 0.3, 0.2), rng)  # table
-    parts += _box([1.9, -0.6, 2.6], [2.6, 1.5, 3.3], (0.4, 0.55, 0.3), rng)  # cabinet
+    parts += _box([-2.2, 0.6, 1.5], [-0.8, 1.5, 2.6], (0.3, 0.35, 0.6), rng, texture=texture)  # sofa block
+    parts += _box([0.6, 0.9, 0.8], [1.6, 1.5, 1.6], (0.6, 0.3, 0.2), rng, texture=texture)  # table
+    parts += _box([1.9, -0.6, 2.6], [2.6, 1.5, 3.3], (0.4, 0.55, 0.3), rng, texture=texture)  # cabinet
     V, F, C = [], [], []
     off = 0
     for v, f, c in parts:
