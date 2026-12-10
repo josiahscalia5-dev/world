@@ -25,9 +25,11 @@ git remote set-url origin https://github.com/josiahscalia5-dev/world.git
 git push -u origin claude/spatial-ai-world-generation-vzge0o
 ```
 
-Pushing from the cloud session failed with **HTTP 403**: the Claude GitHub App has no access to
-`josiahscalia5-dev/world`. To fix it, open https://claude.ai/connect-github, connect GitHub and install the
-Claude GitHub App on the repository. Then any Claude Code session that has the repo can pull and push this branch.
+**Since session 3 the code is on GitHub:** https://github.com/josiahscalia5-dev/world, branch
+`claude/practical-tesla-d2761u` (the default and only branch; it contains the session-2 branch in its history).
+`git clone https://github.com/josiahscalia5-dev/world && cd world && git checkout claude/practical-tesla-d2761u`.
+The bundle in the handoff archive remains an offline alternative. (Sessions 2 and 3 first got HTTP 403 on push
+until the owner connected GitHub at https://claude.ai/connect-github and installed the Claude GitHub App.)
 
 ### 0.2 Recreate the environment (CPU, free)
 
@@ -395,4 +397,4 @@ holdout every 6th frame. Output: `results/video_bench.json`.
 | export | Godot `.tscn` missing | key check `"glb" in files`; actual key is `textured_mesh_glb` | fixed |
 | shell | `sleep N; ...` | blocked by harness | background runs with until-loops |
 | git | `git push` | HTTP 403: Claude GitHub App lacks repo access | owner must connect GitHub or install the App; meanwhile the git bundle is in the handoff archive |
-| session 3 | `git push -u origin claude/practical-tesla-d2761u` | HTTP 403 again: "Claude doesn't have GitHub access to josiahscalia5-dev/world" | owner: connect GitHub at claude.ai/connect-github and install the Claude GitHub App on the repo; an updated bundle is delivered meanwhile |
+| session 3 | `git push -u origin claude/practical-tesla-d2761u` | HTTP 403 again: "Claude doesn't have GitHub access to josiahscalia5-dev/world" | **resolved:** the owner connected GitHub and installed the App; the push succeeded (`28fef02`) |

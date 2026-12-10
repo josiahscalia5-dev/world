@@ -1,8 +1,11 @@
 # Orbis: handoff brief for ChatGPT or any other AI assistant
 
 Give this file to the assistant together with `orbis_handoff.zip`, which holds the source code, the full git
-history and `docs/STATUS.md`. The brief stands alone. `docs/STATUS.md` holds the detailed log and the measured
-numbers, and it is the single source of truth.
+history, `docs/STATUS.md` and `CHAT_HISTORY.md` (what was asked and done in the latest session). The brief stands
+alone. `docs/STATUS.md` holds the detailed log and the measured numbers, and it is the single source of truth.
+
+The code is also on GitHub: https://github.com/josiahscalia5-dev/world, branch `claude/practical-tesla-d2761u`
+(the repository's default and only branch; the repository is currently **public**).
 
 ---
 
@@ -106,12 +109,25 @@ See `docs/STATUS.md` §5 for the exact numbers.
 - An LLM planner.
 - Custom fine-tuned weights.
 
+**Session 3 (2026-12-10), details in `docs/STATUS.md` §5c and later:**
+- The history was restored from the session-2 bundle and pushed to GitHub (the 403 is fixed).
+- The environment was rebuilt from the lock file; tests went from 18/18 to 23/23.
+- 🧪 **Video depth correction field** (`geometry/align.py: smooth_correction_field`,
+  `pipelines/video.py: correct_depth_with_sparse`): fits a smooth log-depth correction to each frame's SfM
+  points. It is unit-tested; the video benchmark re-run that measures its effect on F@10cm was still pending
+  when this brief was written.
+- A real 40-step complete-coverage text→world run (same prompt and seed as STATUS §5.3) and a greedy 10-step
+  re-run with current code were running for the before/after coverage comparison. Their numbers go into
+  STATUS once measured; if STATUS has no such section yet, the runs did not finish.
+- `README.md` was added.
+
 ## 5. Highest-value next tasks
 
 1. **Coverage and continuity:** full-sphere coverage, walk-in disocclusion fill, background layers, color seam
    harmonization. Verify on real runs with the probe-suite completeness metric; the target is ≥ 0.95.
 2. **Video geometry:**
-   - an SfM-anchored smooth depth-correction field, and multi-view depth consistency;
+   - an SfM-anchored smooth depth-correction field (implemented and unit-tested in session 3; measure it with
+     the benchmark, with and without `--no-depth-field`), and multi-view depth consistency;
    - a real-video test;
    - target F@10cm > 0.6 on `benchmarks/run_video_benchmark.py`.
 3. **Splat quality:**
@@ -136,7 +152,8 @@ See `docs/STATUS.md` §5 for the exact numbers.
   - documents.
 - Run real jobs and tests where Python has internet access:
   - a Claude Code cloud session on the GitHub repo `josiahscalia5-dev/world` (branch
-    `claude/spatial-ai-world-generation-vzge0o`);
+    `claude/practical-tesla-d2761u`; it contains the earlier branch `claude/spatial-ai-world-generation-vzge0o`
+    in its history);
   - or the owner's own computer.
   - Setup is in `docs/STATUS.md` §0.2.
 - Return changes as unified diffs or complete files, so they can be applied and tested elsewhere.
