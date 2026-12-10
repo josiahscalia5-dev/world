@@ -1,0 +1,32 @@
+# Orbis default configuration. Safe by default: commercial-only licenses, $0 money budget.
+device: null            # auto: cuda > mps > cpu
+dtype: auto             # bf16 on CPUs with AVX512-BF16/AMX, fp16 on CUDA
+ram_budget_gb: 10       # loaded-model RAM budget (LRU eviction)
+prefer: {}              # e.g. {geometry: moge2-vitl} to force a backend
+
+license:
+  mode: commercial      # commercial | research (research allows non-commercial weights)
+  accept_revenue_capped: false   # e.g. Stability AI Community License (< $1M annual revenue)
+  deny: []
+
+budget:
+  allow_paid: false     # paid APIs / rented GPUs are impossible unless this is true
+  max_usd_per_job: 0.0
+  max_usd_per_month: 0.0
+  max_compute_minutes_per_job: 60
+  electricity_usd_per_kwh: 0.0   # set (e.g. 0.15) to estimate local energy cost per job
+  machine_watts: 150
+
+settings:
+  inpaint_steps: 6
+  geometry_resolution_level: 7
+  seam_max_rel_err: 0.15
+  gauss_sigma: 0.6
+
+gates:                  # quality gate thresholds: metric: [op, threshold]
+  fidelity.psnr_mean: [">=", 24.0]
+  coverage.coverage_mean: [">=", 0.80]
+  splats.floater_frac: ["<=", 0.02]
+  consistency.seam_rel_err_max: ["<=", 0.15]
+
+state_dir: .orbis       # spend ledger + timing calibration

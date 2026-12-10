@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.orbis/
+.runs/
+.runs_*.log
+runs/
+*.egg-info/
+.pytest_cache/
+results/*_world/
+*.mp4

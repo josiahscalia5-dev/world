@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "orbis"
+version = "0.1.0"
+description = "Modular spatial-intelligence world generation engine (text/image/video -> 3D worlds) using commercially usable open models"
+requires-python = ">=3.11"
+license = { text = "Proprietary (owner's choice) - third-party components keep their own licenses, see docs/AUDIT.md" }
+dependencies = [
+  "torch>=2.4", "torchvision", "numpy>=2", "numba>=0.60", "scipy", "opencv-python-headless", "scikit-image",
+  "pillow", "pyyaml", "trimesh>=4", "xatlas", "fast-simplification", "pycolmap>=3.11",
+  "transformers>=4.50", "diffusers>=0.32", "accelerate", "safetensors", "peft", "sentencepiece", "protobuf",
+  "huggingface_hub", "imageio", "imageio-ffmpeg", "click", "tqdm", "matplotlib",
+]
+
+[project.optional-dependencies]
+# MoGe (MIT) is installed from git without its GPU/gradio extras:
+#   pip install --no-deps "git+https://github.com/microsoft/MoGe.git" \
+#     "utils3d_moge @ git+https://github.com/EasternJournalist/utils3d-moge.git@62f09d58509485564e24d5d9f6aac9ee9ebc0c37" \
+#     "pipeline @ git+https://github.com/EasternJournalist/pipeline.git@1c511390d90226c00c101f34b84df26a0f8789b4"
+dev = ["pytest"]
+
+[project.scripts]
+orbis = "orbis.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["orbis*"]

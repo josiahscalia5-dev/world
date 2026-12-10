@@ -1,0 +1,146 @@
+"""Scene planner: decides *what* to build and *where to look next*.
+
+The default planner is deterministic and explainable (lexicon + perception + spatial
+memory). It exposes one interface so an LLM planner (e.g. a local Apache-2.0 Qwen2.5)
+can replace prompt analysis later without touching the pipelines.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import asdict, dataclass, field
+
+import numpy as np
+
+from ..camera import Camera, yaw_pitch_pose
+
+INTERIOR_WORDS = {
+    "room", "bedroom", "kitchen", "bathroom", "living", "office", "interior", "indoor", "inside", "hall", "hallway",
+    "corridor", "library", "cafe", "restaurant", "bar", "classroom", "studio", "loft", "attic", "basement", "lobby",
+    "museum", "gallery", "church", "cathedral", "temple", "warehouse", "garage", "shop", "store", "apartment",
+    "cabin", "workshop", "laboratory", "lab", "dungeon", "cave", "spaceship", "throne", "chamber", "gym", "theater",
+}
+EXTERIOR_WORDS = {
+    "forest", "street", "city", "mountain", "mountains", "beach", "desert", "garden", "landscape", "outdoor",
+    "outside", "village", "park", "field", "valley", "river", "lake", "ocean", "sea", "island", "canyon", "jungle",
+    "meadow", "town", "plaza", "square", "harbor", "port", "snow", "skyline", "rooftop", "ruins", "countryside",
+    "highway", "road", "alley", "courtyard", "cliff", "waterfall", "volcano", "planet", "farm", "campsite",
+}
+STYLE_SUFFIX = "highly detailed, photorealistic, natural lighting, wide angle, 8k"
+
+
+@dataclass
+class ScenePlan:
+    prompt: str
+    scene_type: str  # interior | exterior
+    reasons: list = field(default_factory=list)
+    keyframe_prompt: str = ""
+    negative_prompt: str = ""
+    expansion_steps: int = 6
+    candidate_yaws: list = field(default_factory=list)
+    candidate_pitches: list = field(default_factory=list)
+    translation: float = 0.0  # metres the camera may move from the origin (exteriors)
+    seed: int = 0
+
+    def to_dict(self):
+        return asdict(self)
+
+
+class ScenePlanner:
+    def __init__(self, models=None):
+        self.models = models
+
+    def classify_text(self, prompt: str) -> tuple[str | None, list[str]]:
+        words = set(re.findall(r"[a-z]+", prompt.lower()))
+        i, e = words & INTERIOR_WORDS, words & EXTERIOR_WORDS
+        if len(i) > len(e):
+            return "interior", [f"interior keywords: {sorted(i)}"]
+        if len(e) > len(i):
+            return "exterior", [f"exterior keywords: {sorted(e)}"]
+        return None, ["no decisive keywords"]
+
+    def classify_image(self, image: np.ndarray, sky_frac: float | None = None) -> tuple[str, list[str]]:
+        reasons = []
+        votes = 0.0
+        if sky_frac is not None:
+            reasons.append(f"sky/infinite-depth fraction {sky_frac:.3f}")
+            votes += 1.0 if sky_frac > 0.04 else -0.5
+        if self.models is not None:
+            try:
+                p = self.models.get("score")([image], ["a photo of an indoor room interior", "a photo of an outdoor scene"])[0]
+                reasons.append(f"SigLIP indoor={p[0]:.3f} outdoor={p[1]:.3f}")
+                votes += 1.0 if p[1] > p[0] else -1.0
+            except Exception as ex:  # scorer optional
+                reasons.append(f"scorer unavailable: {ex}")
+        return ("exterior" if votes > 0 else "interior"), reasons
+
+    def plan_text(self, prompt: str, steps: int | None = None, seed: int = 0) -> ScenePlan:
+        st, reasons = self.classify_text(prompt)
+        st = st or "interior"
+        return self._plan(prompt, st, reasons, steps, seed)
+
+    def plan_image(self, image: np.ndarray, prompt: str = "", sky_frac: float | None = None,
+                   steps: int | None = None, seed: int = 0) -> ScenePlan:
+        st, reasons = self.classify_text(prompt) if prompt else (None, [])
+        if st is None:
+            st, r2 = self.classify_image(image, sky_frac)
+            reasons += r2
+        return self._plan(prompt, st, reasons, steps, seed)
+
+    def _plan(self, prompt, st, reasons, steps, seed) -> ScenePlan:
+        if st == "interior":
+            yaws = [-45, 45, -90, 90, -135, 135, 180]
+            pitches = [0, 35, -35]
+            n = 6 if steps is None else steps
+            trans = 0.0
+        else:
+            yaws = [-40, 40, -80, 80, -120, 120, 180]
+            pitches = [0, -20]
+            n = 4 if steps is None else steps
+            trans = 0.0
+        kp = f"{prompt}, {STYLE_SUFFIX}" if prompt else ""
+        return ScenePlan(prompt, st, reasons, kp, "", n, yaws, pitches, trans, seed)
+
+    # --- next-best-view over spatial memory ------------------------------------------
+    @staticmethod
+    def fov_grid(base: Camera, scene_type: str, overlap: float = 0.45):
+        """Candidate yaw/pitch angles spaced so neighbouring views overlap by ~`overlap`."""
+        ys = max(10.0, (1 - overlap) * base.fov_x)
+        ps = max(10.0, (1 - overlap) * base.fov_y)
+        yaws = sorted({int(round(k * ys)) for k in range(-int(180 // ys), int(180 // ys) + 1)} | {180})
+        max_pitch = 70 if scene_type == "interior" else 35
+        pitches = [0] + [int(round(k * ps)) for k in range(1, int(max_pitch // ps) + 1)]
+        pitches += [-p for p in pitches[1:]]
+        return yaws, pitches
+
+    def candidates(self, plan: ScenePlan, base: Camera, used: set) -> list[tuple[str, Camera]]:
+        out = []
+        yaws, pitches = self.fov_grid(base, plan.scene_type)
+        plan.candidate_yaws, plan.candidate_pitches = yaws, pitches
+        for p in pitches:
+            for y in yaws:
+                key = f"yaw{y}_pitch{p}"
+                if key in used or (y == 0 and p == 0):
+                    continue
+                out.append((key, base.with_pose(base.c2w @ yaw_pitch_pose([0, 0, 0], y, p))))
+        return out
+
+    def next_view(self, plan: ScenePlan, memory, base: Camera, used: set, min_overlap: float = 0.25):
+        cands = self.candidates(plan, base, used)
+        if not cands:
+            return None, None, []
+        idx, scores = memory.next_best_view([c for _, c in cands], min_overlap=min_overlap)
+        table = [{"key": k, **s} for (k, _), s in zip(cands, scores)]
+        if idx < 0:
+            return None, None, table
+        return cands[idx][0], cands[idx][1], table
+
+    @staticmethod
+    def direction_hint(key: str, scene_type: str) -> str:
+        m = re.match(r"yaw(-?\d+)_pitch(-?\d+)", key)
+        y, p = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+        if p > 20:
+            return "ceiling" if scene_type == "interior" else "sky"
+        if p < -20:
+            return "floor" if scene_type == "interior" else "ground"
+        return ""
