@@ -137,3 +137,14 @@ def test_photo_upload_starts_image_to_world(svc):
     if out["requires_confirmation"]:
         out = svc.assistant.handle("yes", "s6")
     assert _job(svc, out)["type"] == "image2world"  # the upload's real content decides, not the word used
+
+
+def test_a_saved_world_upload_is_restored(svc, tmp_path):
+    from orbis.bundle import pack_world
+    w = _tiny(svc, tmp_path, "attic")
+    pack_world(svc.store.dir(w["id"]) / "world", tmp_path / "attic.orbisworld")
+    data = (tmp_path / "attic.orbisworld").read_bytes()
+    up = svc.uploads.save_stream(io.BytesIO(data), len(data), "attic.orbisworld")
+    out = svc.assistant.handle("open this saved world", "s7", upload_id=up["id"])
+    assert out["world_id"] != w["id"] and svc.store.record(out["world_id"])["status"] == "ready"
+    assert out["context"]["last_world_id"] == out["world_id"]

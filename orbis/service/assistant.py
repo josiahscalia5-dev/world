@@ -36,6 +36,7 @@ EXAMPLES = [
     "quick draft: a sunlit greenhouse full of plants",
     "turn this photo into a world   (attach an image upload)",
     "turn this video into a world   (attach a video upload)",
+    "open this saved world   (attach a .orbisworld upload)",
     "expand the world by 6 steps",
     "remove the chair",
     "move the sofa left by 0.5 m",
@@ -216,6 +217,11 @@ class Assistant:
         up = upload_id or None
         if up:
             media = self.uploads.get(up)["media"]
+        if media == "bundle":  # a saved world: restore it into the library (checksums verified first)
+            rec = self.store.import_bundle(self.uploads.path(up), None)
+            s["last_world_id"] = rec["id"]
+            return _reply(f"Restored the saved world as {rec['id']} ({rec['title']}).",
+                          actions=[_act("import_bundle", {"upload_id": up}, rec)], world_id=rec["id"])
         plan = self.plan(text, media)
         if plan is None and s.get("last_upload_id") and not up and re.search(
                 r"\b(this|the|that|my)\s+(photo|image|picture|video|clip|upload)\b", low):

@@ -58,7 +58,30 @@ def _summary(rep: dict) -> dict:
             "models_used": [m.get("name") for m in rep.get("models_used", [])]}
 
 
+def _postprocess(req: dict, wdir: Path) -> dict | None:
+    """Lighting (+ lit GLB), navigation grid and a .orbisworld bundle (orbis.postprocess). Never fails the job."""
+    if not req.get("postprocess", True):
+        return None
+    from ..postprocess import postprocess_job
+    t0 = time.time()
+    log("[stage-start] postprocess")
+    pp = postprocess_job(wdir)
+    log(f"[stage] postprocess: {time.time() - t0:.1f}s")
+    pp["seconds"] = round(time.time() - t0, 1)
+    write_json(wdir / "postprocess.json", pp)
+    return pp
+
+
 def run_job(job: dict, store: WorldStore, uploads: UploadStore, config_path: str | None) -> dict:
+    result = _run(job, store, uploads, config_path)
+    if job["type"] != "evaluate" and job["type"] != "render_path":
+        pp = _postprocess(job["request"], store.dir(job["world_id"]))
+        if pp is not None:
+            result["postprocess"] = pp
+    return result
+
+
+def _run(job: dict, store: WorldStore, uploads: UploadStore, config_path: str | None) -> dict:
     req = job["request"]
     kind = req["type"]
     wdir = store.dir(job["world_id"])

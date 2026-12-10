@@ -427,7 +427,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def r_import_world(self):
         req = WorldImport.model_validate(self._read_json())
-        rec = self.service.store.import_dir(req.path, req.title)
+        if req.upload_id:
+            up = self.service.uploads.get(req.upload_id)
+            if up["media"] != "bundle":
+                raise ApiError(400, "invalid", f"upload {up['id']} is a {up['media']}, not a .orbisworld bundle")
+            rec = self.service.store.import_bundle(self.service.uploads.path(req.upload_id), req.title)
+        else:
+            rec = self.service.store.import_dir(req.path, req.title)
         return self._json(201, self.service.world_view(rec["id"]))
 
     def r_get_world(self, wid):
@@ -533,7 +539,7 @@ def openapi_document() -> dict:
                                                  "responses": {"200": ok("job"), "409": err}}},
         f"{p}/worlds": {"get": {"summary": "World library, newest first (?all=1 includes failed and cancelled)",
                                 "responses": {"200": ok("{worlds: [...]}")}}},
-        f"{p}/worlds/import": {"post": {"summary": "Import a world folder from this machine into the library",
+        f"{p}/worlds/import": {"post": {"summary": "Import a world: a folder or .orbisworld file on this machine, or an uploaded .orbisworld bundle",
                                         "requestBody": body({"$ref": "#/components/schemas/WorldImport"}),
                                         "responses": {"201": ok("world"), "400": err}}},
         f"{p}/worlds/{{world_id}}": {

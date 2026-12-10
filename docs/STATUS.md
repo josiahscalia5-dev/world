@@ -825,6 +825,10 @@ Full brief, the owner's words, the state of the files and the next steps: **`doc
 | Cost estimate, spend guard | ✅ | fail-closed unit test |
 | Engine service: HTTP API, job queue, world library | ✅ | `orbis/service/`, `python -m orbis serve`, `docs/API.md`. Pieces: uploads, persistent jobs in worker processes, cancel, restart recovery, copy-on-write library, Range downloads, OpenAPI, CORS, private-network preflight, token with signed file paths. Tested in `tests/test_service.py` (10 tests, real worker processes) plus the real photo-to-world run in §5g |
 | Orbis assistant (plain English → engine jobs) | 🧪 | the rule-based planner understands the documented command families; it confirms long jobs and remembers per-session context. `tests/test_assistant.py` (5). There is no language model yet |
+| Lighting estimation + lit GLB (`orbis/lighting/`, Claude Duet) | 🧪 | 11 synthetic tests; on the real bakery world (single view, 6% panorama coverage) it ran in 3.6 s but labelled a weak bright spot `sun` (key_to_ambient 0.007): needs a coverage/energy rule (docs/COORDINATION.md finding 1) |
+| Navigation grid: floor, clearance, regions, spawn, A* (`orbis/navigation/`, Claude Duet) | ✅ | 9 synthetic tests; on the real bakery world: 3 s on 549k faces, up vector right, 8.4 m² walkable, spawn found; viewer walk mode not wired yet |
+| World bundles `.orbisworld` save/load (`orbis/bundle/`, Claude Duet) | ✅ | 7 tests; real bakery world: 64.8 MB, pack 3 s, unpack 1 s, reload byte-identical; save/restore through the engine service API (§5h) |
+| Duet's job service (`orbis/jobservice/`, renamed at integration) | 🧪 | 21 tests with a fake engine; the owner decides whether it stays next to `orbis/service/` (docs/COORDINATION.md) |
 | Paid provider adapter | ❌ | template only, disabled |
 | Splat optimization (3DGS training) | ❌ | needs GPU (gsplat, Apache-2.0) |
 | LLM planner | ❌ | keyword plus SigLIP planner only |

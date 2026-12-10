@@ -45,6 +45,29 @@ def test_photo_to_world_export_edit_and_tour_through_the_api(tmp_path):
         st, _, glb = h.call("GET", f"{w['files_base']}/export/world.glb")
         assert glb[:4] == b"glTF"
 
+        # Duet's post-processing on a real world: lighting (+ lit GLB), navigation grid, .orbisworld bundle
+        pp = w["postprocess"]
+        print("postprocess:", pp)
+        assert {"export/lighting.json", "export/navgrid.json", "world.orbisworld"} <= {f["path"] for f in w["files"]}
+        assert pp["navigation"]["walkable_area_m2"] > 0 and pp["bundle"]["bytes"] > 1_000_000
+        if "lit_glb" in pp["lighting"]:
+            import json as _json
+            import struct
+            st, _, lit = h.call("GET", f"{w['files_base']}/export/world_lit.glb")
+            n = struct.unpack("<I", lit[12:16])[0]
+            gltf = _json.loads(lit[20:20 + n])
+            assert "KHR_lights_punctual" in gltf.get("extensionsUsed", [])
+        # save and restore through the API: download the bundle, upload it, import it, compare
+        st, _, data = h.call("GET", f"{w['files_base']}/world.orbisworld")
+        st, _, up2 = h.call("POST", f"{V1}/uploads?filename=bakery.orbisworld", raw=data)
+        st, _, restored = h.call("POST", f"{V1}/worlds/import", {"upload_id": up2["id"]})
+        assert st == 201 and restored["status"] == "ready", restored
+        home0 = tmp_path / "home" / "worlds"
+        a = np.load(home0 / w["id"] / "world" / "gaussians.npz")["means"]
+        b = np.load(home0 / restored["id"] / "world" / "gaussians.npz")["means"]
+        assert np.array_equal(a, b)
+        print("bundle round trip: identical", len(a), "splats")
+
         # edit: remove a 60 cm block around the middle of the scene, as a new world
         home = tmp_path / "home" / "worlds"
         means = np.load(home / w["id"] / "world" / "gaussians.npz")["means"]

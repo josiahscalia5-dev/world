@@ -30,8 +30,9 @@ from pathlib import Path
 ID_RE = re.compile(r"^[a-z]_[0-9]{8}_[0-9]{6}_[0-9a-f]{6}$")
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi"}
+BUNDLE_EXT = {".orbisworld"}
 LISTED_DIRS = ("export", "renders")
-LISTED_FILES = ("report.json", "qc.json")
+LISTED_FILES = ("report.json", "qc.json", "postprocess.json", "world.orbisworld")
 
 
 class NotFound(KeyError):
@@ -206,6 +207,10 @@ class WorldStore:
         if (base / "export" / "viewer.html").is_file():
             viewers["mesh"] = "export/viewer.html"
         out["viewers"] = viewers
+        pp = read_json(base / "postprocess.json")
+        out["postprocess"] = pp
+        if (base / "world.orbisworld").is_file():
+            out["bundle"] = "world.orbisworld"
         return out
 
     # ---- import --------------------------------------------------------------------------
@@ -213,6 +218,8 @@ class WorldStore:
         """Copy a world from the command line into the library: a saved world folder (with world.json) or a job
         folder (with world/, and optionally export/ and report.json)."""
         src = Path(src).expanduser()
+        if src.suffix.lower() == ".orbisworld" and src.is_file():
+            return self.import_bundle(src, title)
         if (src / "world" / "world.json").is_file():
             job_dir, world_dir = src, src / "world"
         elif (src / "world.json").is_file():
@@ -240,6 +247,37 @@ class WorldStore:
         return self.update(rec["id"], status="ready")
 
 
+    def import_bundle(self, path, title: str | None = None) -> dict:
+        """Restore a world saved as a ``.orbisworld`` bundle (orbis.bundle): verify every checksum, unpack it into a
+        temporary folder, then move world/, export/ and report.json into a new library entry."""
+        import zipfile
+
+        from ..bundle import BundleError, unpack_world, verify_bundle
+        path = Path(path)
+        try:
+            info = verify_bundle(path)
+        except (BundleError, zipfile.BadZipFile, OSError, KeyError, ValueError) as ex:  # truncated or corrupt
+            raise Invalid(f"not a valid .orbisworld bundle: {type(ex).__name__}: {ex}") from None
+        rec = self.create("import", title or info.get("prompt") or path.stem,
+                          inputs={"bundle": path.name, "bundle_created": info.get("created"),
+                                  "orbis_version": info.get("orbis_version")}, status="pending")
+        dest = self.dir(rec["id"])
+        tmp = dest / ".unpack"
+        try:
+            unpack_world(path, tmp)
+            for name in ("world", "export", "report.json"):
+                if (tmp / name).exists():
+                    shutil.move(str(tmp / name), str(dest / name))
+            shutil.rmtree(tmp, ignore_errors=True)
+            if not (dest / "world" / "world.json").is_file():
+                raise Invalid("the bundle holds no world/world.json")
+        except Exception as ex:
+            shutil.rmtree(tmp, ignore_errors=True)
+            self.update(rec["id"], status="failed", error=f"bundle import failed: {ex}")
+            raise
+        return self.update(rec["id"], status="ready")
+
+
 class UploadStore:
     def __init__(self, home, max_bytes: int = 512 * 1024 * 1024):
         self.root = Path(home) / "uploads"
@@ -250,10 +288,10 @@ class UploadStore:
         """Store an upload read from ``stream`` (exactly ``length`` bytes) after checking its type and size."""
         name = safe_filename(filename)
         ext = Path(name).suffix.lower()
-        media = "image" if ext in IMAGE_EXT else "video" if ext in VIDEO_EXT else None
+        media = "image" if ext in IMAGE_EXT else "video" if ext in VIDEO_EXT else "bundle" if ext in BUNDLE_EXT else None
         if media is None:
             raise Invalid(f"unsupported file type '{ext or name}'. Images: {', '.join(sorted(IMAGE_EXT))}. "
-                          f"Videos: {', '.join(sorted(VIDEO_EXT))}. Pass the file name as ?filename=...")
+                          f"Videos: {', '.join(sorted(VIDEO_EXT))}. Saved worlds: .orbisworld. Pass the file name as ?filename=...")
         if length <= 0:
             raise Invalid("empty upload: send the file as the request body with a Content-Length")
         if length > self.max_bytes:
@@ -324,4 +362,6 @@ def _magic_ok(head: bytes, ext: str) -> bool:
         return head[:4] == b"\x1a\x45\xdf\xa3"
     if ext == ".avi":
         return head[:4] == b"RIFF" and head[8:12] == b"AVI "
+    if ext == ".orbisworld":
+        return head[:4] == b"PK\x03\x04"  # a zip; orbis.bundle verifies it fully on import
     return False

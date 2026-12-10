@@ -267,3 +267,37 @@ def test_estimate_and_budget_limit_come_from_the_engine(tmp_path):
         assert caps["spend"]["allow_paid"] is False and caps["assistant"]["planner"] == "rules"
     finally:
         h.close()
+
+
+def test_postprocess_outputs_and_bundle_save_and_restore(harness, tmp_path):
+    """Duet's post-processing runs inside the engine service, and a world saved as one .orbisworld file comes back
+    identical through the API (upload the bundle, then import it)."""
+    h = harness
+    w = _import_tiny(h, tmp_path)
+    st, _, job = h.call("POST", f"{V1}/jobs", {"type": "export", "world_id": w["id"], "formats": ["glb", "ply", "panorama"]})
+    job = h.wait_job(job["id"])
+    assert job["status"] == "succeeded", job
+    pp = job["result"]["postprocess"]
+    assert set(pp) >= {"lighting", "navigation", "bundle", "seconds"}
+    assert pp["bundle"]["file"] == "world.orbisworld" and pp["bundle"]["bytes"] > 0
+    assert "error" in pp["lighting"] or "file" in pp["lighting"]  # a 32x24 toy view covers too little sky; never fatal
+    st, _, world = h.call("GET", f"{V1}/worlds/{w['id']}")
+    assert world["bundle"] == "world.orbisworld" and world["postprocess"]["bundle"]["file"] == "world.orbisworld"
+    assert {"world.orbisworld", "postprocess.json"} <= {f["path"] for f in world["files"]}
+    st, _, data = h.call("GET", f"{world['files_base']}/world.orbisworld")
+    assert st == 200 and data[:4] == b"PK\x03\x04"
+    st, _, up = h.call("POST", f"{V1}/uploads?filename=saved.orbisworld", raw=data)
+    assert st == 201 and up["media"] == "bundle"
+    st, _, restored = h.call("POST", f"{V1}/worlds/import", {"upload_id": up["id"], "title": "restored"})
+    assert st == 201 and restored["status"] == "ready" and restored["title"] == "restored", restored
+    home = tmp_path / "home" / "worlds"
+    a = np.load(home / w["id"] / "world" / "gaussians.npz")["means"]
+    b = np.load(home / restored["id"] / "world" / "gaussians.npz")["means"]
+    assert np.array_equal(a, b)
+    assert (home / restored["id"] / "report.json").is_file() or not (home / w["id"] / "report.json").is_file()
+    st, _, bad = h.call("POST", f"{V1}/uploads?filename=broken.orbisworld", raw=data[: len(data) // 2])
+    assert st == 201  # the zip header is fine...
+    st, _, e = h.call("POST", f"{V1}/worlds/import", {"upload_id": bad["id"]})
+    assert st == 400 and "bundle" in e["error"]["message"]  # ...but the checksums are not
+    st, _, e = h.call("POST", f"{V1}/worlds/import", {"upload_id": up["id"], "path": "x"})
+    assert st == 400  # exactly one source

@@ -29,6 +29,7 @@ class _NewWorld(_Model):
     evaluate: bool = Field(True, description="Run the QC metrics and the quality gate after generation.")
     export: bool = Field(True, description="Write the exports (GLB, PLY, .splat, Godot scene, panorama, web viewers).")
     export_formats: list[ExportFormat] | None = Field(None, description="Only these export formats. Default: all.")
+    postprocess: bool = Field(True, description="Afterwards: lighting estimate and lit GLB, navigation grid and a .orbisworld bundle (orbis.postprocess). Never fails the job.")
 
 
 class Text2WorldJob(_NewWorld):
@@ -82,6 +83,7 @@ class EditJob(_Model):
     title: str | None = Field(None, max_length=200)
     export: bool = True
     export_formats: list[ExportFormat] | None = None
+    postprocess: bool = True
 
     @model_validator(mode="after")
     def _check(self):
@@ -98,6 +100,7 @@ class ExportJob(_Model):
     type: Literal["export"]
     world_id: str = Field(pattern=ID_PATTERN)
     formats: list[ExportFormat] = Field(default_factory=lambda: list(DEFAULT_EXPORT_FORMATS), min_length=1)
+    postprocess: bool = True
 
 
 class EvaluateJob(_Model):
@@ -128,10 +131,17 @@ class WorldPatch(_Model):
 
 
 class WorldImport(_Model):
-    path: str = Field(min_length=1, max_length=1000,
-                      description="A saved world folder on the server machine (it holds world.json), or a job "
-                                  "folder from the command line that holds world/.")
+    path: str | None = Field(None, min_length=1, max_length=1000,
+                             description="On the server machine: a saved world folder (it holds world.json), a "
+                                         "job folder that holds world/, or a .orbisworld bundle file.")
+    upload_id: str | None = Field(None, pattern=ID_PATTERN, description="An uploaded .orbisworld bundle.")
     title: str | None = Field(None, max_length=200)
+
+    @model_validator(mode="after")
+    def _one_source(self):
+        if (self.path is None) == (self.upload_id is None):
+            raise ValueError("give exactly one of 'path' or 'upload_id'")
+        return self
 
 
 class AssistantRequest(_Model):

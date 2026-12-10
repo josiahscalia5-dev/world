@@ -9,6 +9,55 @@ branch made from `claude/practical-tesla-d2761u` at `9f23f2f`. Nothing is merged
 Session 6 (about 16:50 the same day) only added the backup and sync section below. The design status is still
 session 5's.
 
+## FIX FIRST: independent review findings (2026-12-10, about 19:40; usage ran out before the fixes)
+
+Two reviewers checked the engine service. **Until item 1 is fixed, run `python -m orbis serve` only with
+`--token`.** Without a token, any web page can send it requests.
+1. HIGH, `orbis/service/api.py` `_handle`: no CSRF or DNS-rebinding defence. Fix:
+   - 403 when the Host is not 127.0.0.1, localhost or [::1];
+   - 403 for POST, PATCH and DELETE requests from an Origin that is not allowed;
+   - require `Content-Type: application/json` on JSON bodies and octet-stream/image/video on uploads;
+   - refuse UNC and `\\?\` paths in `store.import_dir`.
+2. HIGH, `assistant.py`:
+   - `_resolve_world` title matching can catch the edit object. Prefer the session's last world, and say so when
+     that world is still pending.
+   - The render, export, evaluate and expand rules fire before the create rules ("create a world with a video
+     wall" starts a render). Anchor them to the start of the message and check create phrasing first.
+   - Video2WorldJob forbids `prompt`, so drop it for video uploads.
+3. MEDIUM: the `web` viewer's Mesh button loads `export/web/world.glb`, but the GLB is in `export/`. Copy or
+   hardlink it. `export/viewer.html` is a three.js + Spark splat viewer that needs `world.ply`, not a GLB mesh
+   viewer: fix `docs/API.md` and the `viewers.mesh` key.
+4. MEDIUM: DELETE while a job or a download uses the world half-deletes it on Windows. Return 409 if any job
+   references it, and use os.rename only.
+5. MEDIUM: no single-instance lock on `--home`. A second service marks live jobs failed. Add a `service.lock` and
+   `SO_EXCLUSIVEADDRUSE`.
+6. MEDIUM: orphan workers survive a service crash on Windows. Use a Job Object with KILL_ON_JOB_CLOSE.
+7. LOW:
+   - the supervisor loop needs a try/except around each iteration;
+   - drain the request body before sending errors;
+   - pending worlds with no job need marking at startup;
+   - fail a regenerate that resolves nothing;
+   - reject expand for worlds without `meta.plan` (video worlds);
+   - move-amount parsing: units, numbers before the direction.
+- Review details: workflow journal `wf_210ccb2b-7fc` in this session's folder.
+- The real-model run of the integration branch (`ORBIS_E2E=1 tests/test_service_e2e.py`) was still running when
+  usage ran out. Re-run it to confirm the post-processing import fix.
+
+## Integration of Claude Duet's `ef22c63` (2026-12-10, about 18:45, session 6)
+
+- Duet pushed `duet/job-service-lighting` (`ef22c63`) to GitHub with four packages: job service, lighting,
+  navigation and bundles. Its 48 tests pass on this Windows laptop too.
+- **Overlap:** both agents built `orbis/service/`. On branch `integration/duet-ef22c63` (worktree
+  `C:\Users\josia\Orbis-worktrees\integration`, local only):
+  - `orbis/service/` stays the engine service;
+  - Duet's job service moved unchanged to `orbis/jobservice/`;
+  - Duet's post-processing is shared in `orbis/postprocess.py` and runs inside the engine service;
+  - worlds save and restore through the API as `.orbisworld` bundles.
+- **Coordination rules, ownership and claims:** `docs/COORDINATION.md`. Findings for Duet are in it: the lighting
+  "sun" rule on single-view worlds, and stopping child processes on Windows.
+- **Nothing is merged into main and nothing is pushed.** The repo is still public. Waiting for the owner's
+  approval, and the owner's choice of which job service stays.
+
 ## Owner directive (2026-12-10, about 18:00): engine work only
 
 The owner builds the homepage and workspace designs separately in **Emergent.sh** and will integrate them later
