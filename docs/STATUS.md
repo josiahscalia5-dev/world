@@ -270,6 +270,64 @@ holdout every 6th frame. Output: `results/video_bench.json`.
 | Held-out novel views, mesh | PSNR 25.3, SSIM 0.844, coverage 0.994 |
 | Total time | 145 s (MoGe per frame 126 s, SfM 3.4 s, TSDF 1.1 s) |
 
+### 5.5 Text to world, complete coverage, 40-step budget (session 3, code `1308c30`, before the seam patch)
+
+Same prompt and seed as 5.3. This is the first real run of the session-2 complete-coverage planner (5b).
+
+```bash
+P="a cozy scandinavian living room with a sofa, wooden floor and large windows"
+python -m orbis text2world "$P" --seed 7 --steps 40 --out .runs/t2w_living_complete
+python -m orbis text2world "$P" --seed 7 --steps 10 --greedy --out .runs/t2w_living_greedy10   # fair "before"
+python -I benchmarks/measure_world.py .runs/t2w_living_complete t2w_living_complete results
+```
+
+Results: `results/t2w_living_complete.json`, `results/t2w_living_greedy10.json` and their `_contact_sheet.jpg`.
+
+| Metric | Greedy, 10 steps (same code) | Complete planner, 40-step budget |
+|---|---|---|
+| Wall time (estimate) | 6.6 min (5.5) | 28.9 min (15.8: the estimator does not count retries) |
+| Views / steps used | 9 / 10 | 28 / 34 |
+| Gaussians / mesh faces | 1.52M / 2.98M | 3.15M / 6.01M |
+| Accepted views (of which soft) | 8 (0) | 27 (9) |
+| Rejected attempts / all attempts | 4 / 12 | 41 / 68 |
+| Completeness, 22 probes: mean / min | 0.354 / 0.0 | **0.982** / 0.848 |
+| Solid coverage (layers excluded): mean / min | 0.351 / 0.0 | 0.970 / 0.622 |
+| Rotation-only probes (18): mean / min | 0.323 / 0.0 | **0.990 / 0.980** |
+| Walk probes at 1.62 m (4): mean | 0.491 | 0.944 |
+| Gallery yaw +60 / yaw −120 / floor (pitch −35) | 0.278 / 0.122 / 0.271 | 0.999 / 0.996 / 1.0 |
+| Source-view splat PSNR | 31.78 | 29.86 |
+| Floater fraction | 0.00011 | 0.00018 |
+| Seam relative error, max (gate ≤ 0.15) | 0.096 pass | **0.289 FAIL** |
+| Overall QC gate | FAIL (coverage, completeness) | **FAIL** (consistency only) |
+| SigLIP prompt prob. novel / keyframe; style vs keyframe | 0.134 / 0.593; 0.814 | 0.099 / 0.593; 0.811 |
+
+The gallery's walk distances scale with the scene's median distance (4.6 m vs 1.68 m), so the gallery walk numbers
+are not comparable between these runs. The completeness walk probes use a fixed 1.62 m and are.
+
+- **Coverage is solved; consistency is not.** The world is closed: 360° rotations show content everywhere.
+  The QC gate fails because 9 views were *soft-accepted* with seam errors up to 0.29.
+- **Views that failed all 3 attempts** (seam error per attempt): ceiling yaw 0 pitch 38 (.53/.29/.41), ceiling yaw
+  −45 pitch 38 (.29/.45/.50), **zenith** (.22/.28/.30), ring yaw −36 (.28/.28/.41), ring yaw −108 (5 % holes;
+  .33/.31/.33), walk-in yaw 120 pitch −25 (.39/.27/.39), repair "move left 1.62 m" (.45/.31/.31). The repair loop
+  later covered the zenith with a soft-accepted view (seam .28).
+- **Visual inspection of the contact sheet (honest):**
+  - yaw −60 and −120 show duplicated windows on tilted or misaligned planes;
+  - the floor view (pitch −35) shows **windows painted below the floor**: the floor and ceiling prompts still
+    contain "large windows";
+  - the pitch +30 view has a beige slab at a wrong depth;
+  - translated views show floating slabs and sheets;
+  - the bird's-eye view shows an enclosed but irregular, layered room with cracks.
+  - The greedy run is more coherent where it generated anything, but mostly black elsewhere.
+- **Rollback bug, confirmed and measured.** ChatGPT's review (owner-supplied patch, §5d) predicted it.
+  `drop_superseded_layers` deletes layer splats from the middle of the arrays, so truncating to the old length
+  after a rejected attempt keeps that attempt's first splats and loses the deleted layer splats. In this world,
+  **46,255 surface splats (1.51 %)** do not lie on the depth map of the view whose id they carry. They form
+  contiguous blocks taken from the top image rows of rejected attempts. View ids are reused after a rollback, so
+  each block was adopted by the next accepted view. 45k of them sit in views 24–27 (walk-in and repair).
+  - The same number of background-layer splats was lost.
+  - The mesh was restored correctly: the rollback restores the old mesh object.
+  - The check is `orbis.qc.metrics.splat_provenance`.
+
 ## 5b. Work completed 2026-12-10 (session 2): unverified until a real run is reported in 5.5
 
 - **Complete-coverage planner** (`pipelines/generate.py: complete_world`, `planner.coverage_schedule`).

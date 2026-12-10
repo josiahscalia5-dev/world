@@ -1,0 +1,461 @@
+{
+ "tag": "t2w_living_greedy10",
+ "job_id": "text2world-20261210-032103-f2915f",
+ "status": "ok",
+ "prompt": "a cozy scandinavian living room with a sofa, wooden floor and large windows",
+ "planner": "greedy",
+ "estimate_min": {
+  "total_seconds": 328.3,
+  "total_usd_paid_apis": 0.0,
+  "stages": [
+   {
+    "stage": "text2image",
+    "backend": "dreamshaper8-lcm",
+    "calls": 1,
+    "seconds": 14.6,
+    "usd": 0.0,
+    "paid": false
+   },
+   {
+    "stage": "geometry",
+    "backend": "moge2-vits",
+    "calls": 1,
+    "seconds": 6.4,
+    "usd": 0.0,
+    "paid": false
+   },
+   {
+    "stage": "expand",
+    "backend": "dreamshaper8-inpaint-lcm+moge2-vits",
+    "calls": 10,
+    "seconds": 212.7,
+    "usd": 0.0,
+    "paid": false
+   },
+   {
+    "stage": "qc",
+    "backend": "metrics",
+    "calls": 1,
+    "seconds": 51.1,
+    "usd": 0.0,
+    "paid": false
+   },
+   {
+    "stage": "export",
+    "backend": "exporters",
+    "calls": 1,
+    "seconds": 43.5,
+    "usd": 0.0,
+    "paid": false
+   }
+  ]
+ },
+ "actual_min": 6.6,
+ "views": 9,
+ "gaussians": 1519553,
+ "mesh_faces": 2984399,
+ "expansion": {
+  "view_keys_tried": 10,
+  "accepted_views": 8,
+  "soft_accepted": 0,
+  "rejected_attempts": 4,
+  "attempts_total": 12,
+  "seconds_per_attempt_median": 20.4,
+  "per_view": [
+   {
+    "phase": null,
+    "view_key": "yaw0_pitch26",
+    "attempt": 0,
+    "hole_frac": 0.5598,
+    "seam_rel_err": 0.0185,
+    "accepted": true,
+    "soft_accept": null,
+    "seconds": 23.9,
+    "color_seam_before": null,
+    "color_seam_after": null,
+    "note": ""
+   },
+   {
+    "phase": null,
+    "view_key": "yaw26_pitch52",
+    "attempt": 0,
+    "hole_frac": 0.7438,
+    "seam_rel_err": 0.0605,
+    "accepted": true,
+    "soft_accept": null,
+    "seconds": 21.2,
+    "color_seam_before": null,
+    "color_seam_after": null,
+    "note": ""
+   },
+   {
+    "phase": null,
+    "view_key": "yaw52_pitch26",
+    "attempt": 0,
+    "hole_frac": 0.7452,
+    "seam_rel_err": 0.2566,
+    "accepted": false,
+    "soft_accept": null,
+    "seconds": 21.1,
+    "color_seam_before": null,
+    "color_seam_after": null,
+    "note": ""
+   },
+   {
+    "phase": null,
+    "view_key": "yaw52_pitch26",
+    "attempt": 1,
+    "hole_frac": 0.7452,
+    "seam_rel_err": 0.1545,
+    "accepted": false,
+    "soft_accept": null,
+    "seconds": 21.0,
+    "color_seam_before": null,
+    "color_seam_after": null,
+    "note": ""
+   },
+   {
+    "phase": null,
+    "view_key": "yaw-26_pitch52",
+    "attempt": 0,
+    "hole_frac": 0.5227,
+    "seam_rel_err": 0.1569,
+    "accepted": false,
+    "soft_accept": null,
+    "seconds": 19.2,
+    "color_seam_before": null,
+    "color_seam_after": null,
+    "note": ""
+   },
+   {
+    "phase": null,
+    "view_key": "yaw-26_pitch52",
+    "attempt": 1,
+    "hole_frac": 0.5227,
+    "seam_rel_err": 0.2081,
+    "accepted": false,
+    "soft_accept": null,
+    "seconds": 20.1,
+    "color_seam_before": null,
+    "color_seam_after": null,
+    "note": ""
+   },
+   {
+    "phase": null,
+    "view_key": "yaw52_pitch52",
+    "attempt": 0,
+    "hole_frac": 0.3804,
+    "seam_rel_err": 0.0713,
+    "accepted": true,
+    "soft_accept": null,
+    "seconds": 18.3,
+    "color_seam_before": null,
+    "color_seam_after": null,
+    "note": ""
+   },
+   {
+    "phase": null,
+    "view_key": "yaw78_pitch26",
+    "attempt": 0,
+    "hole_frac": 0.7448,
+    "seam_rel_err": 0.0901,
+    "accepted": true,
+    "soft_accept": null,
+    "seconds": 20.8,
+    "color_seam_before": null,
+    "color_seam_after": null,
+    "note": ""
+   },
+   {
+    "phase": null,
+    "view_key": "yaw-26_pitch0",
+    "attempt": 0,
+    "hole_frac": 0.5496,
+    "seam_rel_err": 0.0166,
+    "accepted": true,
+    "soft_accept": null,
+    "seconds": 19.9,
+    "color_seam_before": null,
+    "color_seam_after": null,
+    "note": ""
+   },
+   {
+    "phase": null,
+    "view_key": "yaw-52_pitch0",
+    "attempt": 0,
+    "hole_frac": 0.5598,
+    "seam_rel_err": 0.0959,
+    "accepted": true,
+    "soft_accept": null,
+    "seconds": 19.9,
+    "color_seam_before": null,
+    "color_seam_after": null,
+    "note": ""
+   },
+   {
+    "phase": null,
+    "view_key": "yaw-78_pitch0",
+    "attempt": 0,
+    "hole_frac": 0.5598,
+    "seam_rel_err": 0.029,
+    "accepted": true,
+    "soft_accept": null,
+    "seconds": 22.3,
+    "color_seam_before": null,
+    "color_seam_after": null,
+    "note": ""
+   },
+   {
+    "phase": null,
+    "view_key": "yaw-78_pitch26",
+    "attempt": 0,
+    "hole_frac": 0.5496,
+    "seam_rel_err": 0.0231,
+    "accepted": true,
+    "soft_accept": null,
+    "seconds": 20.0,
+    "color_seam_before": null,
+    "color_seam_after": null,
+    "note": ""
+   }
+  ]
+ },
+ "completion": null,
+ "gallery": {
+  "rotate yaw 0 pitch 0": 1.0,
+  "rotate yaw -60 pitch 0": 0.998,
+  "rotate yaw -120 pitch 0": 0.122,
+  "rotate yaw 60 pitch 0": 0.278,
+  "rotate yaw 0 pitch 30": 0.968,
+  "rotate yaw 0 pitch -35": 0.271,
+  "walk forward (1.61 m)": 0.984,
+  "step left (1.45 m)": 0.843,
+  "step right + up (1.61 m)": 0.95
+ },
+ "gallery_clay": {
+  "rotate yaw 0 pitch 0": 0.991,
+  "walk forward (1.61 m)": 0.976,
+  "step left (1.45 m)": 0.833
+ },
+ "gallery_scene_scale_m": 4.6,
+ "completeness": {
+  "n_probes": 22,
+  "coverage_mean": 0.3535,
+  "coverage_min": 0.0,
+  "solid_coverage_mean": 0.3511,
+  "solid_coverage_min": 0.0,
+  "probes_ge_99": 1,
+  "worst": [
+   [
+    "rot_y135_p0",
+    0.0
+   ],
+   [
+    "rot_y180_p0",
+    0.0
+   ],
+   [
+    "rot_y225_p0",
+    0.0
+   ],
+   [
+    "rot_y180_p40",
+    0.0
+   ],
+   [
+    "rot_y90_p-40",
+    0.0
+   ]
+  ]
+ },
+ "rotation_probes": {
+  "n": 18,
+  "mean": 0.323,
+  "min": 0.0,
+  "per_probe": {
+   "rot_y0_p0": 0.9913,
+   "rot_y45_p0": 0.1858,
+   "rot_y90_p0": 0.3275,
+   "rot_y135_p0": 0.0,
+   "rot_y180_p0": 0.0,
+   "rot_y225_p0": 0.0,
+   "rot_y270_p0": 0.7198,
+   "rot_y315_p0": 0.9775,
+   "rot_y0_p40": 0.8915,
+   "rot_y90_p40": 0.7007,
+   "rot_y180_p40": 0.0,
+   "rot_y270_p40": 0.5357,
+   "rot_y0_p-40": 0.1607,
+   "rot_y90_p-40": 0.0,
+   "rot_y180_p-40": 0.0,
+   "rot_y270_p-40": 0.113,
+   "rot_p90": 0.2102,
+   "rot_p-90": 0.0
+  }
+ },
+ "walk_probes": {
+  "n": 4,
+  "mean": 0.4908,
+  "per_probe": {
+   "move_fwd_1.62m_look_along": 0.9823,
+   "move_fwd_1.62m_look_back": 0.0,
+   "move_left_1.62m_look_along": 0.8071,
+   "move_left_1.62m_look_back": 0.1736
+  }
+ },
+ "fidelity": 31.78,
+ "coverage_mean": 0.4011,
+ "floater_frac": 0.00011,
+ "seam_rel_err_max": 0.0959,
+ "alignment": {
+  "siglip_prob_novel_mean": 0.1344,
+  "siglip_prob_keyframe": 0.5933,
+  "style_consistency_vs_keyframe": 0.8137
+ },
+ "gate": {
+  "checks": {
+   "fidelity.psnr_mean": {
+    "value": 31.78,
+    "threshold": ">= 24.0",
+    "pass": true
+   },
+   "coverage.coverage_mean": {
+    "value": 0.4011,
+    "threshold": ">= 0.8",
+    "pass": false
+   },
+   "completeness.coverage_mean": {
+    "value": 0.3535,
+    "threshold": ">= 0.95",
+    "pass": false
+   },
+   "splats.floater_frac": {
+    "value": 0.00011,
+    "threshold": "<= 0.02",
+    "pass": true
+   },
+   "consistency.seam_rel_err_max": {
+    "value": 0.0959,
+    "threshold": "<= 0.15",
+    "pass": true
+   }
+  },
+  "pass": false
+ },
+ "export": {
+  "files": {
+   "gaussian_splats_ply": "world.ply",
+   "gaussian_splats_splat": "world.splat",
+   "textured_mesh_glb": "world.glb",
+   "godot_scene": "world.tscn",
+   "camera_path": "camera_path.json",
+   "source_cameras": "cameras.json",
+   "web_viewer": "viewer.html"
+  },
+  "stats": {
+   "gaussians": 1519553,
+   "mesh_faces": 2984399,
+   "views": 9
+  }
+ },
+ "export_report": {
+  "glb": {
+   "repair": {
+    "faces_in": 2984399,
+    "removed_degenerate": 0,
+    "removed_slivers": 33,
+    "removed_stretched": 19293,
+    "removed_duplicates": 0,
+    "removed_small_component_faces": 2220,
+    "removed_components": 215,
+    "faces_out": 2962853
+   },
+   "faces": 200000,
+   "texture_coverage": 0.6934,
+   "collider_faces": 19998,
+   "bytes": 8910400
+  }
+ },
+ "stages": [
+  {
+   "stage": "load:dreamshaper8-lcm",
+   "seconds": 30.1
+  },
+  {
+   "stage": "text2image:keyframe",
+   "seconds": 37.6
+  },
+  {
+   "stage": "load:moge2-vits",
+   "seconds": 1.13
+  },
+  {
+   "stage": "geometry:keyframe",
+   "seconds": 8.24
+  },
+  {
+   "stage": "load:dreamshaper8-inpaint-lcm",
+   "seconds": 4.86
+  },
+  {
+   "stage": "expand:yaw0_pitch26",
+   "seconds": 23.92
+  },
+  {
+   "stage": "expand:yaw26_pitch52",
+   "seconds": 21.2
+  },
+  {
+   "stage": "expand:yaw52_pitch26",
+   "seconds": 21.08
+  },
+  {
+   "stage": "expand:yaw52_pitch26",
+   "seconds": 21.02
+  },
+  {
+   "stage": "expand:yaw-26_pitch52",
+   "seconds": 19.17
+  },
+  {
+   "stage": "expand:yaw-26_pitch52",
+   "seconds": 20.11
+  },
+  {
+   "stage": "expand:yaw52_pitch52",
+   "seconds": 18.35
+  },
+  {
+   "stage": "expand:yaw78_pitch26",
+   "seconds": 20.79
+  },
+  {
+   "stage": "expand:yaw-26_pitch0",
+   "seconds": 19.85
+  },
+  {
+   "stage": "expand:yaw-52_pitch0",
+   "seconds": 19.95
+  },
+  {
+   "stage": "expand:yaw-78_pitch0",
+   "seconds": 22.35
+  },
+  {
+   "stage": "expand:yaw-78_pitch26",
+   "seconds": 19.98
+  },
+  {
+   "stage": "load:siglip-base",
+   "seconds": 0.9
+  },
+  {
+   "stage": "qc",
+   "seconds": 31.67
+  },
+  {
+   "stage": "export",
+   "seconds": 31.08
+  }
+ ]
+}
