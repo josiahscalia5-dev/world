@@ -4,8 +4,11 @@ This file holds the progress log, the decisions, the measured results and the op
 session (this Claude account or another one) continue without the conversation history. **Update it
 whenever something is completed, measured or decided.**
 
-Last updated: 2026-12-10, session 3 (branch `claude/practical-tesla-d2761u`; history restored from the
-session-2 bundle, branch `claude/spatial-ai-world-generation-vzge0o`).
+Last updated: 2026-12-10, end of session 3 (branch `claude/practical-tesla-d2761u`; history restored from the
+session-2 bundle, branch `claude/spatial-ai-world-generation-vzge0o`). Session 3 ended because the owner's
+credits on that account were running out. The work continues on another account.
+- **Start with `docs/AI_HANDOFF_BRIEF.md`.** It says what was in progress and the next step.
+- The website brief, with the owner's words, is in **`docs/WEBSITE_DESIGN_BRIEF.md`**.
 
 ---
 
@@ -13,8 +16,26 @@ session-2 bundle, branch `claude/spatial-ai-world-generation-vzge0o`).
 
 ### 0.1 Restore the code
 
-The handoff archive (`orbis_handoff.tar.gz`) contains the source tree and `orbis_repo.bundle`, which holds the
-full git history.
+**Easiest:** clone from GitHub. The repository is `josiahscalia5-dev/world`, branch
+`claude/practical-tesla-d2761u`.
+
+```bash
+git clone https://github.com/josiahscalia5-dev/world && cd world && git checkout claude/practical-tesla-d2761u
+```
+
+**Offline (end of session 3):** use the handoff zip the owner downloaded, `orbis_handoff_session3.zip`. It holds:
+- `orbis_repo.bundle`: the full git history;
+- `source/`: a plain copy of the files;
+- `chat-history/`: the session transcript, a readable copy and the owner's reference images.
+
+Restore from it with:
+
+```bash
+git clone orbis_repo.bundle world && cd world && git checkout claude/practical-tesla-d2761u
+```
+
+**Older (sessions 1–2):** the handoff archive (`orbis_handoff.tar.gz`) contains the source tree and
+`orbis_repo.bundle`, which holds the full git history.
 
 ```bash
 tar xzf orbis_handoff.tar.gz            # gives orbis_handoff/
@@ -49,11 +70,21 @@ python -m pytest -q tests                # expect all tests to pass
 
 ### 0.3 Prompt to paste into the new Claude session
 
-> Continue developing the Orbis spatial world-generation engine in this repo. Read `docs/STATUS.md` first: it
-> holds all decisions, results and open tasks. Constraints: free and open-source resources only, CPU
-> environment, no paid APIs or GPU rental, and never call the World Labs Atlas tools (they spend credits)
-> without my explicit authorization. Be honest about what is tested. Continue with section 6 "Open work" in
-> priority order, and update docs/STATUS.md and commit after each milestone.
+> Continue developing the Orbis spatial world-generation engine in this repo, branch
+> `claude/practical-tesla-d2761u`. Read `docs/AI_HANDOFF_BRIEF.md` first, then `docs/STATUS.md` (all
+> decisions, results and open tasks) and `docs/WEBSITE_DESIGN_BRIEF.md` (my website requirements, in my own
+> words).
+>
+> Constraints:
+> - Free and open-source resources only, CPU environment, no paid APIs or GPU rental.
+> - Never call the World Labs, fal.ai or Tripo tools (they spend credits) without my explicit authorization.
+> - Commercial licences only.
+> - Be honest about what is tested, and label everything ✅/🧪/❌.
+> - Don't restart or remove working features.
+>
+> Pick up where session 3 stopped: finish the two bright homepage concepts, show me desktop and mobile previews
+> and wait for my approval. Then continue with section 6 "Open work" in priority order. Update docs/STATUS.md
+> and commit and push after each milestone.
 
 ---
 
@@ -623,8 +654,104 @@ times (263 s, 231 s) are not comparable.
 - **hud** lifts 8,116 splats from HUD pixels into the room; geometry accuracy collapses (F@10 0.07).
 - **exposure** flicker costs 10.8 dB of held-out PSNR against clean.
 
+**V2 frame preparation against none** (end of session 3).
+
+What preparation does:
+- picks keyframes, dropping blurred, paused and duplicate frames and splitting at cuts;
+- masks static overlays and letterbox bars out of SfM and fusion;
+- divides out per-frame exposure after SfM.
+
+Data:
+- full-suite runs: `results/video_suite_prep.json` and `results/video_suite_noprep.json`;
+- replicates of exposure and blur_dup: `results/video_suite_rep_{prep,noprep}_*.json`, run after `41d9a24`, which
+  keeps blurred frames as geometry-only frames when the frame budget has room.
+- "Ref PSNR" is `holdout_ref_psnr`, the comparable held-out metric described above.
+
+| Scenario | Registered (prep / none) | ATE mm | AbsRel | F@10cm | Ref PSNR | Leaks |
+|---|---|---|---|---|---|---|
+| clean | 24 / 24 | 2.9 / 2.9 | 0.056 / 0.055 | 0.321 / 0.335 | 28.22 / 28.28 | – |
+| moving_object | 24 / 24 | 6.3 / 6.4 | 0.064 / 0.063 | 0.401 / 0.414 | 21.57 / 21.61 | ghost splats 5,731 / 5,673 |
+| hud | 24 / 24 | **5.0 / 16.2** | **0.145 / 0.378** | **0.107 / 0.042** | **23.01 / 17.20** | HUD splats **0 / 6,426** |
+| exposure | 24 / 24 | 3.6 / 3.6 | 0.061 / 0.052 | 0.266 / 0.379 | **28.26 / 20.85** | – |
+| blur_dup | 14 / 24 (prep run before `41d9a24`) | 3.3 / 4.2 | 0.075 / 0.076 | 0.230 / 0.364 | **27.65 / 22.44** | – |
+| cel | failed / failed | – | – | – | – | refused: 2 frames, 31 points |
+| rotation | failed / failed | – | – | – | – | refused: 3–4 frames, 0–2 points |
+| cut | failed / "ok" | – / 21.7 | – / 0.234 | – / 0.018 | – / 22.71 | prep: "no reconstruction"; none: 12 frames, unusable geometry |
+| lowtex | failed / failed | – | – | – | – | "no reconstruction" |
+
+**Replicates.** These lists include the full-suite runs.
+
+| Scenario | Prep: F@10cm | Prep: Ref PSNR | None: F@10cm | None: Ref PSNR |
+|---|---|---|---|---|
+| exposure | 0.266 / 0.345 / 0.306 | 28.26 / 28.26 / 28.16 | 0.379 / 0.264 | 20.85 / 20.83 |
+| blur_dup, after `41d9a24` (20 frames registered with prep) | 0.283 / 0.432 / 0.289 | 27.31 / 27.79 / 27.33 | 0.364 / 0.366 / 0.427 | 22.44 / 24.48 / 24.77 |
+
+**What it shows:**
+- Held-out reference PSNR rises by about 7.4 dB on exposure, 3–5 dB on blur_dup and 5.8 dB on hud. clean and
+  moving_object are unchanged within the run-to-run noise.
+- The overlay mask removes every HUD splat (6,426 → 0) and cuts HUD pose error from 16.2 to 5.0 mm.
+  - HUD geometry is still far below clean (F@10 0.107 against about 0.33): the depth model still sees the bars and
+    HUD.
+  - Follow-up: fill overlay pixels before depth.
+- F@10 spreads overlap on exposure (0.27–0.35 with prep, 0.26–0.38 without).
+  - blur_dup may be slightly lower with prep (0.28–0.43 against 0.36–0.43). Three runs cannot separate it.
+- cut fails cleanly with prep. Without prep it reported "ok" with an unusable 12-frame world. Reconstructing each
+  segment and keeping the best is V3.
+- **Ruling: frame preparation is on by default.** `python -m orbis video2world` runs it; `--no-prep` turns it
+  off.
+
+**Final review of the V1/V2 plan.** This was a self-review (no subagent reviewer).
+
+Fixed test-first:
+- the blur_dup reference at paused frames;
+- after a cut, the reconstructed segment now gets the whole frame budget;
+- a loading-side test for `load_frames`.
+
+Rulings:
+- cel, rotation, lowtex and cut need robust tracking (V3): four of nine scenarios make no world until then.
+- Moving-object ghosts are unchanged; separating moving objects is V4.
+- HUD geometry is below clean; the follow-up is above.
+- The suite gives keyframe selection the scenario's 24 frames, with no 4× candidate pool. It measures dropping
+  bad frames, not choosing among candidates.
+
+Deferred minors:
+- Production QC holdout PSNR also scores HUD and letterbox pixels.
+- F-score ground truth comes from the fused frames only.
+- `video_prep.rejected` reports the whole-video analysis, not the per-segment one after a cut.
+- A capped segment's leftover budget is not passed on.
+- An empty frame folder raises IndexError instead of a clear message.
+
+Bookkeeping left: the plan ledger (`.superpowers/`, git-ignored) has no completion lines for Tasks 3 and 7.
+All seven tasks are implemented and committed (`06ffd65` … `41d9a24`).
+
+## 5f. Website: homepage design concepts (session 3)
+
+Full brief, the owner's words, the state of the files and the next steps: **`docs/WEBSITE_DESIGN_BRIEF.md`**.
+
+**Round 1** (`design/homepage-concepts/round-1/`): two dark concepts.
+- They used the real living-room world for the imagery.
+- They were published as a private preview artifact, "Orbis homepage concepts"
+  (`e3a13ab6-b776-4ae8-9d56-c07b3ba0cddb`).
+- The owner's round-2 message ruled out dark, brown and gray backgrounds, so round 1 is set aside.
+
+**Round 2** (in progress at the end of session 3):
+- `concept-1.html`, "Daylight studio": a Grok-like app shell with a sidebar, cobalt accents and Albert Sans type.
+- `concept-2.html`, "Golden hour": a sunset sky with floating world orbs, Fraunces and Figtree type, and a
+  sunshine Generate button.
+- The markup, CSS and JavaScript are written. The image data arrays are still empty, and neither concept has been
+  screenshotted yet.
+- Images: 40 real first views from the text-to-world keyframe step (`design/homepage-concepts/gallery/`, about
+  7 s each on CPU), with the bright ones chosen.
+- Nothing on the live product has changed. No implementation happens before the owner approves a concept.
+
 ## 6. Open work, in priority order
 
+0. **Website round 2, in progress when session 3 ended** (the owner's current request; details in
+   `docs/WEBSITE_DESIGN_BRIEF.md` §4.5):
+   - fill the image data in `concept-1.html` and `concept-2.html` from the bright gallery views;
+   - screenshot desktop, laptop, tablet and phone, fix what looks wrong, and write the chooser `index.html`;
+   - send the owner desktop and mobile previews and **wait for approval**;
+   - then make the dashboard preview. Implement only after authorization.
 1. **Run D:** a real text-to-world run with the new hole-depth construction (`5a7617c`). Use the same prompt
    and seed as runs A, B and C, and compare floor/ceiling orientation, failed directions and the gate (§5d).
    - If floors still fail the 0.40 orientation gate, choose `seam_blend_px` from the offline evaluation (it now
@@ -634,9 +761,15 @@ times (263 s, 231 s) are not comparable.
    - add a boundary front-step gate (new content in front of known content at the seam), developed test-first;
    - replay the keyframe FOV-widening step (yaw 0, attempt seed 1007) to test fixes.
 3. **Video to world as a flagship feature:** `docs/VIDEO_ROADMAP.md`, milestones V1–V11.
-   - V1 benchmark suite: in progress; runner and baseline in §5e.
-   - V2 frame preparation: keyframes, overlay/HUD masks, exposure.
-   - Then: robust tracking, moving-object separation, reconstructed-vs-generated provenance, completion of
+   - V1 benchmark suite: ✅ done (§5e).
+   - V2 frame preparation (keyframes, overlay/HUD masks, exposure): ✅ done and on by default (§5e).
+     - Leftover: fill overlay pixels before depth (HUD geometry).
+     - Leftover: the deferred minors in §5e.
+   - Next is **V3, robust tracking**: cel, rotation, cut and lowtex make no world today.
+     - Tracker fallback.
+     - Per-segment reconstruction after cuts.
+     - A minimum-registration check.
+   - Then: moving-object separation, reconstructed-vs-generated provenance, completion of
      unseen areas, game-ready export (collision, navmesh, LOD, mobile), scene decomposition, the five modes,
      viewer walk/fly, natural-language edits.
 4. **Interactive preview:**
@@ -661,7 +794,8 @@ times (263 s, 231 s) are not comparable.
 |---|---|---|
 | Text → 3D world (interior) | ✅ | complete 360° coverage (completeness 0.99), QC gate passes in runs B and C (§5d); visual artefacts remain (picture-frame slab, floating fragments) |
 | Image → 3D world | ✅ | single view plus expansion |
-| Video → 3D world | 🧪 | synthetic ground truth only (9-scenario suite, §5e); geometry accuracy weak (F@10cm 0.355); flagship plan in `docs/VIDEO_ROADMAP.md` |
+| Video → 3D world | 🧪 | synthetic ground truth only (9-scenario suite, §5e); geometry accuracy weak (clean F@10cm 0.31–0.39); 4 of 9 scenarios (cel, rotation, cut, lowtex) make no world yet (V3); flagship plan in `docs/VIDEO_ROADMAP.md` |
+| Video frame preparation (keyframes, HUD/letterbox masks, exposure) | ✅ | on by default; measured on the suite: HUD splats 6,426 → 0, held-out PSNR +7.4 dB with exposure flicker (§5e) |
 | Video modes: gameplay, animation, game-ready, editable scene | ❌ | planned as presets on the video pipeline (VIDEO_ROADMAP V9) |
 | Exterior worlds | 🧪 | sky dome and planner path exist; no end-to-end exterior run yet |
 | World expansion with quality gate | ✅ | gate runs before fusion, so a rejected attempt leaves the world untouched; 0 provenance-inconsistent splats in runs B and C |
@@ -682,6 +816,7 @@ times (263 s, 231 s) are not comparable.
 | Splat optimization (3DGS training) | ❌ | needs GPU (gsplat, Apache-2.0) |
 | LLM planner | ❌ | keyword plus SigLIP planner only |
 | Custom model weights | ❌ | plan in roadmap |
+| Public website (homepage, dashboard) | ❌ | design concepts only (mock-ups, §5f, `docs/WEBSITE_DESIGN_BRIEF.md`); waiting for the owner's choice |
 
 ## 8. Failed commands and resolutions log
 
@@ -701,3 +836,7 @@ times (263 s, 231 s) are not comparable.
 | session 3 | `git push -u origin claude/practical-tesla-d2761u` | HTTP 403 again: "Claude doesn't have GitHub access to josiahscalia5-dev/world" | **resolved:** the owner connected GitHub and installed the App; the push succeeded (`28fef02`) |
 | session 3 | bare `pytest` | `import file mismatch`: test modules in git-ignored `deliverables/handoff_staging/` shadowed ours | `testpaths = ["tests"]` in `pyproject.toml` |
 | session 3 | run C timing | diagnostics on the same 4-core CPU slowed some attempts to 99–118 s | quality is unaffected (fixed seeds); heavy runs now go one at a time |
+| session 3 | gallery script `from orbis.planner import ScenePlanner` | ImportError | `from orbis.planner.scene_planner import ScenePlanner` |
+| session 3 | headless Chromium plays the hero video | no H.264 in Playwright's Chromium | ship a WebM source next to the MP4 |
+| session 3 | committing design videos | `*.mp4` is git-ignored | WebM and poster files are committed; MP4s are rebuilt by `design/homepage-concepts/round-1/tools/make_assets.py` |
+| session 3 | Computer Use to watch the owner's browser | no computer-use tools in this cloud session, and no machine attached | the owner sent screenshots instead |
