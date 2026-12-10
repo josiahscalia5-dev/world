@@ -205,8 +205,9 @@ renderer.setAnimationLoop(()=>{const d=new THREE.Vector3();camera.getWorldDirect
 """
 
 
-def export_all(world: World, out_dir, formats=("ply", "splat", "glb", "godot", "camera", "viewer"),
-               models_used: list | None = None, path: CameraPath | None = None, glb_max_faces: int = 200_000) -> dict:
+def export_all(world: World, out_dir, formats=("ply", "splat", "glb", "godot", "camera", "viewer", "panorama"),
+               models_used: list | None = None, path: CameraPath | None = None, glb_max_faces: int = 200_000,
+               pano_size: tuple[int, int] = (2560, 1280)) -> dict:
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     files, rep = {}, {}
@@ -232,6 +233,12 @@ def export_all(world: World, out_dir, formats=("ply", "splat", "glb", "godot", "
     if "viewer" in formats:
         (out / "viewer.html").write_text(VIEWER_HTML.replace("__FOV__", f"{cam0.fov_y:.1f}"))
         files["web_viewer"] = "viewer.html"
+    if "panorama" in formats:
+        from .panorama import render_equirect
+        pano, cov = render_equirect(world, width=pano_size[0], height=pano_size[1])
+        Image.fromarray(pano).save(out / "panorama.png")
+        files["panorama_equirect"] = "panorama.png"
+        rep["panorama"] = {"width": pano_size[0], "height": pano_size[1], "coverage": cov}
     manifest = {
         "generator": "orbis",
         "units": "metres" if world.meta.get("metric", True) else "arbitrary",
