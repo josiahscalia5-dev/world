@@ -48,6 +48,18 @@ Add `--dry-run` to any generation command to see the time and cost estimate with
 Every job writes `report.json`: the estimate, measured stage timings, the models used with their licenses, the
 QC metrics and the quality-gate verdict.
 
+## Engine service (HTTP API, job queue, world library, assistant)
+
+```bash
+python -m orbis serve        # http://127.0.0.1:8787/api/v1 ; data in .orbis/service
+```
+
+The service is how a website or app drives the engine. Upload a photo or video, start jobs (text, image or video
+to world, expand, edit, export, evaluate, render), poll their progress, browse the world library, download files,
+embed the splat viewer, and talk to the Orbis assistant in plain English. Jobs run one at a time in a separate
+worker process and survive restarts. Reference and integration guide: [`docs/API.md`](docs/API.md). OpenAPI:
+`/api/v1/openapi.json`.
+
 ## Benchmarks
 
 ```bash

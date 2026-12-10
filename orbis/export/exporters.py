@@ -233,6 +233,13 @@ def export_all(world: World, out_dir, formats=("ply", "splat", "glb", "godot", "
     if "viewer" in formats:
         (out / "viewer.html").write_text(VIEWER_HTML.replace("__FOV__", f"{cam0.fov_y:.1f}"))
         files["web_viewer"] = "viewer.html"
+    if "web" in formats and len(world.gaussians):
+        # the engine's own WebGL2 Gaussian-splat viewer: index.html fetches world.json and world.bin from its folder
+        from .web import export_web
+        rep["web"] = export_web(world, out / "web", info={"prompt": world.meta.get("prompt"),
+                                                         "scene_type": world.meta.get("scene_type")})
+        shutil.copyfile(Path(__file__).with_name("viewer") / "index.html", out / "web" / "index.html")
+        files["web_splat_viewer"] = "web/index.html"
     if "panorama" in formats:
         from .panorama import render_equirect
         pano, cov = render_equirect(world, width=pano_size[0], height=pano_size[1])

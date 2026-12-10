@@ -9,6 +9,29 @@ branch made from `claude/practical-tesla-d2761u` at `9f23f2f`. Nothing is merged
 Session 6 (about 16:50 the same day) only added the backup and sync section below. The design status is still
 session 5's.
 
+## Owner directive (2026-12-10, about 18:00): engine work only
+
+The owner builds the homepage and workspace designs separately in **Emergent.sh** and will integrate them later
+tonight. Until then: **no homepage or workspace design work**. Develop the engine's real features: assistant and
+agents, text/image/video to world, reconstruction, exploration, editing, assets, save/load/export, backend and
+pipelines, quality. Keep everything modular so the Emergent.sh pages plug in without rebuilding. Nothing
+placeholder; test everything; document limits; no purchases.
+
+**Session 6 engine work (branch `sync/pc-latest`, local only while the repo is public):**
+- **Engine service** `orbis/service/`: a stdlib HTTP API (`python -m orbis serve`, port 8787) with uploads, a
+  persistent job queue (each job in its own worker process; cancel; restart recovery), a copy-on-write world library
+  (import, rename, tag, delete to trash), file downloads with Range, an OpenAPI description, CORS for localhost plus
+  `--cors-origin`, Chrome private-network preflight, and an optional token with signed file paths.
+- **Orbis assistant** `orbis/service/assistant.py`: plain English becomes real jobs (create, photo/video, expand,
+  remove/move/recolor/regenerate, export, tour video, evaluate, describe, list, status, cancel). Long jobs need a
+  yes, and each session remembers its last world and job. The planner is rule-based, with no language model yet.
+- **Splat viewer export**: the new `web` format writes the engine's own WebGL2 splat viewer. It existed but was
+  never exported.
+- `Engine.run(..., export_formats=...)` chooses export formats.
+- The integration guide for the Emergent.sh pages is in **`docs/API.md`**.
+- Tests: the 116 existing ones pass; the new ones are `tests/test_service.py` (10) and `tests/test_assistant.py` (5).
+  The real end-to-end photo run through the API is `tests/test_service_e2e.py` (`ORBIS_E2E=1`).
+
 ## Backup and sync status (2026-12-10, about 17:00, session 6)
 
 Session 6 did only backup, sync preparation and handoff. It followed Claude Duet's sync steps in the doc "Orbis

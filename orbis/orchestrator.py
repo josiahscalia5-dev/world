@@ -93,7 +93,7 @@ class Engine:
     def run(self, kind: str, out_dir: str, *, prompt: str = "", image: str | np.ndarray | None = None,
             video: str | None = None, steps: int | None = None, seed: int = 0, frames: int = 24,
             evaluate: bool = True, export: bool = True, world=None, dry_run: bool = False,
-            complete: bool = True, prep: bool = True) -> dict:
+            complete: bool = True, prep: bool = True, export_formats: tuple | list | None = None) -> dict:
         from .export.exporters import export_all
         from .qc.metrics import evaluate as qc_eval, quality_gate
 
@@ -164,7 +164,8 @@ class Engine:
             with self.stage("export"):
                 used = [{"name": c.name, "source": c.source, "license": c.license, "commercial": c.commercial,
                          "conditions": c.conditions} for c in self.models.used_cards.values()]
-                report["export"] = export_all(world, out / "export", models_used=used)
+                fmt = {"formats": tuple(export_formats)} if export_formats else {}
+                report["export"] = export_all(world, out / "export", models_used=used, **fmt)
             self.timing.record("export", self._stages[-1]["seconds"])
         report["stages"] = self._stages
         report["actual_seconds"] = round(time.time() - t0, 1)

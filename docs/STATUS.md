@@ -4,9 +4,11 @@ This file holds the progress log, the decisions, the measured results and the op
 session (this Claude account or another one) continue without the conversation history. **Update it
 whenever something is completed, measured or decided.**
 
-Last updated: 2026-12-10, end of session 3 (branch `claude/practical-tesla-d2761u`; history restored from the
-session-2 bundle, branch `claude/spatial-ai-world-generation-vzge0o`). Session 3 ended because the owner's
-credits on that account were running out. The work continues on another account.
+Last updated: 2026-12-10, session 6 on the owner's Windows laptop (branch `sync/pc-latest`, local only while the
+GitHub repo is public). New since session 3: the engine service, the Orbis assistant and the splat-viewer export
+(§5g); the live handoff is `docs/CHECKPOINT.md`. Earlier: end of session 3 (branch `claude/practical-tesla-d2761u`;
+history restored from the session-2 bundle, branch `claude/spatial-ai-world-generation-vzge0o`). Session 3 ended
+because the owner's credits on that account were running out.
 - **Start with `docs/AI_HANDOFF_BRIEF.md`.** It says what was in progress and the next step.
 - The website brief, with the owner's words, is in **`docs/WEBSITE_DESIGN_BRIEF.md`**.
 
@@ -746,12 +748,14 @@ Full brief, the owner's words, the state of the files and the next steps: **`doc
 
 ## 6. Open work, in priority order
 
-0. **Website round 2, in progress when session 3 ended** (the owner's current request; details in
-   `docs/WEBSITE_DESIGN_BRIEF.md` §4.5):
-   - fill the image data in `concept-1.html` and `concept-2.html` from the bright gallery views;
-   - screenshot desktop, laptop, tablet and phone, fix what looks wrong, and write the chooser `index.html`;
-   - send the owner desktop and mobile previews and **wait for approval**;
-   - then make the dashboard preview. Implement only after authorization.
+0. **Website: paused by the owner (2026-12-10, about 18:00).**
+   - The owner builds the homepage and workspace designs in Emergent.sh. They will be connected to the engine
+     through the engine service (`docs/API.md`). Do no design work until the owner asks.
+   - Integration checklist for those pages:
+     - run `python -m orbis serve`;
+     - allow the pages' origin with `--cors-origin`;
+     - use uploads, jobs and polling, the world library, the `viewer_urls` iframes and `/assistant`.
+   - Rounds 2 to 4 (concept pages) stay in `design/` for reference.
 1. **Run D:** a real text-to-world run with the new hole-depth construction (`5a7617c`). Use the same prompt
    and seed as runs A, B and C, and compare floor/ceiling orientation, failed directions and the gate (§5d).
    - If floors still fail the 0.40 orientation gate, choose `seam_blend_px` from the offline evaluation (it now
@@ -773,9 +777,16 @@ Full brief, the owner's words, the state of the files and the next steps: **`doc
      unseen areas, game-ready export (collision, navmesh, LOD, mobile), scene decomposition, the five modes,
      viewer walk/fly, natural-language edits.
 4. **Interactive preview:**
-   - publish the own WebGL2 viewer as an artifact;
-   - render a walkthrough MP4 through the same world;
+   - the own WebGL2 splat viewer is now written by every service export (`web` format) and served at
+     `viewer_urls.splats` (§5g);
+   - still to do: publish it as an artifact, and walk mode with collision in the viewer (navmesh from the collider);
    - send the GLB, PLY and .splat files.
+4b. **Engine service, next steps (§5g):**
+   - a push channel for progress (server-sent events);
+   - a language-model planner behind `Assistant.plan()` (a local model, or a paid API only with the owner's
+     authorization);
+   - accounts and storage when the product is hosted;
+   - multi-image and panorama inputs as new job types.
 5. **Run the edit demo** (`benchmarks/run_image_edit_demo.py`) and an exterior text-to-world run.
 6. **Docs:** BENCHMARKS and EVALUATION (the Marble/Atlas comparison is in `docs/PARITY.md`).
 7. **GPU tier** (needs the owner's approval to rent any GPU; nothing is rented):
@@ -812,11 +823,13 @@ Full brief, the owner's words, the state of the files and the next steps: **`doc
 | Camera paths and MP4 render | 🧪 | implemented; walkthrough render pending |
 | QC metrics and gates | ✅ | coverage gate failed a 1-step world, correctly; splat provenance and orientation metrics added |
 | Cost estimate, spend guard | ✅ | fail-closed unit test |
+| Engine service: HTTP API, job queue, world library | ✅ | `orbis/service/`, `python -m orbis serve`, `docs/API.md`. Pieces: uploads, persistent jobs in worker processes, cancel, restart recovery, copy-on-write library, Range downloads, OpenAPI, CORS, private-network preflight, token with signed file paths. Tested in `tests/test_service.py` (10 tests, real worker processes) plus the real photo-to-world run in §5g |
+| Orbis assistant (plain English → engine jobs) | 🧪 | the rule-based planner understands the documented command families; it confirms long jobs and remembers per-session context. `tests/test_assistant.py` (5). There is no language model yet |
 | Paid provider adapter | ❌ | template only, disabled |
 | Splat optimization (3DGS training) | ❌ | needs GPU (gsplat, Apache-2.0) |
 | LLM planner | ❌ | keyword plus SigLIP planner only |
 | Custom model weights | ❌ | plan in roadmap |
-| Public website (homepage, dashboard) | ❌ | design concepts only (mock-ups, §5f, `docs/WEBSITE_DESIGN_BRIEF.md`); waiting for the owner's choice |
+| Public website (homepage, dashboard) | ❌ | the owner is designing it in Emergent.sh (2026-12-10); it will drive the engine through the engine service. Older concept mock-ups: §5f |
 
 ## 8. Failed commands and resolutions log
 

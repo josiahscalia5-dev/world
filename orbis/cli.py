@@ -51,7 +51,22 @@ def main(argv=None):
     p.add_argument("--frames", type=int, default=72); p.add_argument("--fps", type=int, default=24)
     p.add_argument("--yaw-span", type=float, default=90.0); p.add_argument("--distance", type=float, default=0.5)
 
+    p = sub.add_parser("serve", help="run the engine service: HTTP API, job queue, world library and assistant")
+    p.add_argument("--host", default="127.0.0.1", help="address to listen on (default: this computer only)")
+    p.add_argument("--port", type=int, default=8787)
+    p.add_argument("--home", default=None, help="service data folder (default: $ORBIS_HOME or .orbis/service)")
+    p.add_argument("--cors-origin", action="append", default=[],
+                   help="also allow browser calls from this origin, e.g. https://myapp.example (repeatable; '*' "
+                        "allows any). localhost origins are always allowed")
+    p.add_argument("--token", default=None, help="require this bearer token (default: $ORBIS_API_TOKEN; unset = no "
+                                                 "token, fine for local use)")
+    p.add_argument("--workers", type=int, default=1, help="jobs run at the same time (default 1: they are heavy)")
+    p.add_argument("--max-upload-mb", type=int, default=512)
+
     a = ap.parse_args(argv)
+    if a.cmd == "serve":
+        from .service.api import serve
+        return serve(a.home, a.config, a.host, a.port, a.cors_origin, a.token, a.workers, a.max_upload_mb)
     from .config import Config
     cfg = Config.load(a.config)
 
