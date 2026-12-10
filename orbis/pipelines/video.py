@@ -17,7 +17,7 @@ import numpy as np
 from PIL import Image
 
 from ..camera import Camera
-from ..geometry.align import fit_scale_shift
+from ..geometry.align import fit_scale_shift, smooth_correction_field
 from ..geometry.backproject import depth_to_points, discontinuity_mask
 from ..geometry.gaussians import GaussianCloud, gaussians_from_rgbd
 from ..geometry.mesh_ops import repair_mesh
@@ -97,8 +97,29 @@ def run_sfm(frames: list[np.ndarray], work: Path, log=print):
     return poses, np.asarray(K, np.float64), sparse, pts, cols
 
 
+def correct_depth_with_sparse(depth: np.ndarray, valid: np.ndarray, uv: np.ndarray, z: np.ndarray,
+                              **field_kw) -> tuple[np.ndarray, dict]:
+    """SfM-anchored smooth correction of an (already scaled) monocular depth map.
+
+    ``uv`` are COLMAP pixel coordinates (pixel centres at +0.5), ``z`` the metric depth of the
+    same sparse points in this camera. Fits a smooth log-ratio field (geometry.align.
+    smooth_correction_field) and returns (depth * exp(field), info)."""
+    H, W = depth.shape
+    if len(uv) == 0:
+        return depth, {"ok": False, "n": 0}
+    iu = np.clip(uv[:, 0].astype(int), 0, W - 1)
+    iv = np.clip(uv[:, 1].astype(int), 0, H - 1)
+    d = depth[iv, iu]
+    ok = valid[iv, iu] & np.isfinite(d) & (d > 0) & np.isfinite(z) & (z > 0)
+    field, info = smooth_correction_field((H, W), uv[ok] - 0.5, np.log(z[ok] / d[ok]), **field_kw)
+    if not info["ok"]:
+        return depth, info
+    return np.where(valid, depth * np.exp(field), depth).astype(np.float32), info
+
+
 def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int = 6, tsdf_dim: int = 192,
-                   log=print, stage=None, frames: list[np.ndarray] | None = None) -> World:
+                   log=print, stage=None, frames: list[np.ndarray] | None = None,
+                   depth_field: bool = True) -> World:
     from .generate import _null
     st = stage or (lambda name: _null())
     if frames is None:
@@ -157,7 +178,20 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
             sp[v, u] = z
         fit = fit_scale_shift(r.depth, sp, np.isfinite(sp) & r.valid, mode="scale")
         d = np.where(r.valid, r.depth * (fit["scale"] if fit["ok"] else 1.0), np.inf).astype(np.float32)
+        if depth_field and len(uv):
+            d, finfo = correct_depth_with_sparse(d, r.valid & np.isfinite(d), uv, z)
+            fit = {**fit, "field": finfo}
         aligned[i] = (d, r.valid & np.isfinite(d), fit)
+    if depth_field:
+        fi = [aligned[i][2]["field"] for i in ids if aligned[i][2].get("field", {}).get("ok")]
+        if fi:
+            log(f"[depth-field] {len(fi)}/{len(ids)} frames corrected; median |log ratio| at SfM points "
+                f"{np.median([f['med_abs_before'] for f in fi]):.4f} -> {np.median([f['med_abs_after'] for f in fi]):.4f}")
+        world_field = {"frames_corrected": len(fi), "med_abs_before": float(np.median([f["med_abs_before"] for f in fi])) if fi else None,
+                       "med_abs_after": float(np.median([f["med_abs_after"] for f in fi])) if fi else None}
+    else:
+        world_field = {"frames_corrected": 0}
+    world.meta["depth_field"] = world_field
     # multi-view consistency filter (neighbouring frames must agree within 5%)
     holdout = set(ids[holdout_every // 2::holdout_every]) if holdout_every else set()
     fuse_ids = [i for i in ids if i not in holdout]

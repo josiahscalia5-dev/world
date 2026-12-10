@@ -48,13 +48,15 @@ def main(argv=None):
     ap.add_argument("--out", default="results/video_bench.json")
     ap.add_argument("--frames", type=int, default=24)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--no-depth-field", action="store_true", help="ablation: per-frame scale only (pre-6.3 behaviour)")
     a = ap.parse_args(argv)
     t0 = time.time()
     mesh = make_room(a.seed)
     cams = camera_track(a.frames)
     frames, gdepths = render_sequence(mesh, cams)
     eng = Engine(Config())
-    world = video_to_world("synthetic-room", eng.models, eng.cfg.settings, frames=frames, log=print, stage=eng.stage)
+    world = video_to_world("synthetic-room", eng.models, eng.cfg.settings, frames=frames, log=print, stage=eng.stage,
+                           depth_field=not a.no_depth_field)
     gen_s = time.time() - t0
 
     ids = [v.id for v in world.views]
@@ -64,7 +66,9 @@ def main(argv=None):
     ate = float(np.sqrt(np.mean(np.sum((s * est_c @ R.T + t - gt_c) ** 2, 1))))
     # metric scale error: s == 1 means MoGe recovered true metric scale
     res = {"frames": a.frames, "registered": len(ids), "pose_ate_rmse_m": round(ate, 4),
-           "scale_error": round(abs(1 - s), 4), "sim3_scale": round(float(s), 4)}
+           "scale_error": round(abs(1 - s), 4), "sim3_scale": round(float(s), 4),
+           "depth_field": world.meta.get("depth_field"),
+           "per_frame_scale": [round(float(v.meta.get("align", {}).get("scale", float("nan"))), 4) for v in world.views]}
 
     # depth error per fused frame (in GT units)
     absrel, d1 = [], []

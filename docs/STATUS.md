@@ -4,7 +4,8 @@ This file holds the progress log, the decisions, the measured results and the op
 session (this Claude account or another one) continue without the conversation history. **Update it
 whenever something is completed, measured or decided.**
 
-Last updated: 2026-12-10 (session on branch `claude/spatial-ai-world-generation-vzge0o`).
+Last updated: 2026-12-10, session 3 (branch `claude/practical-tesla-d2761u`; history restored from the
+session-2 bundle, branch `claude/spatial-ai-world-generation-vzge0o`).
 
 ---
 
@@ -306,6 +307,29 @@ holdout every 6th frame. Output: `results/video_bench.json`.
   their source view. Thickening the normal axis did not help measurably. The fix is photometric optimization
   on GPU, or a frontal-view resolution upgrade (open work).
 
+## 5c. Session 3 (2026-12-10, branch `claude/practical-tesla-d2761u`): in progress
+
+- Restored the full history from `orbis_repo.bundle` (3 commits, head `1379bfd`). The tree matched the archive's
+  `source/` copy exactly. `git push` still fails with HTTP 403 (§8), so commits travel in a git bundle.
+- Environment rebuilt from `requirements-lock.txt` with `uv pip install --no-deps` (the exact frozen set, torch
+  `2.15.0+cpu`); see README. Tests before any change: 18/18.
+- **SfM-anchored depth-correction field (§6.3): unit-tested, video benchmark pending.**
+  - `geometry/align.py: smooth_correction_field` fits a smooth field to the log ratio of SfM depth to scaled
+    MoGe depth at a frame's sparse points: coarse node grid (16 px), bilinear data term, thin-plate bending plus
+    a weak membrane regularizer, IRLS with Cauchy weights against bad tracks.
+  - `pipelines/video.py: correct_depth_with_sparse` applies it after the per-frame scale fit.
+    `video_to_world(depth_field=True)` is the default; `--no-depth-field` in the benchmark is the ablation.
+  - **Decision:** a soft-constrained thin-plate fit instead of a hard harmonic (Dirichlet) fill at the sparse
+    pixels. Point constraints make a hard Laplace solution spiky in 2-D (log singularities). Cost if wrong: the
+    field is a little smoother than exact interpolation at the points.
+  - `tests/test_depth_correction.py`, 5 tests. A smooth 6.9 % shape error drops to ≤ 0.22 % despite 10 %
+    outliers (test threshold 1 %); the field stays flat on correct depth; it generalizes to held-out points;
+    too few points is a no-op; COLMAP pixel centres are handled and invalid pixels are untouched. The last test
+    was mutation-checked: it fails with the correction disabled. Defaults (cell 16 px, smooth 1.0) come from a
+    sweep on these synthetic tests.
+- `README.md` written (§6.5 started).
+- Tests: 23/23.
+
 ## 6. Open work, in priority order
 
 1. **Coverage planner** (in progress):
@@ -371,3 +395,4 @@ holdout every 6th frame. Output: `results/video_bench.json`.
 | export | Godot `.tscn` missing | key check `"glb" in files`; actual key is `textured_mesh_glb` | fixed |
 | shell | `sleep N; ...` | blocked by harness | background runs with until-loops |
 | git | `git push` | HTTP 403: Claude GitHub App lacks repo access | owner must connect GitHub or install the App; meanwhile the git bundle is in the handoff archive |
+| session 3 | `git push -u origin claude/practical-tesla-d2761u` | HTTP 403 again: "Claude doesn't have GitHub access to josiahscalia5-dev/world" | owner: connect GitHub at claude.ai/connect-github and install the Claude GitHub App on the repo; an updated bundle is delivered meanwhile |
