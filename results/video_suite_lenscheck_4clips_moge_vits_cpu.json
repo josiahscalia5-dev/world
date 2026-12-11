@@ -1,0 +1,385 @@
+{
+ "frames": 24,
+ "prep": true,
+ "lens_check": true,
+ "overlay_depth": true,
+ "scenarios": {
+  "hud": {
+   "scenario": "hud",
+   "frames": 24,
+   "status": "ok",
+   "seconds": 201.6,
+   "notes": {},
+   "registered": 24,
+   "pose_ate_rmse_m": 0.0075,
+   "scale_error": 1.5721,
+   "sim3_scale": 2.5721,
+   "scale_from": "trajectory",
+   "depth_absrel": 0.0325,
+   "depth_delta1": 0.9968,
+   "chamfer_acc_m": 0.0731,
+   "chamfer_comp_m": 0.0994,
+   "fscore@5cm": 0.4994,
+   "fscore@10cm": 0.7532,
+   "hud_gaussians": 0,
+   "ghost_gaussians": 0,
+   "gaussians": 149572,
+   "mesh_faces": 132325,
+   "holdout": {
+    "splat_psnr_mean": 15.1525,
+    "splat_ssim_mean": 0.7546,
+    "mesh_psnr_mean": 14.8525,
+    "mesh_ssim_mean": 0.7233,
+    "splat_cov_mean": 0.9049,
+    "mesh_cov_mean": 0.8863
+   },
+   "fidelity_psnr_mean": 17.55,
+   "holdout_ref_psnr": 25.55,
+   "video_prep": {
+    "input_frames": 24,
+    "overlay_area": 0.2308,
+    "letterbox": [
+     29,
+     29,
+     0,
+     0
+    ],
+    "keyframes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23
+    ],
+    "geometry_only": [],
+    "segments": [
+     [
+      0,
+      23
+     ]
+    ],
+    "segment": 0,
+    "rejected": {
+     "blur": [],
+     "duplicate": []
+    },
+    "overlay_depth": {
+     "cropped_px": [
+      31,
+      31,
+      0,
+      0
+     ],
+     "inpainted_share": 0.0708
+    },
+    "lens_check": {
+     "focal_sfm": 320.36,
+     "scores": {
+      "288.3": 0.02015,
+      "320.4": 0.01809,
+      "352.4": 0.01526
+     },
+     "focal": 352.39,
+     "changed": true,
+     "gain": 0.1561
+    },
+    "exposure_gain_range": [
+     0.9992,
+     1.0011
+    ]
+   }
+  },
+  "clean": {
+   "scenario": "clean",
+   "frames": 24,
+   "status": "ok",
+   "seconds": 225.4,
+   "notes": {},
+   "registered": 24,
+   "pose_ate_rmse_m": 0.0029,
+   "scale_error": 1.208,
+   "sim3_scale": 2.208,
+   "scale_from": "trajectory",
+   "depth_absrel": 0.0554,
+   "depth_delta1": 0.9997,
+   "chamfer_acc_m": 0.1337,
+   "chamfer_comp_m": 0.1569,
+   "fscore@5cm": 0.1307,
+   "fscore@10cm": 0.3233,
+   "hud_gaussians": 0,
+   "ghost_gaussians": 0,
+   "gaussians": 155742,
+   "mesh_faces": 146367,
+   "holdout": {
+    "splat_psnr_mean": 28.285,
+    "splat_ssim_mean": 0.8563,
+    "mesh_psnr_mean": 25.31,
+    "mesh_ssim_mean": 0.8414,
+    "splat_cov_mean": 0.9981,
+    "mesh_cov_mean": 0.9943
+   },
+   "fidelity_psnr_mean": 27.45,
+   "holdout_ref_psnr": 28.22,
+   "video_prep": {
+    "input_frames": 24,
+    "overlay_area": 0.0,
+    "letterbox": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "keyframes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23
+    ],
+    "geometry_only": [],
+    "segments": [
+     [
+      0,
+      23
+     ]
+    ],
+    "segment": 0,
+    "rejected": {
+     "blur": [],
+     "duplicate": []
+    },
+    "lens_check": {
+     "focal_sfm": 335.61,
+     "scores": {
+      "302.1": 0.01224,
+      "335.6": 0.0096,
+      "369.2": 0.01021,
+      "346.1": 0.00952
+     },
+     "focal": 335.61,
+     "changed": false,
+     "gain": 0.009
+    },
+    "exposure_gain_range": [
+     0.9993,
+     1.0008
+    ]
+   }
+  },
+  "cel": {
+   "scenario": "cel",
+   "frames": 24,
+   "status": "ok",
+   "seconds": 73.5,
+   "notes": {},
+   "registered": 18,
+   "pose_ate_rmse_m": 0.0425,
+   "scale_error": 0.7933,
+   "sim3_scale": 0.2067,
+   "scale_from": "trajectory",
+   "depth_absrel": 0.953,
+   "depth_delta1": 0.0,
+   "chamfer_acc_m": 2.0809,
+   "chamfer_comp_m": 3.5886,
+   "fscore@5cm": 0.0,
+   "fscore@10cm": 0.0,
+   "hud_gaussians": 0,
+   "ghost_gaussians": 0,
+   "gaussians": 4036,
+   "mesh_faces": 4520,
+   "holdout": {
+    "splat_psnr_mean": 6.6867,
+    "splat_ssim_mean": 0.1215,
+    "mesh_psnr_mean": 11.0167,
+    "mesh_ssim_mean": 0.458,
+    "splat_cov_mean": 0.3265,
+    "mesh_cov_mean": 0.677
+   },
+   "fidelity_psnr_mean": 6.51,
+   "holdout_ref_psnr": 6.9,
+   "video_prep": {
+    "input_frames": 24,
+    "overlay_area": 0.0,
+    "letterbox": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "keyframes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23
+    ],
+    "geometry_only": [],
+    "segments": [
+     [
+      0,
+      23
+     ]
+    ],
+    "segment": 0,
+    "rejected": {
+     "blur": [],
+     "duplicate": []
+    },
+    "lens_check": {
+     "focal_sfm": 29.66,
+     "scores": {
+      "29.7": 0.03967
+     },
+     "focal": 29.66,
+     "changed": false,
+     "reason": "too few comparable runs"
+    },
+    "exposure_gain_range": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "lowtex": {
+   "scenario": "lowtex",
+   "frames": 24,
+   "status": "ok",
+   "seconds": 97.9,
+   "notes": {},
+   "registered": 24,
+   "pose_ate_rmse_m": 0.0199,
+   "scale_error": 0.3814,
+   "sim3_scale": 1.3814,
+   "scale_from": "trajectory",
+   "depth_absrel": 0.1179,
+   "depth_delta1": 0.9859,
+   "chamfer_acc_m": 0.2418,
+   "chamfer_comp_m": 0.2211,
+   "fscore@5cm": 0.1887,
+   "fscore@10cm": 0.2834,
+   "hud_gaussians": 0,
+   "ghost_gaussians": 0,
+   "gaussians": 208379,
+   "mesh_faces": 158241,
+   "holdout": {
+    "splat_psnr_mean": 25.6975,
+    "splat_ssim_mean": 0.9253,
+    "mesh_psnr_mean": 24.3725,
+    "mesh_ssim_mean": 0.9271,
+    "splat_cov_mean": 0.9987,
+    "mesh_cov_mean": 0.9925
+   },
+   "fidelity_psnr_mean": 26.39,
+   "holdout_ref_psnr": 25.47,
+   "video_prep": {
+    "input_frames": 24,
+    "overlay_area": 0.0,
+    "letterbox": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "keyframes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23
+    ],
+    "geometry_only": [],
+    "segments": [
+     [
+      0,
+      23
+     ]
+    ],
+    "segment": 0,
+    "rejected": {
+     "blur": [],
+     "duplicate": []
+    },
+    "exposure_gain_range": [
+     1.0,
+     1.0
+    ]
+   }
+  }
+ }
+}

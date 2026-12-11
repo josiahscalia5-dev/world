@@ -161,3 +161,19 @@ python -m pytest -q                                       # expect 194 passed, 1
 cat ORBIS_HANDOFF.md DUET_CHANGES.md docs/COORDINATION.md docs/CHECKPOINT.md
 scripts/duet_checkpoint.sh "what you did"                 # commit + secret check + push + backup
 ```
+
+## Round 3b (Claude Duet, Dec 11 02:20 UTC): overlays and lens
+
+- `orbis/correct/overlay_depth.py` (new, default on via `VideoPrep.overlay_depth`): the depth model is given the
+  frame with letterbox bars cropped and HUD pixels inpainted. HUD clip, MoGe-2 S CPU: AbsRel 0.1785 -> 0.1509.
+- Root cause of the remaining HUD error: COLMAP's focal was 8.5 % short (313 vs 343 px). With the true focal
+  AbsRel is 0.043. `run_sfm(..., focal=f)` now accepts a fixed focal.
+- `orbis/correct/lens_check.py` (new, opt-in `VideoPrep(lens_check=True)`, suite flag `--lens-check`): reruns SfM
+  at 0.9x and 1.1x the focal (plus a parabola point), keeps the focal whose depth maps disagree least across
+  frames, only with a >= 5 % gain. HUD: focal 320 -> 352, AbsRel 0.1785 -> 0.0325, F@10 0.090 -> 0.753, held-out
+  PSNR 22.52 -> 25.55. Clean: focal kept, metrics unchanged. Cost: about 2x run time.
+- Open: the cel clip in the same run got an absurd SfM focal (29.7 px) and a broken world (AbsRel 0.95); the
+  lens check could not help because both reruns failed. Next: reject implausible focals (FOV outside ~20-120
+  deg) as SfM failure so the fallback tracker takes over. Lens check stays opt-in until that is fixed.
+- Tests: 228 passed, 1 skipped (new: tests/test_overlay_depth.py, tests/test_lens_check.py).
+- `benchmarks/compare_video.py`: before/after picture of one scenario under two VideoPrep settings.

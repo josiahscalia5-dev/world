@@ -76,8 +76,10 @@ def pick_sfm_model(recs: dict):
     return max(ok, key=lambda r: (r.num_reg_images(), r.num_points3D()))
 
 
-def run_sfm(frames: list[np.ndarray], work: Path, log=print, mask: np.ndarray | None = None):
-    """COLMAP SfM on the frames. `mask` (H, W; True = overlay) keeps features out of static overlays."""
+def run_sfm(frames: list[np.ndarray], work: Path, log=print, mask: np.ndarray | None = None,
+            focal: float | None = None):
+    """COLMAP SfM on the frames. `mask` (H, W; True = overlay) keeps features out of static overlays. `focal`
+    (pixels), when given, is used as a fixed focal length instead of being estimated (Duet: lens cross-check)."""
     import pycolmap
     img_dir = work / "images"
     img_dir.mkdir(parents=True, exist_ok=True)
@@ -86,6 +88,9 @@ def run_sfm(frames: list[np.ndarray], work: Path, log=print, mask: np.ndarray | 
     db = work / "db.db"
     reader = pycolmap.ImageReaderOptions()
     reader.camera_model = "PINHOLE"
+    H0, W0 = frames[0].shape[:2]
+    if focal is not None:
+        reader.camera_params = f"{focal},{focal},{W0 / 2},{H0 / 2}"
     if mask is not None:  # COLMAP's convention: masks/<image file name>.png, black = no features
         mdir = work / "masks"
         mdir.mkdir(parents=True, exist_ok=True)
@@ -100,7 +105,11 @@ def run_sfm(frames: list[np.ndarray], work: Path, log=print, mask: np.ndarray | 
     else:
         pycolmap.match_sequential(db, device=pycolmap.Device.cpu)
     (work / "sparse").mkdir(exist_ok=True)
-    recs = pycolmap.incremental_mapping(db, img_dir, work / "sparse")
+    opts = pycolmap.IncrementalPipelineOptions()
+    if focal is not None:
+        opts.ba_refine_focal_length = False
+        opts.ba_refine_principal_point = False
+    recs = pycolmap.incremental_mapping(db, img_dir, work / "sparse", options=opts)
     if not recs:
         raise RuntimeError("SfM failed: no reconstruction (too little texture/parallax?)")
     rec = pick_sfm_model(recs)
@@ -248,6 +257,13 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
         with st("video:prep"):
             frames, fid, overlay, prep_info = prepare_frames(frames, prep, max_frames, log)
     H, W = frames[0].shape[:2]
+    geo = models.get("geometry")
+    if prep is not None and prep.overlay_depth and overlay is not None:
+        from ..correct.overlay_depth import OverlayFreeGeometry, overlay_free
+        geo = overlay_free(geo, overlay)
+        if prep_info is not None and isinstance(geo, OverlayFreeGeometry):
+            prep_info["overlay_depth"] = {"cropped_px": [int(v) for v in geo.box],
+                                          "inpainted_share": round(float(geo.inner.mean()), 4)}
     work = Path(tempfile.mkdtemp(prefix="orbis_sfm_"))
     fb = None
     try:
@@ -256,10 +272,25 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
     except RuntimeError as e:
         if not fallback_tracking or not str(e).startswith("SfM failed"):
             raise
-        fb = _tracking_fallback(frames, overlay, e, models.get("geometry"), s, st, log)
+        fb = _tracking_fallback(frames, overlay, e, geo, s, st, log)
         poses, K, sparse, pts, cols = fb["poses"], fb["K"], fb["sparse"], fb["pts"], fb["cols"]
     finally:
         shutil.rmtree(work, ignore_errors=True)
+    lens_preds = {}
+    if prep is not None and prep.lens_check and fb is None:
+        from ..correct.lens_check import check_lens
+
+        def sfm_at(f):
+            wk = Path(tempfile.mkdtemp(prefix="orbis_sfm_lens_"))
+            try:
+                return run_sfm(frames, wk, lambda *a: None, mask=overlay, focal=f)
+            finally:
+                shutil.rmtree(wk, ignore_errors=True)
+        with st("sfm:lens"):
+            (poses, K, sparse, pts, cols), lens_preds, lens_rep = check_lens(
+                frames, (poses, K, sparse, pts, cols), sfm_at, geo, s.geometry_resolution_level, log=log)
+        if prep_info is not None:
+            prep_info["lens_check"] = lens_rep
     # tracking quality report + outlier filter (Claude Duet, Precision AI): bad matches would otherwise pull the
     # depth correction and the exposure gains off
     from ..inspect.sfm import filter_sparse_outliers, sfm_findings
@@ -286,6 +317,8 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
     if prep is not None and prep.exposure:
         gains = exposure_gains(frames, sparse)
         frames = apply_gains(frames, gains)
+        if np.abs(gains - 1).max() > 0.02:
+            lens_preds = {}  # made before the gains were divided out
         prep_info["exposure_gain_range"] = [round(float(gains.min()), 4), round(float(gains.max()), 4)]
         log(f"[prep] exposure gains {gains.min():.3f}-{gains.max():.3f} divided out")
     scene = np.ones((H, W), bool) if overlay is None else ~overlay
@@ -295,12 +328,11 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
     T0 = np.linalg.inv(poses[ids[0]])
     poses = {i: T0 @ poses[i] for i in ids}
     sparse = {i: (uv, xyz @ T0[:3, :3].T + T0[:3, 3], pid) for i, (uv, xyz, pid) in sparse.items()}
-    geo = models.get("geometry")
     fov_x = float(np.degrees(2 * np.arctan(0.5 * W / K[0, 0])))
     preds, ratios = {}, []
     with st("geometry:frames"):
         for i in ids:
-            r = fb["preds"].get(i) if fb is not None else None
+            r = fb["preds"].get(i) if fb is not None else lens_preds.get(i)
             if r is None:
                 r = geo(frames[i], fov_x=fov_x, resolution_level=s.geometry_resolution_level)
             preds[i] = r

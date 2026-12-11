@@ -210,8 +210,15 @@ class _GroundTruth:
         self.stack = np.stack([f.astype(np.float32) for f in sc.frames])
         self.sfm_frames = None
 
+    def _crop(self, frame):
+        """The geometry model may be shown the frame with letterbox bars cropped off (overlay-free depth input):
+        the offsets of `frame` inside a full frame, assuming bars of equal size on opposite sides."""
+        (H, W), (h, w) = self.stack.shape[1:3], frame.shape[:2]
+        return (H - h) // 2, (W - w) // 2, h, w
+
     def which(self, frame):
-        return int(np.argmin(np.abs(self.stack - frame.astype(np.float32)).mean(axis=(1, 2, 3))))
+        t, l, h, w = self._crop(frame)
+        return int(np.argmin(np.abs(self.stack[:, t:t + h, l:l + w] - frame.astype(np.float32)).mean(axis=(1, 2, 3))))
 
     def run_sfm(self, frames, work, log=print, mask=None):
         self.sfm_frames = [self.which(f) for f in frames]
@@ -230,7 +237,8 @@ class _GroundTruth:
         return poses, self.sc.cams[0].K.copy(), sparse, P, np.full((len(P), 3), 0.5)
 
     def geometry(self, frame, fov_x=None, resolution_level=None):
-        d = self.sc.depths[self.which(frame)]
+        t, l, h, w = self._crop(frame)
+        d = self.sc.depths[self.which(frame)][t:t + h, l:l + w]
         return SimpleNamespace(depth=np.where(np.isfinite(d), d, np.inf).astype(np.float32), valid=np.isfinite(d))
 
 

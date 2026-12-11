@@ -357,6 +357,8 @@ def apply_gains(frames: list[np.ndarray], gains: np.ndarray) -> list[np.ndarray]
 class VideoPrep:
     keyframes: bool = True  # keyframe selection: blur, pauses, cuts, even spacing over the camera motion
     overlay: bool = True  # static overlays (HUD, letterbox) never become scene
+    overlay_depth: bool = True  # ...and the depth model never sees them: bars cropped, the rest inpainted (Duet)
+    lens_check: bool = False  # rerun SfM at a few fixed focals, keep the one whose depth maps agree best (Duet)
     exposure: bool = True  # per-frame gains from SfM tracks, divided out before depth and fusion
     candidates_per_frame: int = 4  # a video is sampled at max_frames x this, then keyframes are selected
     segment: int | None = None  # after cuts: which segment to reconstruct (0-based); None = the one with most keyframes

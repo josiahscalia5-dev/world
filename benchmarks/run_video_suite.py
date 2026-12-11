@@ -144,6 +144,8 @@ def main(argv=None):
     ap.add_argument("--out", default="results/video_suite.json")
     ap.add_argument("--frames", type=int, default=24)
     ap.add_argument("--prep", action="store_true", help="video preparation: keyframes, overlay masks, exposure")
+    ap.add_argument("--lens-check", action="store_true", help="with --prep: automatic focal-length check (Duet)")
+    ap.add_argument("--no-overlay-depth", action="store_true", help="with --prep: let the depth model see overlays")
     a = ap.parse_args(argv)
     names = list(SCENARIOS) if a.scenarios == "all" else [x.strip() for x in a.scenarios.split(",") if x.strip()]
     unknown = [x for x in names if x not in SCENARIOS]
@@ -153,8 +155,9 @@ def main(argv=None):
     prep = None
     if a.prep:
         from orbis.pipelines.video import VideoPrep
-        prep = VideoPrep()
-    out = {"frames": a.frames, "prep": bool(a.prep), "scenarios": {}}
+        prep = VideoPrep(lens_check=a.lens_check, overlay_depth=not a.no_overlay_depth)
+    out = {"frames": a.frames, "prep": bool(a.prep), "lens_check": bool(a.prep and a.lens_check),
+           "overlay_depth": bool(a.prep and not a.no_overlay_depth), "scenarios": {}}
     path = Path(a.out)
     path.parent.mkdir(parents=True, exist_ok=True)
     for name in names:
