@@ -220,7 +220,7 @@ class _GroundTruth:
         t, l, h, w = self._crop(frame)
         return int(np.argmin(np.abs(self.stack[:, t:t + h, l:l + w] - frame.astype(np.float32)).mean(axis=(1, 2, 3))))
 
-    def run_sfm(self, frames, work, log=print, mask=None):
+    def run_sfm(self, frames, work, log=print, mask=None, focal=None):
         self.sfm_frames = [self.which(f) for f in frames]
         rng = np.random.default_rng(0)
         poses, sparse, pts = {}, {}, []

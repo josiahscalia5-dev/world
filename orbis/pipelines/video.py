@@ -284,7 +284,8 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
     finally:
         shutil.rmtree(work, ignore_errors=True)
     lens_preds = {}
-    if prep is not None and prep.lens_check and fb is None:
+    if prep is not None and fb is None and (prep.lens_check if prep.lens_check is not None
+                                            else overlay is not None and overlay.mean() > 0.05):
         from ..correct.lens_check import check_lens
 
         def sfm_at(f):

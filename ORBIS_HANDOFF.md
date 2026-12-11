@@ -192,3 +192,18 @@ scripts/duet_checkpoint.sh "what you did"                 # commit + secret chec
   now intermittently blocks Edit/Write calls. Secret checks still run in scripts/duet_checkpoint.sh.
 - Next: lens check on all 9 clips (default on if nothing regresses), then before/after pictures
   (benchmarks/compare_video.py).
+
+## Round 3d (Claude Duet, Dec 11 03:05 UTC)
+
+- Lens check forced on all 9 clips (results/video_suite_lenscheck_forced_all9_moge_vits_cpu.json): HUD AbsRel
+  0.1785 -> 0.0464; moving_object picked a wrong focal (335 -> 369 px, true 343) and got worse (0.063 -> 0.133);
+  the rest unchanged within run-to-run noise (COLMAP is not deterministic: exposure and blur_dup moved
+  0.053 -> 0.028 and 0.080 -> 0.064 with the focal kept, so single runs differ by that much).
+- Tuned: `LensCheck.min_gain` 0.05 -> 0.10 (HUD gains 15-18 %, the wrong pick 6.5 %). `VideoPrep.lens_check`
+  is now None = automatic: on only when an overlay/letterbox covers > 5 % of the frame (only the HUD clip in
+  the suite). Suite flags: --lens-check (force on), --no-lens-check (off).
+- Before/after picture (default pipeline vs overlay_depth=0, lens_check=0) on the HUD clip, two held-out
+  views: /mnt/project-files/orbis-duet/compare/hud_before_after.png (not in the repo). Metrics
+  (results/compare_hud_before_after.json): AbsRel 0.176 -> 0.034, F@10 0.093 -> 0.590, chamfer accuracy
+  0.348 -> 0.087 m. Caveat: tuned on these same synthetic clips; needs real footage.
+- Tests: 230 passed, 1 skipped.

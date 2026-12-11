@@ -1,0 +1,37 @@
+{
+ "scenario": "hud",
+ "before": "overlay_depth=0,lens_check=0",
+ "after": "",
+ "metrics_before": {
+  "pose_ate_rmse_m": 0.0059,
+  "sim3_scale": 1.7163,
+  "depth_absrel": 0.176,
+  "depth_delta1": 0.6593,
+  "fscore@10cm": 0.0927,
+  "chamfer_acc_m": 0.3483,
+  "lens_check": null
+ },
+ "metrics_after": {
+  "pose_ate_rmse_m": 0.0066,
+  "sim3_scale": 2.553,
+  "depth_absrel": 0.0341,
+  "depth_delta1": 0.9997,
+  "fscore@10cm": 0.5896,
+  "chamfer_acc_m": 0.0865,
+  "lens_check": {
+   "focal_sfm": 315.01,
+   "scores": {
+    "283.5": 0.02008,
+    "315.0": 0.01853,
+    "346.5": 0.01577
+   },
+   "focal": 346.51,
+   "changed": true,
+   "gain": 0.1488
+  }
+ },
+ "rows": [
+  3,
+  9
+ ]
+}

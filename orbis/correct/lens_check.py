@@ -25,7 +25,8 @@ from ..geometry.backproject import depth_to_points
 @dataclass
 class LensCheck:
     steps: tuple[float, ...] = (0.9, 1.1)  # candidate focals, as factors of SfM's own estimate
-    min_gain: float = 0.05  # accept a new focal only if it lowers the disagreement by at least this share
+    min_gain: float = 0.10  # accept a new focal only if it lowers the disagreement by at least this share (9-clip
+    # suite: HUD 15-18 %, a wrong pick on the moving-object clip 6.5 %, clean 1-4 %)
     max_change: float = 0.15  # never move the focal further than this from SfM's estimate
     frames: int = 12  # frames scored (evenly spaced over the registered ones)
     gap: int = 2  # each scored frame is warped into the scored frame this many places later
