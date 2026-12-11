@@ -269,6 +269,24 @@ frames) as its own world, in video order, with `meta["segment"]`; `VideoPrep(seg
 `video_to_world`, whose single-world contract is unchanged. Test: the cut scenario gives two worlds, frames 0-11
 and 12-23, each with pose error under 10 cm.
 
+## 10. Image-to-world accuracy benchmark and depth corrections (round 3) 🧪
+
+`benchmarks/image_accuracy.py` scores an image world against a known synthetic room: at the photo's camera and at 4
+held-out cameras (strafe 0.25 m, dolly 0.3 m, turn 12°, rise 0.15 m; scored only where the photo saw the surface),
+plus depth AbsRel, edge-band AbsRel, floor RMS and streak share. Two opt-in corrections in `image_to_world_view`:
+`Settings.depth_plane_flatten` (`orbis/correct/depth_planes.py`) and `Settings.depth_edge_snap`
+(`orbis/correct/depth_edges.py`). Simulated "soft" depth (true depth + soft edges + 5% warp + noise), 4 rooms:
+
+| Variant | held-out PSNR | held-out AbsRel | floor RMS |
+|---|---|---|---|
+| oracle (ceiling) | 39.62 dB | 0.0006 | 0.15 cm |
+| plain | 37.58 | 0.0164 | 3.24 cm |
+| plane flatten | 37.38 | 0.0158 | 2.88 cm |
+| edge snap | 37.47 | 0.0172 | 3.24 cm |
+
+Both stay off by default until `docs/REAL_MODEL_TESTS.md` §4 runs with the real model. Tests:
+`tests/test_depth_refine.py` (6). Full suite 219 passed, 1 skipped, 0 failed.
+
 ## Round 2 checkpoint log
 
 - 23:44 UTC: read `sync/pc-latest` (995a362) and `integration/duet-ef22c63` (e8d3ffe), COORDINATION.md and

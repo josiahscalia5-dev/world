@@ -48,6 +48,11 @@ class Settings:
     # down for ceiling) - calibrated on the session-3 pre-patch world, see tests/test_orientation_gate.py
     orient_gate: bool = True
     orient_min: dict = field(default_factory=lambda: dict(ORIENT_MIN))
+    # source photos: snap the depth model's soft object edges to the photo's colour edges before lifting
+    # (orbis/correct/depth_edges.py; measured in benchmarks/image_accuracy.py)
+    depth_edge_snap: bool = False
+    # source photos: pull pixels near the floor, walls and other big planes onto them (orbis/correct/depth_planes.py)
+    depth_plane_flatten: bool = False
     extra: dict = field(default_factory=dict)
 
 
@@ -140,7 +145,16 @@ def image_to_world_view(world: World, image: np.ndarray, models, s: Settings, pr
     cam = Camera(r.K, np.eye(4), W, H) if not world.views else Camera(r.K, world.views[0].camera.c2w, W, H)
     if not r.metric:
         world.meta.setdefault("warnings", []).append("geometry backend is relative-only; scale is arbitrary")
-    v = lift_view(world, image, cam, r.depth, r.valid, r.normals, kind, prompt, s)
+    depth = r.depth
+    if s.depth_edge_snap:
+        from ..correct.depth_edges import snap_depth_edges
+        depth, info = snap_depth_edges(image, r.depth, r.valid)
+        world.meta.setdefault("depth_edge_snap", []).append(info)
+    if s.depth_plane_flatten:
+        from ..correct.depth_planes import flatten_planes
+        depth, info = flatten_planes(depth, r.valid, cam.K)
+        world.meta.setdefault("depth_plane_flatten", []).append(info)
+    v = lift_view(world, image, cam, depth, r.valid, r.normals, kind, prompt, s)
     world.meta.setdefault("intrinsics", cam.K.tolist())
     return v
 

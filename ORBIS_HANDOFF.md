@@ -5,7 +5,7 @@ Maintained by Claude Duet. Updated at every checkpoint (`scripts/duet_checkpoint
 `docs/CHECKPOINT.md` (Claude Code's latest state and FIX FIRST list), `DUET_CHANGES.md` (Duet's work in detail)
 and `docs/STATUS.md` (full history and results).
 
-Last updated: 2026-12-11 00:15 UTC.
+Last updated: 2026-12-11 01:10 UTC (round 3, session 2: image accuracy + real-model test guide).
 
 ## 1. Where the code is (branches)
 
@@ -63,8 +63,34 @@ Round 2 (`duet/precision-inspect`):
   DUET_CHANGES §9.
 - ✅ Checkpoint + backup script `scripts/duet_checkpoint.sh` and this file.
 
+Round 3 (`duet/precision-inspect`, Dec 11 00:50-01:10 UTC, fresh session):
+- Hugging Face check: still refused in this fresh session at 00:50 and again at 01:04 UTC, after the owner added the
+  official Hugging Face download domains. Exact error: `curl: (56) CONNECT tunnel failed, response 403`; the agent
+  proxy reports `huggingface.co:443 — connect_rejected, HTTP 403 (this session's network settings don't allow
+  this host)`. Blocked domain: `huggingface.co` (the first host any download touches; the weights' CDN hosts were
+  never reached). Settings changes reach only sessions started after them. Do not retry in an older session and do
+  not fetch weights through any other host or the HF connector.
+- ✅ `docs/REAL_MODEL_TESTS.md`: exact models (repo, license, size, RAM), setup and the three tests (video suite,
+  image accuracy, one real photo) with pass bars, Duet's numbers to compare and a decision rule. Written for
+  Claude Code on the owner's PC, also usable by a Duet session that can reach huggingface.co.
+- ✅🧪 `benchmarks/image_accuracy.py`: image-to-world accuracy against truth: source view, 4 held-out cameras
+  (scored only where the photo saw the surface), depth AbsRel, object-edge band error, floor flatness, streak share.
+  Models: `oracle`, `soft` (simulated monocular errors), and real `moge` / `moge-l` / `dav2` (scaled to truth).
+  Results: `results/image_accuracy_oracle.json`, `results/image_accuracy_soft_sim.json`.
+- 🧪 `orbis/correct/depth_planes.py` (`Settings.depth_plane_flatten`, off by default): RANSAC planes, near-plane
+  pixels pulled onto them. Simulated: floor 11% flatter (3.24 -> 2.88 cm RMS), depth AbsRel 6% better, held-out
+  PSNR -0.2 dB.
+- 🧪 `orbis/correct/depth_edges.py` (`Settings.depth_edge_snap`, off by default): soft depth edges snapped to colour
+  edges. Clear win on a toy edge, neutral to slightly worse on the textured simulated rooms. Keep off until the
+  real-model A/B (REAL_MODEL_TESTS §4) says otherwise.
+- Tests: `tests/test_depth_refine.py` (6). Full suite **219 passed, 1 skipped, 0 failed** (106 s).
+- Tools in this session: GitHub, Serena, Claude Security, PR review toolkit, Context7 plugins and the HF connector
+  are present; Semgrep Guardian is installed but cannot sign in from here (its hook reports "not logged in"), so the
+  pre-push secret check is the checkpoint script's own.
+
 ## 4. Test results (real runs, this environment)
 
+- 2026-12-11 01:08 UTC, round 3: **219 passed, 1 skipped, 0 failed** in 106 s.
 - 2026-12-11 00:35 UTC, after the flow fallback: **212 passed, 1 skipped, 0 failed** in 112 s.
 - 2026-12-11 00:25 UTC, after the rotation fallback: 205 passed, 1 skipped, 0 failed in 100 s.
 - 2026-12-11 00:12 UTC, `duet/precision-inspect`, full suite `python -m pytest -q`: **194 passed, 1 skipped, 0
@@ -101,8 +127,12 @@ To recreate: `pip install -e .` on the PC (GPU), or the list above on a CPU box.
 1. **Video V3 robust reconstruction** (AI_HANDOFF_BRIEF §3.4): cel, rotation, cut and low-texture clips make no
    world today. Done: SfM quality report, rotation-only fallback, flow + depth fallback (all 9 scenarios make a
    world with oracle depth), one world per scene of a cut video. Next: the same run with the real depth model. 🧪
-2. Image reconstruction accuracy: use `orbis.inspect` against held-out views; feed corrections into the pipeline.
-3. Real model test on CPU (depth model via transformers) once weights are checked for license, size and RAM.
+2. **Real model tests** (first thing in a session that can reach huggingface.co): `docs/REAL_MODEL_TESTS.md`
+   §3 (video suite with MoGe-2 ViT-S on CPU) and §4 (`benchmarks/image_accuracy.py --model moge --compare`), then
+   apply its decision rule to the two depth corrections. Check RAM/disk first (ViT-S: ~140 MB, 0.6 GB RAM).
+3. Image reconstruction accuracy, next steps: an automatic correction agent that runs `orbis.inspect` on the
+   image world and picks corrections per photo (no-reference signals: streak share, floor flatness, source-view
+   score); held-out-view scoring of real photos via a small second-photo or video benchmark.
 4. Viewer walk mode using `navgrid.json` (proposed for Duet).
 5. COORDINATION finding 2 (Windows process tree in `orbis/jobservice/`): only if the owner keeps that service.
 
