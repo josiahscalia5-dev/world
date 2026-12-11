@@ -120,3 +120,22 @@ Two export problems were found:
 | Real TUM desk photo | 30.35 / 29.03 | 33.34 / 31.85 |
 
 `export_glb(..., view_textures=False)` gives the old single-atlas output.
+
+## Sky-filled pictures, ground near the horizon, viewer pace (commit 9fe1f69)
+
+- **Sky-filled pictures.** Depth Anything gives sky a disparity near zero. When sky covered
+  over half the frame, the median used to normalise depth was a sky value, so the street and
+  buildings of the night-street scene (12f1d229) came out about a millionth as deep as the
+  sky and collapsed onto the camera: the source view rendered 48% empty. Disparity is now
+  floored at 2% of the near disparity and normalised over the pixels above the floor.
+  Source view coverage 52% -> 97.6%. The floor touches 0-12% of pixels in 8 real TUM
+  frames and 65% in the night street; scores on 12 real TUM photos are unchanged
+  (observed 16.53 dB, full frame 12.31 vs 12.31 dB, gaps -10/10/20).
+- **Ground near the horizon.** The depth-ratio cut dropped faces where the ground recedes
+  steeply, leaving a black crack along the horizon. `mesh_plane_ratio=1.5` keeps a cut
+  face when disparity changes linearly through it (a surface at a grazing angle, not a step).
+  Night street source view 97.6% -> 98.2%; 12 real TUM photos unchanged.
+- **Viewer pace.** Both downloadable viewers moved a fixed distance per step, so in a world
+  a fraction of a unit deep one key press crossed the street. They now scale steps by the
+  world's solid median depth (`scene_scale` in exporters.py). The showcase walk uses the
+  same scale (`_scene_scale`), so it no longer flies past every object in sky-filled scenes.

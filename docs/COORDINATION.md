@@ -266,3 +266,12 @@ The website (homepage and workspace) belongs to the homepage task and the owner.
   node named `world` alone should take every node whose name starts with `world`,
   except `world-colonly` (collider). Pass `view_textures=False` for the old layout.
 New file `orbis/export/view_texture.py`. All 257 tests pass.
+
+## 22:40 UTC update (Duet)
+
+- `orbis/models/backends.py` DepthAnythingV2: far floor and solid-pixel median (sky-filled
+  pictures no longer collapse). `orbis/geometry/backproject.py` depth_to_mesh gains
+  `plane_ratio`; Settings `mesh_plane_ratio=1.5`.
+- `orbis/export/exporters.py` (shared): new `scene_scale(world)`; viewer.html step and the
+  web viewer's `info.scale` now come from it. Worlds without views keep the old pace.
+- 260 tests pass. Branch head 9fe1f69.
