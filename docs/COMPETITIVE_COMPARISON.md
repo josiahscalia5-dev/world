@@ -3,7 +3,8 @@
 Honest status first: **no direct side-by-side test has been run.** World Labs' tools use paid API credits, and
 the owner asked for no spending. Everything below compares Orbis's own measured results with what World Labs
 has published. Orbis numbers come from synthetic test rooms (benchmarks/video_scenarios.py), on CPU, with the
-small MoGe-2 ViT-S depth model; they are not yet measured on real user footage.
+small MoGe-2 ViT-S depth model. Since Dec 11 round 4 there are also real-footage numbers on TUM RGB-D (real
+hand-held video with true depth and camera path; DUET_CHANGES §12), labelled "real" below.
 
 ## What World Labs has published
 
@@ -30,6 +31,7 @@ guess.
 
 | Feature | Orbis (measured) | Marble / Atlas (published) | Rating |
 |---|---|---|---|
+| Video reconstruction accuracy, real footage | TUM RGB-D (3 indoor clips): camera path 0.8-2 cm, depth AbsRel 4-6 %, size 1-10 % off; fast motion loses up to 6 of 22 frames | No numbers on TUM published that we found | No direct comparison |
 | Video reconstruction accuracy | Clean, flicker, blur, cut clips: camera path 3-6 mm off, depth 5 % off. HUD clip 3 % with the lens check. Cartoon and low-texture clips 2-3 cm and 10-12 %. Real-world size 1.4-2.4x off. | Atlas: 25.3 point-map AbsRel on its own 7-dataset average; Marble: none | Orbis on synthetic clips: 7/10. Real footage, and World Labs: no evidence |
 | Realism | Held-out views 22-31 dB PSNR on synthetic clips; only what the video saw | Marble fills and expands unseen areas, video enhancement; no numbers | No evidence (World Labs very likely ahead) |
 | Geometry | F-score at 10 cm 0.20-0.75 (cartoon 0.20, clean 0.34, HUD 0.75); TSDF mesh | High-quality meshes and collider meshes; no numbers | No evidence for a comparison |
@@ -50,8 +52,11 @@ guess.
 1. Anything the camera never saw stays empty; Marble and Atlas generate it.
 2. Realism and splat sharpness: Orbis fuses depth maps; it does not train splats against the frames.
 3. Editing (remove, swap, restyle, expand, combine) does not exist for video worlds.
-4. Real-world size is unreliable (1.4-2.4x off on synthetic renders).
-5. No measurements on real footage at all yet.
+4. Real-world size: 1.4-2.4x off on synthetic renders, but within 1-10 % on real TUM RGB-D footage (Dec 11
+   round 4: Sim(3) scale 0.98-1.10 on 3 clips), so the synthetic error looks like a rendering artefact.
+5. Real footage: measured since Dec 11 round 4 on 3 TUM RGB-D clips (DUET_CHANGES §12): camera path 0.8-2 cm
+   off, depth 4-6 % off, novel views 12-16 dB PSNR (colour is the weak point). Not yet measured: outdoor,
+   reflective, AI-generated and animated real clips (no free ground truth found yet).
 
 ## Free plan to catch up (in priority order)
 
