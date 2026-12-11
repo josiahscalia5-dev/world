@@ -21,7 +21,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from benchmarks.photo_world_showcase import _cam, _path  # noqa: E402
+from benchmarks.photo_world_showcase import _cam, _path, _scene_scale  # noqa: E402
 from orbis.camera import points_opencv_to_opengl  # noqa: E402
 from orbis.config import Config  # noqa: E402
 from orbis.export.exporters import export_all  # noqa: E402
@@ -87,7 +87,7 @@ def main(out, images, size=512):
         V, F, C = load_glb(out / name / "world.glb")
         m = w.mesh.keep_faces(w.mesh.face_label != LABEL_SKY)
         v = w.views[0]
-        med = float(np.median(v.depth[np.isfinite(v.depth)]))
+        med = _scene_scale(v.depth)
         ps = []
         for k, (yaw, fwd, side) in enumerate(_path(med)):
             cam = _cam(v.camera, yaw, fwd, side)

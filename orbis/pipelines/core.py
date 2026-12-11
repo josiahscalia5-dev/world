@@ -56,6 +56,9 @@ class Settings:
     # source photos: snap the depth model's soft object edges to the photo's colour edges before lifting
     # (orbis/correct/depth_edges.py; measured in benchmarks/image_accuracy.py)
     depth_edge_snap: bool = False
+    # mesh: keep faces on surfaces seen at a grazing angle (ground near the horizon) that the
+    # depth-ratio cut would drop; 0 turns it off (orbis/geometry/backproject.py depth_to_mesh)
+    mesh_plane_ratio: float = 1.5  # night street source view 97.6 -> 98.2% covered; 12 real office photos unchanged
     # source photos: pull pixels near the floor, walls and other big planes onto them (orbis/correct/depth_planes.py)
     depth_plane_flatten: bool = False
     # video frames: what to do with the soft band at depth edges before fusion (Claude Duet, real-footage A/B in
@@ -115,7 +118,8 @@ def lift_view(world: World, image: np.ndarray, cam: Camera, depth: np.ndarray, v
         if not region.any():
             continue
         dd, im = (d_full, image) if label == LABEL_NONE else (sky_depth, sky_img)
-        V, F, C, pix = depth_to_mesh(dd, im, cam, region, rel_thresh=s.mesh_rel_thresh, face_mask=region)
+        V, F, C, pix = depth_to_mesh(dd, im, cam, region, rel_thresh=s.mesh_rel_thresh, face_mask=region,
+                                     plane_ratio=getattr(s, 'mesh_plane_ratio', 0.0))
         if len(F):
             pieces.append(MeshData(V, F, C, np.full(len(F), vid, np.int32), np.full(len(F), label, np.int16)))
         gm = region.copy()

@@ -128,11 +128,15 @@ def background_layer(depth: np.ndarray, rgb: np.ndarray, valid: np.ndarray, rel_
 
 
 def depth_to_mesh(depth: np.ndarray, rgb: np.ndarray, cam: Camera, valid: np.ndarray | None = None,
-                  rel_thresh: float = 0.04, stride: int = 1, face_mask: np.ndarray | None = None):
+                  rel_thresh: float = 0.04, stride: int = 1, face_mask: np.ndarray | None = None,
+                  plane_ratio: float = 0.0):
     """Grid-triangulate a depth map, cutting triangles across depth discontinuities.
 
     face_mask (H,W) optionally restricts which quads are emitted (a quad is emitted if any
     of its corner pixels is in the mask) - used to add only newly revealed regions.
+    plane_ratio > 1 keeps a face that the ratio test cuts when its depth ratio stays under
+    plane_ratio and the disparity changes linearly through it in x and y (a surface seen at a
+    grazing angle, like ground near the horizon, not a step between two surfaces).
     Returns verts (N,3) world, faces (M,3) int64, colors (N,3) float32 in [0,1], pix (N,) idx.
     """
     H, W = depth.shape
@@ -158,14 +162,35 @@ def depth_to_mesh(depth: np.ndarray, rgb: np.ndarray, cam: Camera, valid: np.nda
             good &= (z.max(0) / z.min(0)) <= (1 + rel_thresh * stride)
         return good
 
+    plane_x = plane_y = None
+    if plane_ratio > 1:
+        with np.errstate(divide="ignore", invalid="ignore"):
+            q = np.where(V, 1.0 / D, np.nan)
+
+        def lin(g):  # g[..., k] = step k; ok where the steps before and after match it
+            out = np.zeros(g.shape, bool)
+            mid, lo, hi = g[..., 1:-1], g[..., :-2], g[..., 2:]
+            tol = 0.3 * np.abs(mid) + 1e-9
+            with np.errstate(invalid="ignore"):
+                out[..., 1:-1] = (np.abs(lo - mid) <= tol) & (np.abs(hi - mid) <= tol)
+            return out
+
+        plane_x = lin(np.diff(q, axis=1))          # (h, w-1): pair (x, x+1)
+        plane_y = lin(np.diff(q, axis=0).T).T      # (h-1, w): pair (y, y+1)
     quads = np.ones(a.shape, bool)
     if face_mask is not None:
         fm = face_mask[np.ix_(ys, xs)]
         quads = fm[:-1, :-1] | fm[:-1, 1:] | fm[1:, :-1] | fm[1:, 1:]
     faces = []
-    for t in ((a, c, b), (b, c, d)):
+    for n, t in enumerate(((a, c, b), (b, c, d))):
         i, j, k = (x[quads].reshape(-1) for x in t)
         g = ok(i, j, k)
+        if plane_x is not None:
+            px = (plane_x[:-1, :] if n == 0 else plane_x[1:, :])[quads]
+            py = (plane_y[:, :-1] if n == 0 else plane_y[:, 1:])[quads]
+            z = np.stack([Df[i], Df[j], Df[k]], 0)
+            with np.errstate(invalid="ignore"):
+                g |= Vf[i] & Vf[j] & Vf[k] & px & py & ((z.max(0) / z.min(0)) <= plane_ratio)
         faces.append(np.stack([i[g], j[g], k[g]], 1))
     F = np.concatenate(faces, 0)
     used = np.unique(F)

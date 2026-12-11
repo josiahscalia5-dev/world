@@ -78,11 +78,16 @@ class DepthAnythingV2Small:
         inp = self.proc(images=Image.fromarray(image), return_tensors="pt").to(self.device)
         disp = self.model(**inp).predicted_depth[None]
         disp = torch.nn.functional.interpolate(disp, size=(H, W), mode="bilinear", align_corners=False)[0, 0].cpu().numpy()
-        disp = np.maximum(disp, 1e-6)
         # Relative output: depth up to an unknown affine transform of disparity. We return
         # 1/disparity normalised to median 1; callers must align it to reference geometry.
-        depth = 1.0 / disp
-        depth /= np.median(depth)
+        # Sky and far haze come out with disparity near zero. Floor it at 2% of the near
+        # disparity (far side capped at 50x the near depth) and take the median over the
+        # pixels above that floor: when sky filled over half the frame, the plain median
+        # was a sky value and the whole street collapsed onto the camera (Duet).
+        floor = max(0.02 * float(np.percentile(disp, 99)), 1e-6)
+        solid = disp > floor
+        depth = 1.0 / np.maximum(disp, floor)
+        depth /= np.median(depth[solid]) if solid.any() else np.median(depth)
         fx = 0.5 * W / np.tan(np.radians(fov_x or 60.0) / 2)
         K = np.array([[fx, 0, W / 2], [0, fx, H / 2], [0, 0, 1.0]])
         return GeometryResult(depth.astype(np.float32), np.ones((H, W), bool), K, None, False)

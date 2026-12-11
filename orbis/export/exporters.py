@@ -212,11 +212,25 @@ const splats = new SplatMesh({url: "world.ply"}); scene.add(splats);
 const controls = new OrbitControls(camera, renderer.domElement); controls.target.set(0,0,-1); controls.update();
 const keys = {}; addEventListener("keydown", e=>keys[e.key]=true); addEventListener("keyup", e=>keys[e.key]=false);
 addEventListener("resize", ()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-renderer.setAnimationLoop(()=>{const d=new THREE.Vector3();camera.getWorldDirection(d);d.multiplyScalar(0.03);
+renderer.setAnimationLoop(()=>{const d=new THREE.Vector3();camera.getWorldDirection(d);d.multiplyScalar(0.01*__STEP__);
  if(keys.w){camera.position.add(d);controls.target.add(d);} if(keys.s){camera.position.sub(d);controls.target.sub(d);}
  controls.update(); renderer.render(scene, camera);});
 </script></body></html>
 """
+
+
+def scene_scale(world: World) -> float:
+    """Typical distance to the solid scene (median view depth, leaving out sky and haze at the
+    far cap), so the viewers walk at a pace that fits the world. Relative-depth photo worlds
+    can be a fraction of a unit deep; a fixed step crossed a whole street in a second (Duet)."""
+    ds = []
+    for v in world.views:
+        d = np.asarray(v.depth, np.float32)
+        d = d[np.isfinite(d) & (d > 0)]
+        if d.size:
+            solid = d[d < 0.9 * d.max()]
+            ds.append(solid if solid.size > 0.05 * d.size else d)
+    return float(np.median(np.concatenate(ds))) if ds else 3.0
 
 
 def export_all(world: World, out_dir, formats=("ply", "splat", "glb", "godot", "camera", "viewer", "panorama"),
@@ -245,13 +259,15 @@ def export_all(world: World, out_dir, formats=("ply", "splat", "glb", "godot", "
         files["camera_path"] = "camera_path.json"
         files["source_cameras"] = "cameras.json"
     if "viewer" in formats:
-        (out / "viewer.html").write_text(VIEWER_HTML.replace("__FOV__", f"{cam0.fov_y:.1f}"))
+        (out / "viewer.html").write_text(VIEWER_HTML.replace("__FOV__", f"{cam0.fov_y:.1f}")
+                                         .replace("__STEP__", f"{scene_scale(world):.4g}"))
         files["web_viewer"] = "viewer.html"
     if "web" in formats and len(world.gaussians):
         # the engine's own WebGL2 Gaussian-splat viewer: index.html fetches world.json and world.bin from its folder
         from .web import export_web
         rep["web"] = export_web(world, out / "web", info={"prompt": world.meta.get("prompt"),
-                                                         "scene_type": world.meta.get("scene_type")})
+                                                         "scene_type": world.meta.get("scene_type"),
+                                                         "scale": round(scene_scale(world), 4)})
         shutil.copyfile(Path(__file__).with_name("viewer") / "index.html", out / "web" / "index.html")
         files["web_splat_viewer"] = "web/index.html"
     if "panorama" in formats:

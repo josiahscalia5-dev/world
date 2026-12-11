@@ -32,6 +32,14 @@ from orbis.pipelines.core import image_to_world_view  # noqa: E402
 from orbis.world import LABEL_LAYER, World  # noqa: E402
 
 
+def _scene_scale(depth):
+    """Median depth of the solid scene, leaving out sky and far haze at the far cap, so a
+    picture that is mostly sky does not walk the camera past every object in it."""
+    d = depth[np.isfinite(depth) & (depth > 0)]
+    solid = d[d < 0.9 * d.max()] if d.size else d
+    return float(np.median(solid if solid.size > 0.05 * d.size else d))
+
+
 def _path(med, n=48):
     """c2w offsets: turn left, turn right, then step forward with a sideways sway."""
     out = []
@@ -96,7 +104,7 @@ def main(out, images, size=512):
             export_all(w, out / name / f"world_{tag}", formats=("ply", "splat", "glb", "viewer"))
             worlds[tag] = w
         v = worlds["after"].views[0]
-        med = float(np.median(v.depth[np.isfinite(v.depth)]))
+        med = _scene_scale(v.depth)
         vw, empty = None, {"before": [], "after": []}
         for k, (yaw, fwd, side) in enumerate(_path(med)):
             cam = _cam(v.camera, yaw, fwd, side)
