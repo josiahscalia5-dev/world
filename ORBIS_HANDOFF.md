@@ -177,3 +177,18 @@ scripts/duet_checkpoint.sh "what you did"                 # commit + secret chec
   deg) as SfM failure so the fallback tracker takes over. Lens check stays opt-in until that is fixed.
 - Tests: 228 passed, 1 skipped (new: tests/test_overlay_depth.py, tests/test_lens_check.py).
 - `benchmarks/compare_video.py`: before/after picture of one scenario under two VideoPrep settings.
+
+## Round 3c (Claude Duet, Dec 11 02:40 UTC)
+
+- `run_sfm` now rejects a model whose focal means a field of view outside 15-125 deg (`FOV_PLAUSIBLE`) as an
+  SfM failure, so the fallback tracker takes over. The broken cel run (focal 29.7 px, AbsRel 0.95) was a rare
+  COLMAP result; a rerun used the fallback and matched the baseline (ATE 0.0277, AbsRel 0.0989). Tests:
+  tests/test_sfm_fov.py.
+- Paid Hugging Face Job (owner approved, cap about $4): refused with 402 Payment Required (account josdois is
+  not PRO and has no Jobs billing). No job exists, nothing billed. Do not retry without a new yes.
+- docs/COMPETITIVE_COMPARISON.md: Orbis vs World Labs Marble and Atlas, from Orbis test results and World Labs'
+  public material; no side-by-side test (would cost World Labs credits). Includes a free, prioritised plan.
+- Semgrep Guardian plugin cannot sign in from the Duet cloud box (its service is not reachable), and its hook
+  now intermittently blocks Edit/Write calls. Secret checks still run in scripts/duet_checkpoint.sh.
+- Next: lens check on all 9 clips (default on if nothing regresses), then before/after pictures
+  (benchmarks/compare_video.py).

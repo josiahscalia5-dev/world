@@ -76,6 +76,9 @@ def pick_sfm_model(recs: dict):
     return max(ok, key=lambda r: (r.num_reg_images(), r.num_points3D()))
 
 
+FOV_PLAUSIBLE = (15.0, 125.0)  # horizontal field of view, degrees: video cameras and game cameras fall inside
+
+
 def run_sfm(frames: list[np.ndarray], work: Path, log=print, mask: np.ndarray | None = None,
             focal: float | None = None):
     """COLMAP SfM on the frames. `mask` (H, W; True = overlay) keeps features out of static overlays. `focal`
@@ -130,6 +133,10 @@ def run_sfm(frames: list[np.ndarray], work: Path, log=print, mask: np.ndarray | 
                 xyz.append(rec.points3D[p2.point3D_id].xyz)
                 pid.append(p2.point3D_id)
         sparse[fi] = (np.array(uv).reshape(-1, 2), np.array(xyz).reshape(-1, 3), np.array(pid, np.int64))
+    fov = float(np.degrees(2 * np.arctan(0.5 * W0 / K[0, 0]))) if K is not None else float("nan")
+    if not FOV_PLAUSIBLE[0] <= fov <= FOV_PLAUSIBLE[1]:  # Duet: a 166-degree "lens" on a cartoon clip broke the world
+        raise RuntimeError(f"SfM failed: its focal length means a {fov:.0f} degree field of view, "
+                           f"outside the plausible {FOV_PLAUSIBLE[0]}-{FOV_PLAUSIBLE[1]} degrees")
     pts = np.array([p.xyz for p in rec.points3D.values()])
     cols = np.array([p.color for p in rec.points3D.values()]) / 255.0
     return poses, np.asarray(K, np.float64), sparse, pts, cols
