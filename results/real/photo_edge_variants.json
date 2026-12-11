@@ -1,0 +1,678 @@
+{
+ "rows": [
+  {
+   "seq": "rgbd_dataset_freiburg3_long_office_household",
+   "frame": 3,
+   "dav2": {
+    "psnr": 27.64,
+    "psnr_exposure_matched": 27.68,
+    "psnr_edge_band": 23.993,
+    "psnr_interior": 29.257,
+    "edge_band_share": 0.188,
+    "hole_share": 0.012,
+    "psnr_full_frame_em": 20.6,
+    "psnr_unseen_covered_em": 24.007,
+    "unseen_share": 0.179,
+    "unseen_covered": 0.894
+   },
+   "dav2:depth_edge_snap=True": {
+    "psnr": 27.6,
+    "psnr_exposure_matched": 27.643,
+    "psnr_edge_band": 24.017,
+    "psnr_interior": 29.16,
+    "edge_band_share": 0.187,
+    "hole_share": 0.014,
+    "psnr_full_frame_em": 21.187,
+    "psnr_unseen_covered_em": 23.417,
+    "unseen_share": 0.179,
+    "unseen_covered": 0.917
+   },
+   "dav2:mesh_rel_thresh=0.02": {
+    "psnr": 27.717,
+    "psnr_exposure_matched": 27.763,
+    "psnr_edge_band": 24.407,
+    "psnr_interior": 28.99,
+    "edge_band_share": 0.179,
+    "hole_share": 0.029,
+    "psnr_full_frame_em": 19.063,
+    "psnr_unseen_covered_em": 24.073,
+    "unseen_share": 0.179,
+    "unseen_covered": 0.845
+   },
+   "dav2:mesh_rel_thresh=0.08": {
+    "psnr": 27.963,
+    "psnr_exposure_matched": 28.0,
+    "psnr_edge_band": 24.673,
+    "psnr_interior": 29.34,
+    "edge_band_share": 0.192,
+    "hole_share": 0.005,
+    "psnr_full_frame_em": 22.437,
+    "psnr_unseen_covered_em": 23.98,
+    "unseen_share": 0.179,
+    "unseen_covered": 0.941
+   }
+  },
+  {
+   "seq": "rgbd_dataset_freiburg3_long_office_household",
+   "frame": 20,
+   "dav2": {
+    "psnr": 20.49,
+    "psnr_exposure_matched": 21.03,
+    "psnr_edge_band": 17.267,
+    "psnr_interior": 21.687,
+    "edge_band_share": 0.18,
+    "hole_share": 0.015,
+    "psnr_full_frame_em": 18.03,
+    "psnr_unseen_covered_em": 17.67,
+    "unseen_share": 0.288,
+    "unseen_covered": 0.925
+   },
+   "dav2:depth_edge_snap=True": {
+    "psnr": 20.417,
+    "psnr_exposure_matched": 20.947,
+    "psnr_edge_band": 17.12,
+    "psnr_interior": 21.673,
+    "edge_band_share": 0.18,
+    "hole_share": 0.014,
+    "psnr_full_frame_em": 18.017,
+    "psnr_unseen_covered_em": 17.513,
+    "unseen_share": 0.288,
+    "unseen_covered": 0.932
+   },
+   "dav2:mesh_rel_thresh=0.02": {
+    "psnr": 20.537,
+    "psnr_exposure_matched": 21.073,
+    "psnr_edge_band": 17.223,
+    "psnr_interior": 21.727,
+    "edge_band_share": 0.174,
+    "hole_share": 0.031,
+    "psnr_full_frame_em": 17.3,
+    "psnr_unseen_covered_em": 17.673,
+    "unseen_share": 0.288,
+    "unseen_covered": 0.872
+   },
+   "dav2:mesh_rel_thresh=0.08": {
+    "psnr": 20.487,
+    "psnr_exposure_matched": 21.023,
+    "psnr_edge_band": 17.303,
+    "psnr_interior": 21.68,
+    "edge_band_share": 0.183,
+    "hole_share": 0.007,
+    "psnr_full_frame_em": 18.723,
+    "psnr_unseen_covered_em": 17.717,
+    "unseen_share": 0.288,
+    "unseen_covered": 0.958
+   }
+  },
+  {
+   "seq": "rgbd_dataset_freiburg3_long_office_household",
+   "frame": 37,
+   "dav2": {
+    "psnr": 18.943,
+    "psnr_exposure_matched": 19.477,
+    "psnr_edge_band": 16.197,
+    "psnr_interior": 19.703,
+    "edge_band_share": 0.155,
+    "hole_share": 0.007,
+    "psnr_full_frame_em": 16.49,
+    "psnr_unseen_covered_em": 14.67,
+    "unseen_share": 0.317,
+    "unseen_covered": 0.94
+   },
+   "dav2:depth_edge_snap=True": {
+    "psnr": 18.96,
+    "psnr_exposure_matched": 19.483,
+    "psnr_edge_band": 16.287,
+    "psnr_interior": 19.687,
+    "edge_band_share": 0.155,
+    "hole_share": 0.007,
+    "psnr_full_frame_em": 16.537,
+    "psnr_unseen_covered_em": 14.647,
+    "unseen_share": 0.317,
+    "unseen_covered": 0.952
+   },
+   "dav2:mesh_rel_thresh=0.02": {
+    "psnr": 18.977,
+    "psnr_exposure_matched": 19.51,
+    "psnr_edge_band": 16.22,
+    "psnr_interior": 19.717,
+    "edge_band_share": 0.152,
+    "hole_share": 0.015,
+    "psnr_full_frame_em": 15.983,
+    "psnr_unseen_covered_em": 14.59,
+    "unseen_share": 0.317,
+    "unseen_covered": 0.897
+   },
+   "dav2:mesh_rel_thresh=0.08": {
+    "psnr": 18.95,
+    "psnr_exposure_matched": 19.487,
+    "psnr_edge_band": 16.21,
+    "psnr_interior": 19.717,
+    "edge_band_share": 0.157,
+    "hole_share": 0.003,
+    "psnr_full_frame_em": 16.747,
+    "psnr_unseen_covered_em": 14.683,
+    "unseen_share": 0.317,
+    "unseen_covered": 0.968
+   }
+  },
+  {
+   "seq": "rgbd_dataset_freiburg3_long_office_household",
+   "frame": 54,
+   "dav2": {
+    "psnr": 18.32,
+    "psnr_exposure_matched": 18.69,
+    "psnr_edge_band": 16.95,
+    "psnr_interior": 18.643,
+    "edge_band_share": 0.159,
+    "hole_share": 0.011,
+    "psnr_full_frame_em": 16.74,
+    "psnr_unseen_covered_em": 18.0,
+    "unseen_share": 0.315,
+    "unseen_covered": 0.832
+   },
+   "dav2:depth_edge_snap=True": {
+    "psnr": 18.307,
+    "psnr_exposure_matched": 18.677,
+    "psnr_edge_band": 16.927,
+    "psnr_interior": 18.637,
+    "edge_band_share": 0.158,
+    "hole_share": 0.011,
+    "psnr_full_frame_em": 16.9,
+    "psnr_unseen_covered_em": 17.69,
+    "unseen_share": 0.315,
+    "unseen_covered": 0.855
+   },
+   "dav2:mesh_rel_thresh=0.02": {
+    "psnr": 18.357,
+    "psnr_exposure_matched": 18.723,
+    "psnr_edge_band": 17.073,
+    "psnr_interior": 18.653,
+    "edge_band_share": 0.156,
+    "hole_share": 0.019,
+    "psnr_full_frame_em": 16.36,
+    "psnr_unseen_covered_em": 18.01,
+    "unseen_share": 0.315,
+    "unseen_covered": 0.779
+   },
+   "dav2:mesh_rel_thresh=0.08": {
+    "psnr": 18.317,
+    "psnr_exposure_matched": 18.687,
+    "psnr_edge_band": 16.883,
+    "psnr_interior": 18.66,
+    "edge_band_share": 0.16,
+    "hole_share": 0.007,
+    "psnr_full_frame_em": 17.177,
+    "psnr_unseen_covered_em": 17.953,
+    "unseen_share": 0.315,
+    "unseen_covered": 0.885
+   }
+  },
+  {
+   "seq": "rgbd_dataset_freiburg3_long_office_household",
+   "frame": 71,
+   "dav2": {
+    "psnr": 20.51,
+    "psnr_exposure_matched": 20.643,
+    "psnr_edge_band": 18.687,
+    "psnr_interior": 21.147,
+    "edge_band_share": 0.201,
+    "hole_share": 0.016,
+    "psnr_full_frame_em": 17.727,
+    "psnr_unseen_covered_em": 18.29,
+    "unseen_share": 0.326,
+    "unseen_covered": 0.888
+   },
+   "dav2:depth_edge_snap=True": {
+    "psnr": 20.55,
+    "psnr_exposure_matched": 20.677,
+    "psnr_edge_band": 18.653,
+    "psnr_interior": 21.213,
+    "edge_band_share": 0.202,
+    "hole_share": 0.015,
+    "psnr_full_frame_em": 18.13,
+    "psnr_unseen_covered_em": 18.223,
+    "unseen_share": 0.326,
+    "unseen_covered": 0.918
+   },
+   "dav2:mesh_rel_thresh=0.02": {
+    "psnr": 20.68,
+    "psnr_exposure_matched": 20.81,
+    "psnr_edge_band": 18.823,
+    "psnr_interior": 21.3,
+    "edge_band_share": 0.195,
+    "hole_share": 0.032,
+    "psnr_full_frame_em": 17.003,
+    "psnr_unseen_covered_em": 18.363,
+    "unseen_share": 0.326,
+    "unseen_covered": 0.831
+   },
+   "dav2:mesh_rel_thresh=0.08": {
+    "psnr": 20.65,
+    "psnr_exposure_matched": 20.783,
+    "psnr_edge_band": 18.76,
+    "psnr_interior": 21.333,
+    "edge_band_share": 0.204,
+    "hole_share": 0.01,
+    "psnr_full_frame_em": 18.43,
+    "psnr_unseen_covered_em": 18.227,
+    "unseen_share": 0.326,
+    "unseen_covered": 0.94
+   }
+  },
+  {
+   "seq": "rgbd_dataset_freiburg3_long_office_household",
+   "frame": 88,
+   "dav2": {
+    "psnr": 20.007,
+    "psnr_exposure_matched": 20.32,
+    "psnr_edge_band": 18.507,
+    "psnr_interior": 20.58,
+    "edge_band_share": 0.221,
+    "hole_share": 0.005,
+    "psnr_full_frame_em": 18.05,
+    "psnr_unseen_covered_em": 18.14,
+    "unseen_share": 0.361,
+    "unseen_covered": 0.893
+   },
+   "dav2:depth_edge_snap=True": {
+    "psnr": 19.973,
+    "psnr_exposure_matched": 20.27,
+    "psnr_edge_band": 18.273,
+    "psnr_interior": 20.657,
+    "edge_band_share": 0.219,
+    "hole_share": 0.009,
+    "psnr_full_frame_em": 17.95,
+    "psnr_unseen_covered_em": 17.907,
+    "unseen_share": 0.361,
+    "unseen_covered": 0.901
+   },
+   "dav2:mesh_rel_thresh=0.02": {
+    "psnr": 20.02,
+    "psnr_exposure_matched": 20.343,
+    "psnr_edge_band": 18.547,
+    "psnr_interior": 20.587,
+    "edge_band_share": 0.216,
+    "hole_share": 0.016,
+    "psnr_full_frame_em": 17.537,
+    "psnr_unseen_covered_em": 18.227,
+    "unseen_share": 0.361,
+    "unseen_covered": 0.838
+   },
+   "dav2:mesh_rel_thresh=0.08": {
+    "psnr": 20.003,
+    "psnr_exposure_matched": 20.317,
+    "psnr_edge_band": 18.547,
+    "psnr_interior": 20.557,
+    "edge_band_share": 0.222,
+    "hole_share": 0.003,
+    "psnr_full_frame_em": 18.497,
+    "psnr_unseen_covered_em": 18.087,
+    "unseen_share": 0.361,
+    "unseen_covered": 0.933
+   }
+  },
+  {
+   "seq": "rgbd_dataset_freiburg1_desk",
+   "frame": 3,
+   "dav2": {
+    "psnr": 18.023,
+    "psnr_exposure_matched": 19.567,
+    "psnr_edge_band": 15.743,
+    "psnr_interior": 18.66,
+    "edge_band_share": 0.174,
+    "hole_share": 0.004,
+    "psnr_full_frame_em": 9.267,
+    "psnr_unseen_covered_em": 10.853,
+    "unseen_share": 0.68,
+    "unseen_covered": 0.63
+   },
+   "dav2:depth_edge_snap=True": {
+    "psnr": 17.997,
+    "psnr_exposure_matched": 19.53,
+    "psnr_edge_band": 15.777,
+    "psnr_interior": 18.63,
+    "edge_band_share": 0.174,
+    "hole_share": 0.003,
+    "psnr_full_frame_em": 9.28,
+    "psnr_unseen_covered_em": 10.893,
+    "unseen_share": 0.68,
+    "unseen_covered": 0.633
+   },
+   "dav2:mesh_rel_thresh=0.02": {
+    "psnr": 18.057,
+    "psnr_exposure_matched": 19.593,
+    "psnr_edge_band": 15.777,
+    "psnr_interior": 18.683,
+    "edge_band_share": 0.173,
+    "hole_share": 0.008,
+    "psnr_full_frame_em": 9.183,
+    "psnr_unseen_covered_em": 10.85,
+    "unseen_share": 0.68,
+    "unseen_covered": 0.622
+   },
+   "dav2:mesh_rel_thresh=0.08": {
+    "psnr": 18.007,
+    "psnr_exposure_matched": 19.517,
+    "psnr_edge_band": 15.663,
+    "psnr_interior": 18.673,
+    "edge_band_share": 0.175,
+    "hole_share": 0.001,
+    "psnr_full_frame_em": 9.28,
+    "psnr_unseen_covered_em": 10.87,
+    "unseen_share": 0.68,
+    "unseen_covered": 0.633
+   }
+  },
+  {
+   "seq": "rgbd_dataset_freiburg1_desk",
+   "frame": 20,
+   "dav2": {
+    "psnr": 14.8,
+    "psnr_exposure_matched": 16.283,
+    "psnr_edge_band": 13.92,
+    "psnr_interior": 15.01,
+    "edge_band_share": 0.163,
+    "hole_share": 0.002,
+    "psnr_full_frame_em": 12.603,
+    "psnr_unseen_covered_em": 11.4,
+    "unseen_share": 0.553,
+    "unseen_covered": 0.887
+   },
+   "dav2:depth_edge_snap=True": {
+    "psnr": 14.74,
+    "psnr_exposure_matched": 16.147,
+    "psnr_edge_band": 13.867,
+    "psnr_interior": 14.933,
+    "edge_band_share": 0.163,
+    "hole_share": 0.003,
+    "psnr_full_frame_em": 12.483,
+    "psnr_unseen_covered_em": 11.313,
+    "unseen_share": 0.553,
+    "unseen_covered": 0.89
+   },
+   "dav2:mesh_rel_thresh=0.02": {
+    "psnr": 14.853,
+    "psnr_exposure_matched": 16.357,
+    "psnr_edge_band": 14.05,
+    "psnr_interior": 15.04,
+    "edge_band_share": 0.161,
+    "hole_share": 0.009,
+    "psnr_full_frame_em": 12.307,
+    "psnr_unseen_covered_em": 11.34,
+    "unseen_share": 0.553,
+    "unseen_covered": 0.862
+   },
+   "dav2:mesh_rel_thresh=0.08": {
+    "psnr": 14.783,
+    "psnr_exposure_matched": 16.287,
+    "psnr_edge_band": 13.877,
+    "psnr_interior": 15.0,
+    "edge_band_share": 0.163,
+    "hole_share": 0.001,
+    "psnr_full_frame_em": 12.633,
+    "psnr_unseen_covered_em": 11.373,
+    "unseen_share": 0.553,
+    "unseen_covered": 0.902
+   }
+  },
+  {
+   "seq": "rgbd_dataset_freiburg1_desk",
+   "frame": 38,
+   "dav2": {
+    "psnr": 17.467,
+    "psnr_exposure_matched": 19.007,
+    "psnr_edge_band": 16.723,
+    "psnr_interior": 17.593,
+    "edge_band_share": 0.138,
+    "hole_share": 0.003,
+    "psnr_full_frame_em": 16.75,
+    "psnr_unseen_covered_em": 16.36,
+    "unseen_share": 0.519,
+    "unseen_covered": 0.971
+   },
+   "dav2:depth_edge_snap=True": {
+    "psnr": 17.477,
+    "psnr_exposure_matched": 19.03,
+    "psnr_edge_band": 16.79,
+    "psnr_interior": 17.587,
+    "edge_band_share": 0.139,
+    "hole_share": 0.002,
+    "psnr_full_frame_em": 16.773,
+    "psnr_unseen_covered_em": 16.077,
+    "unseen_share": 0.519,
+    "unseen_covered": 0.978
+   },
+   "dav2:mesh_rel_thresh=0.02": {
+    "psnr": 17.477,
+    "psnr_exposure_matched": 19.02,
+    "psnr_edge_band": 16.75,
+    "psnr_interior": 17.597,
+    "edge_band_share": 0.137,
+    "hole_share": 0.005,
+    "psnr_full_frame_em": 16.41,
+    "psnr_unseen_covered_em": 16.54,
+    "unseen_share": 0.519,
+    "unseen_covered": 0.953
+   },
+   "dav2:mesh_rel_thresh=0.08": {
+    "psnr": 17.463,
+    "psnr_exposure_matched": 19.003,
+    "psnr_edge_band": 16.72,
+    "psnr_interior": 17.59,
+    "edge_band_share": 0.139,
+    "hole_share": 0.001,
+    "psnr_full_frame_em": 16.99,
+    "psnr_unseen_covered_em": 16.137,
+    "unseen_share": 0.519,
+    "unseen_covered": 0.983
+   }
+  },
+  {
+   "seq": "rgbd_dataset_freiburg1_desk",
+   "frame": 55,
+   "dav2": {
+    "psnr": 14.543,
+    "psnr_exposure_matched": 15.12,
+    "psnr_edge_band": 13.573,
+    "psnr_interior": 14.967,
+    "edge_band_share": 0.302,
+    "hole_share": 0.003,
+    "psnr_full_frame_em": 11.787,
+    "psnr_unseen_covered_em": 11.497,
+    "unseen_share": 0.656,
+    "unseen_covered": 0.868
+   },
+   "dav2:depth_edge_snap=True": {
+    "psnr": 14.587,
+    "psnr_exposure_matched": 15.14,
+    "psnr_edge_band": 13.603,
+    "psnr_interior": 15.043,
+    "edge_band_share": 0.302,
+    "hole_share": 0.003,
+    "psnr_full_frame_em": 11.82,
+    "psnr_unseen_covered_em": 11.417,
+    "unseen_share": 0.656,
+    "unseen_covered": 0.873
+   },
+   "dav2:mesh_rel_thresh=0.02": {
+    "psnr": 14.58,
+    "psnr_exposure_matched": 15.157,
+    "psnr_edge_band": 13.64,
+    "psnr_interior": 14.983,
+    "edge_band_share": 0.301,
+    "hole_share": 0.005,
+    "psnr_full_frame_em": 11.627,
+    "psnr_unseen_covered_em": 11.473,
+    "unseen_share": 0.656,
+    "unseen_covered": 0.848
+   },
+   "dav2:mesh_rel_thresh=0.08": {
+    "psnr": 14.52,
+    "psnr_exposure_matched": 15.113,
+    "psnr_edge_band": 13.553,
+    "psnr_interior": 14.94,
+    "edge_band_share": 0.302,
+    "hole_share": 0.003,
+    "psnr_full_frame_em": 11.997,
+    "psnr_unseen_covered_em": 11.487,
+    "unseen_share": 0.656,
+    "unseen_covered": 0.881
+   }
+  },
+  {
+   "seq": "rgbd_dataset_freiburg1_desk",
+   "frame": 73,
+   "dav2": {
+    "psnr": 17.69,
+    "psnr_exposure_matched": 18.62,
+    "psnr_edge_band": 14.587,
+    "psnr_interior": 18.653,
+    "edge_band_share": 0.162,
+    "hole_share": 0.008,
+    "psnr_full_frame_em": 14.073,
+    "psnr_unseen_covered_em": 12.827,
+    "unseen_share": 0.481,
+    "unseen_covered": 0.89
+   },
+   "dav2:depth_edge_snap=True": {
+    "psnr": 17.767,
+    "psnr_exposure_matched": 18.707,
+    "psnr_edge_band": 14.77,
+    "psnr_interior": 18.677,
+    "edge_band_share": 0.162,
+    "hole_share": 0.009,
+    "psnr_full_frame_em": 13.92,
+    "psnr_unseen_covered_em": 12.777,
+    "unseen_share": 0.481,
+    "unseen_covered": 0.899
+   },
+   "dav2:mesh_rel_thresh=0.02": {
+    "psnr": 17.8,
+    "psnr_exposure_matched": 18.74,
+    "psnr_edge_band": 14.72,
+    "psnr_interior": 18.733,
+    "edge_band_share": 0.16,
+    "hole_share": 0.017,
+    "psnr_full_frame_em": 13.6,
+    "psnr_unseen_covered_em": 12.99,
+    "unseen_share": 0.481,
+    "unseen_covered": 0.843
+   },
+   "dav2:mesh_rel_thresh=0.08": {
+    "psnr": 17.703,
+    "psnr_exposure_matched": 18.63,
+    "psnr_edge_band": 14.66,
+    "psnr_interior": 18.643,
+    "edge_band_share": 0.163,
+    "hole_share": 0.004,
+    "psnr_full_frame_em": 14.46,
+    "psnr_unseen_covered_em": 12.737,
+    "unseen_share": 0.481,
+    "unseen_covered": 0.937
+   }
+  },
+  {
+   "seq": "rgbd_dataset_freiburg1_desk",
+   "frame": 90,
+   "dav2": {
+    "psnr": 21.897,
+    "psnr_exposure_matched": 22.227,
+    "psnr_edge_band": 17.8,
+    "psnr_interior": 22.86,
+    "edge_band_share": 0.108,
+    "hole_share": 0.002,
+    "psnr_full_frame_em": 15.927,
+    "psnr_unseen_covered_em": 12.72,
+    "unseen_share": 0.387,
+    "unseen_covered": 0.97
+   },
+   "dav2:depth_edge_snap=True": {
+    "psnr": 21.993,
+    "psnr_exposure_matched": 22.32,
+    "psnr_edge_band": 17.99,
+    "psnr_interior": 22.913,
+    "edge_band_share": 0.107,
+    "hole_share": 0.003,
+    "psnr_full_frame_em": 15.963,
+    "psnr_unseen_covered_em": 12.69,
+    "unseen_share": 0.387,
+    "unseen_covered": 0.973
+   },
+   "dav2:mesh_rel_thresh=0.02": {
+    "psnr": 21.96,
+    "psnr_exposure_matched": 22.287,
+    "psnr_edge_band": 17.89,
+    "psnr_interior": 22.893,
+    "edge_band_share": 0.106,
+    "hole_share": 0.005,
+    "psnr_full_frame_em": 15.727,
+    "psnr_unseen_covered_em": 12.653,
+    "unseen_share": 0.387,
+    "unseen_covered": 0.946
+   },
+   "dav2:mesh_rel_thresh=0.08": {
+    "psnr": 21.857,
+    "psnr_exposure_matched": 22.193,
+    "psnr_edge_band": 17.71,
+    "psnr_interior": 22.857,
+    "edge_band_share": 0.109,
+    "hole_share": 0.0,
+    "psnr_full_frame_em": 16.113,
+    "psnr_unseen_covered_em": 12.773,
+    "unseen_share": 0.387,
+    "unseen_covered": 0.991
+   }
+  }
+ ],
+ "summary": {
+  "dav2": {
+   "psnr": 19.194,
+   "psnr_exposure_matched": 19.889,
+   "psnr_edge_band": 16.996,
+   "psnr_interior": 19.897,
+   "edge_band_share": 0.179,
+   "hole_share": 0.007,
+   "psnr_full_frame_em": 15.67,
+   "psnr_unseen_covered_em": 15.536,
+   "unseen_share": 0.422,
+   "unseen_covered": 0.882
+  },
+  "dav2:depth_edge_snap=True": {
+   "psnr": 19.197,
+   "psnr_exposure_matched": 19.881,
+   "psnr_edge_band": 17.006,
+   "psnr_interior": 19.901,
+   "edge_band_share": 0.179,
+   "hole_share": 0.008,
+   "psnr_full_frame_em": 15.747,
+   "psnr_unseen_covered_em": 15.38,
+   "unseen_share": 0.422,
+   "unseen_covered": 0.893
+  },
+  "dav2:mesh_rel_thresh=0.02": {
+   "psnr": 19.251,
+   "psnr_exposure_matched": 19.948,
+   "psnr_edge_band": 17.093,
+   "psnr_interior": 19.909,
+   "edge_band_share": 0.176,
+   "hole_share": 0.016,
+   "psnr_full_frame_em": 15.175,
+   "psnr_unseen_covered_em": 15.565,
+   "unseen_share": 0.422,
+   "unseen_covered": 0.845
+  },
+  "dav2:mesh_rel_thresh=0.08": {
+   "psnr": 19.225,
+   "psnr_exposure_matched": 19.92,
+   "psnr_edge_band": 17.047,
+   "psnr_interior": 19.916,
+   "edge_band_share": 0.181,
+   "hole_share": 0.004,
+   "psnr_full_frame_em": 16.124,
+   "psnr_unseen_covered_em": 15.502,
+   "unseen_share": 0.422,
+   "unseen_covered": 0.913
+  }
+ }
+}

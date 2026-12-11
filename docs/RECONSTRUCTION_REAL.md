@@ -79,3 +79,19 @@ A wider hidden layer behind occluding edges (`bg_layer_px` 48 or 96 instead of 2
 | build time | 28.3 s | 19.5 s |
 
 Only 3 frames were held out, so these numbers are rough. fr1_room is fast and blurry and the SfM keeps few frames.
+
+## Torn edges on real photos: what did not help (`results/real/photo_edge_variants.json`)
+
+On the same 12 TUM photos (exposure-matched PSNR on observed pixels, edge band, full frame):
+
+| variant | observed | edge band | full frame | holes |
+|---|---|---|---|---|
+| default | 19.89 | 17.00 | 15.67 | 0.7% |
+| `depth_edge_snap=True` | 19.88 | 17.01 | 15.75 | 0.8% |
+| `mesh_rel_thresh=0.02` | 19.95 | 17.09 | 15.18 | 1.6% |
+| `mesh_rel_thresh=0.08` | 19.92 | 17.05 | 16.12 | 0.4% |
+
+None moves the edge band by more than 0.1 dB, so defaults stay. A looser cut (0.08) raises the full-frame number
+only by stretching surfaces across depth jumps instead of leaving gaps, which looks smeared, so it is not adopted.
+The edge band gap (about 3 dB) comes from the depth model's soft object boundaries and from camera pose error in the
+real frames (several pixels on fr1). A sharper depth model is the likely fix, not mesh settings.
