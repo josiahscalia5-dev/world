@@ -56,7 +56,11 @@ Round 2 (`duet/precision-inspect`):
   world; all 9 suite scenarios pass with real COLMAP and oracle depth (`meta.tracking` = sfm / rotation / flow).
 - ✅🧪 `video_to_worlds`: one world per scene of a cut video (`VideoPrep.segment` picks one).
 - Real MoGe-2 test: packages installed (moge, utils3d_moge, pipeline, pinned from requirements-lock); weights
-  download from huggingface.co was still refused by this computer's network settings on Dec 11 00:40 UTC.
+  download from huggingface.co was still refused on Dec 11 00:40 and 00:46 UTC, after the owner allowed the host;
+  the change most likely reaches only a new session. To resume: in a new session, install the three packages
+  from requirements-lock.txt (--no-deps), then run the 9-scenario suite with real MoGe-2 ViT-S
+  (`python benchmarks/run_video_suite.py --scenarios cel,rotation,cut,lowtex --prep`) and compare with
+  DUET_CHANGES §9.
 - ✅ Checkpoint + backup script `scripts/duet_checkpoint.sh` and this file.
 
 ## 4. Test results (real runs, this environment)
