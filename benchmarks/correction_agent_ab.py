@@ -35,6 +35,7 @@ from benchmarks.image_accuracy import (FOV, H, HELD_OUT, SHOTS, W, _absrel, _psn
                                        seen_mask, soften, world_y)
 from benchmarks.synthetic import make_room  # noqa: E402
 from orbis.agents.image_correction import AgentConfig, CorrectingModels  # noqa: E402
+from orbis.agents.region_correction import RegionCorrectingModels  # noqa: E402
 from orbis.camera import Camera, look_at  # noqa: E402
 from orbis.correct.depth_edges import edge_band  # noqa: E402
 from orbis.geometry.raster import render_mesh  # noqa: E402
@@ -177,14 +178,28 @@ def run_shot(seed, eye, target, model, cfg, keep_renders=False) -> dict:
     r["report"] = cm.reports[0]
     out["variants"]["agent"] = r
     out["agent_chose"] = cm.reports[0]["chosen"]
+    if REGION:
+        w = World({"mode": "agent_ab"})
+        rm = RegionCorrectingModels(_geometry(room, cam, model, seed), s)
+        t0 = time.time()
+        v = image_to_world_view(w, photo, rm, s)
+        secs = time.time() - t0
+        r = score_world(w, v, room, cam, photo, gt_d, gt_m, keep_renders)
+        r["seconds"] = round(secs, 2)
+        r["report"] = rm.reports[0]
+        out["variants"]["region"] = r
+        out["region_chose"] = rm.reports[0]["chosen"]
     fixed = {k: out["variants"][k]["held_out_psnr"] for k in VARIANTS}
     out["oracle_pick"] = max(fixed, key=lambda k: fixed[k])
     out["_ctx"] = (room, cam, photo) if keep_renders else None
     return out
 
 
+REGION = False
+
+
 def summarise(shots, model) -> dict:
-    names = list(VARIANTS) + ["agent"]
+    names = list(VARIANTS) + ["agent"] + (["region"] if shots and "region" in shots[0]["variants"] else [])
     keys = ("held_out_psnr", "held_out_coverage", "held_out_depth_absrel", "source_psnr", "edge_band_absrel",
             "floor_rms_cm", "depth_absrel")
     mean = {n: {k: round(float(np.mean([s["variants"][n][k] for s in shots if s["variants"][n][k] is not None])), 4)
@@ -200,7 +215,17 @@ def summarise(shots, model) -> dict:
                                  "losses": int((diffs < -0.05).sum()), "ties": int((np.abs(diffs) <= 0.05).sum()),
                                  "worst": round(float(diffs.min()), 3), "best": round(float(diffs.max()), 3)},
             "agent_choices": {c: sum(1 for s in shots if s["agent_chose"] == c) for c in ["none"] + list(VARIANTS)[1:]},
-            "agent_matches_oracle_pick": sum(1 for s in shots if s["agent_chose"] == s["oracle_pick"])}
+            "agent_matches_oracle_pick": sum(1 for s in shots if s["agent_chose"] == s["oracle_pick"]),
+            **({"region_vs_none_db": _vs(shots, "region", "none"), "region_vs_agent_db": _vs(shots, "region", "agent"),
+                "region_choices": {c: sum(1 for s in shots if s["region_chose"] == c)
+                                   for c in sorted({s["region_chose"] for s in shots})}}
+               if "region" in names else {})}
+
+
+def _vs(shots, a, b):
+    d = np.array([s["variants"][a]["held_out_psnr"] - s["variants"][b]["held_out_psnr"] for s in shots])
+    return {"mean": round(float(d.mean()), 3), "wins": int((d > 0.05).sum()), "losses": int((d < -0.05).sum()),
+            "ties": int((np.abs(d) <= 0.05).sum()), "worst": round(float(d.min()), 3), "best": round(float(d.max()), 3)}
 
 
 def picture(shot, path):
@@ -232,12 +257,15 @@ def picture(shot, path):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", nargs="+", default=["soft", "soft-hard", "oracle"])
+    ap.add_argument("--region", action="store_true", help="also run the per-region agent (variant 'region')")
     ap.add_argument("--shots", type=int, default=12, help="4 standard shots plus N-4 extra ones")
     ap.add_argument("--out", default=None)
     ap.add_argument("--pictures", default=None, help="folder for before/after pictures")
     ap.add_argument("--fresh", type=int, default=None, metavar="SEED",
                     help="only new shots drawn with this generator seed (none of the shots the agent was designed on)")
     a = ap.parse_args(argv)
+    global REGION
+    REGION = a.region
     cfg = AgentConfig()
     if a.fresh is not None:
         shot_list = [(1000 + a.fresh * 100 + i, e, t) for i, (_, e, t) in enumerate(extra_shots(a.shots + 8, a.fresh))]
@@ -260,7 +288,7 @@ def main(argv=None):
                 v.pop("_renders", None)
             sh.pop("_ctx", None)
             shots.append(sh)
-            print(model, seed, "agent:", sh["agent_chose"], "oracle pick:", sh["oracle_pick"],
+            print(model, seed, "agent:", sh["agent_chose"], "region:", sh.get("region_chose"), "oracle pick:", sh["oracle_pick"],
                   {k: v["held_out_psnr"] for k, v in sh["variants"].items()}, flush=True)
         summ = summarise(shots, model)
         print(json.dumps(summ), flush=True)

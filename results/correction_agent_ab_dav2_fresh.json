@@ -1,0 +1,5103 @@
+{
+ "fresh_seed": 7,
+ "agent_config": {
+  "candidates": [
+   "snap",
+   "flatten",
+   "snap+flatten"
+  ],
+  "min_source_gain_db": 0.3,
+  "max_coverage_drop": 0.01,
+  "min_plane_noise_rel": 0.006,
+  "stretch_ratio": 3.0,
+  "probe_scale": null
+ },
+ "probes": [
+  "strafe_left_0.2m",
+  "back_0.25m",
+  "turn_left_10deg",
+  "lower_0.1m"
+ ],
+ "simulated": true,
+ "runs": [
+  {
+   "summary": {
+    "model": "dav2",
+    "shots": 16,
+    "mean": {
+     "none": {
+      "held_out_psnr": 35.5291,
+      "held_out_coverage": 0.9896,
+      "held_out_depth_absrel": 0.0455,
+      "source_psnr": 40.07,
+      "edge_band_absrel": 0.0731,
+      "floor_rms_cm": 9.9781,
+      "depth_absrel": 0.0448
+     },
+     "snap": {
+      "held_out_psnr": 36.1955,
+      "held_out_coverage": 0.9877,
+      "held_out_depth_absrel": 0.0464,
+      "source_psnr": 42.4513,
+      "edge_band_absrel": 0.084,
+      "floor_rms_cm": 9.9988,
+      "depth_absrel": 0.0456
+     },
+     "flatten": {
+      "held_out_psnr": 35.6925,
+      "held_out_coverage": 0.9889,
+      "held_out_depth_absrel": 0.0454,
+      "source_psnr": 40.3269,
+      "edge_band_absrel": 0.0744,
+      "floor_rms_cm": 9.9731,
+      "depth_absrel": 0.0447
+     },
+     "snap+flatten": {
+      "held_out_psnr": 36.1589,
+      "held_out_coverage": 0.9875,
+      "held_out_depth_absrel": 0.0465,
+      "source_psnr": 42.7531,
+      "edge_band_absrel": 0.086,
+      "floor_rms_cm": 10.03,
+      "depth_absrel": 0.0457
+     },
+     "agent": {
+      "held_out_psnr": 36.2488,
+      "held_out_coverage": 0.9881,
+      "held_out_depth_absrel": 0.0461,
+      "source_psnr": 42.7306,
+      "edge_band_absrel": 0.0829,
+      "floor_rms_cm": 10.0044,
+      "depth_absrel": 0.0454
+     }
+    },
+    "best_fixed": "snap",
+    "per_shot_oracle_held_out_psnr": 36.4948,
+    "agent_vs_none_db": {
+     "mean": 0.72,
+     "wins": 9,
+     "losses": 3,
+     "ties": 4,
+     "worst": -0.657,
+     "best": 2.387
+    },
+    "agent_choices": {
+     "none": 4,
+     "snap": 5,
+     "flatten": 0,
+     "snap+flatten": 7
+    },
+    "agent_matches_oracle_pick": 5
+   },
+   "shots": [
+    {
+     "seed": 1700,
+     "eye": [
+      0.4,
+      0.228,
+      -0.273
+     ],
+     "target": [
+      -1.099,
+      0.47,
+      2.922
+     ],
+     "variants": {
+      "none": {
+       "source_psnr": 36.14,
+       "depth_absrel": 0.0381,
+       "edge_band_absrel": 0.1106,
+       "floor_rms_cm": 9.48,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 33.3,
+         "coverage": 0.9926,
+         "depth_absrel": 0.0387
+        },
+        "dolly_0.3m": {
+         "psnr": 32.51,
+         "coverage": 0.9926,
+         "depth_absrel": 0.0391
+        },
+        "turn_12deg": {
+         "psnr": 33.01,
+         "coverage": 0.9869,
+         "depth_absrel": 0.0397
+        },
+        "rise_0.15m": {
+         "psnr": 32.53,
+         "coverage": 0.9894,
+         "depth_absrel": 0.0346
+        }
+       },
+       "held_out_psnr": 32.8375,
+       "held_out_coverage": 0.9904,
+       "held_out_depth_absrel": 0.038,
+       "seconds": 7.05
+      },
+      "snap": {
+       "source_psnr": 38.65,
+       "depth_absrel": 0.0388,
+       "edge_band_absrel": 0.1191,
+       "floor_rms_cm": 9.54,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 33.5,
+         "coverage": 0.9933,
+         "depth_absrel": 0.04
+        },
+        "dolly_0.3m": {
+         "psnr": 35.09,
+         "coverage": 0.9923,
+         "depth_absrel": 0.0403
+        },
+        "turn_12deg": {
+         "psnr": 35.18,
+         "coverage": 0.986,
+         "depth_absrel": 0.0407
+        },
+        "rise_0.15m": {
+         "psnr": 35.09,
+         "coverage": 0.9891,
+         "depth_absrel": 0.0362
+        }
+       },
+       "held_out_psnr": 34.715,
+       "held_out_coverage": 0.9902,
+       "held_out_depth_absrel": 0.0393,
+       "seconds": 1.11
+      },
+      "flatten": {
+       "source_psnr": 35.64,
+       "depth_absrel": 0.038,
+       "edge_band_absrel": 0.1143,
+       "floor_rms_cm": 9.54,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 33.18,
+         "coverage": 0.9922,
+         "depth_absrel": 0.0383
+        },
+        "dolly_0.3m": {
+         "psnr": 32.39,
+         "coverage": 0.9922,
+         "depth_absrel": 0.0387
+        },
+        "turn_12deg": {
+         "psnr": 33.09,
+         "coverage": 0.9861,
+         "depth_absrel": 0.0395
+        },
+        "rise_0.15m": {
+         "psnr": 32.48,
+         "coverage": 0.9895,
+         "depth_absrel": 0.0345
+        }
+       },
+       "held_out_psnr": 32.785,
+       "held_out_coverage": 0.99,
+       "held_out_depth_absrel": 0.0377,
+       "seconds": 1.43
+      },
+      "snap+flatten": {
+       "source_psnr": 38.67,
+       "depth_absrel": 0.0387,
+       "edge_band_absrel": 0.122,
+       "floor_rms_cm": 9.53,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 33.73,
+         "coverage": 0.9928,
+         "depth_absrel": 0.0396
+        },
+        "dolly_0.3m": {
+         "psnr": 34.87,
+         "coverage": 0.9921,
+         "depth_absrel": 0.04
+        },
+        "turn_12deg": {
+         "psnr": 34.74,
+         "coverage": 0.9859,
+         "depth_absrel": 0.0404
+        },
+        "rise_0.15m": {
+         "psnr": 34.93,
+         "coverage": 0.989,
+         "depth_absrel": 0.0359
+        }
+       },
+       "held_out_psnr": 34.5675,
+       "held_out_coverage": 0.9899,
+       "held_out_depth_absrel": 0.039,
+       "seconds": 1.16
+      },
+      "agent": {
+       "source_psnr": 38.67,
+       "depth_absrel": 0.0387,
+       "edge_band_absrel": 0.122,
+       "floor_rms_cm": 9.53,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 33.73,
+         "coverage": 0.9928,
+         "depth_absrel": 0.0396
+        },
+        "dolly_0.3m": {
+         "psnr": 34.87,
+         "coverage": 0.9921,
+         "depth_absrel": 0.04
+        },
+        "turn_12deg": {
+         "psnr": 34.74,
+         "coverage": 0.9859,
+         "depth_absrel": 0.0404
+        },
+        "rise_0.15m": {
+         "psnr": 34.93,
+         "coverage": 0.989,
+         "depth_absrel": 0.0359
+        }
+       },
+       "held_out_psnr": 34.5675,
+       "held_out_coverage": 0.9899,
+       "held_out_depth_absrel": 0.039,
+       "seconds": 5.81,
+       "report": {
+        "agent": "image_correction",
+        "version": 3,
+        "probe_scale_m": 1.1732,
+        "findings": {
+         "source_psnr": 36.14,
+         "source_score": 100.0,
+         "probe_coverage": 0.87428,
+         "stretched_share": 0.0,
+         "plane_noise_rel": 0.00605
+        },
+        "plan": [
+         "snap",
+         "flatten",
+         "snap+flatten"
+        ],
+        "candidates": {
+         "snap": {
+          "signals": {
+           "source_psnr": 38.65,
+           "coverage": 0.87523
+          },
+          "checks": {
+           "source_gain_db": 2.51,
+           "probe_coverage_drop": -0.00095,
+           "plane_noise_rel": 0.006
+          },
+          "accepted": true,
+          "info": {
+           "snap": {
+            "band_px": 6046,
+            "changed_px": 1896,
+            "share_changed": 0.02469
+           }
+          }
+         },
+         "flatten": {
+          "signals": {
+           "source_psnr": 35.64,
+           "coverage": 0.87484
+          },
+          "checks": {
+           "source_gain_db": -0.5,
+           "probe_coverage_drop": -0.00056,
+           "plane_noise_rel": 0.00295
+          },
+          "accepted": false,
+          "info": {
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               0.3451,
+               -0.0157,
+               0.9384
+              ],
+              "share": 0.5236
+             },
+             {
+              "normal": [
+               -0.88,
+               -0.0199,
+               0.4746
+              ],
+              "share": 0.1481
+             },
+             {
+              "normal": [
+               0.4292,
+               0.0029,
+               0.9032
+              ],
+              "share": 0.1119
+             },
+             {
+              "normal": [
+               0.032,
+               0.9892,
+               0.1433
+              ],
+              "share": 0.0786
+             },
+             {
+              "normal": [
+               -0.9225,
+               0.0021,
+               0.3861
+              ],
+              "share": 0.0468
+             }
+            ],
+            "changed_share": 0.9603
+           }
+          }
+         },
+         "snap+flatten": {
+          "signals": {
+           "source_psnr": 38.67,
+           "coverage": 0.87523
+          },
+          "checks": {
+           "source_gain_db": 2.53,
+           "probe_coverage_drop": -0.00095,
+           "plane_noise_rel": 0.00304
+          },
+          "accepted": true,
+          "info": {
+           "snap": {
+            "band_px": 6046,
+            "changed_px": 1896,
+            "share_changed": 0.02469
+           },
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               0.3452,
+               -0.0158,
+               0.9384
+              ],
+              "share": 0.5246
+             },
+             {
+              "normal": [
+               -0.8802,
+               -0.0188,
+               0.4743
+              ],
+              "share": 0.148
+             },
+             {
+              "normal": [
+               0.4211,
+               0.0235,
+               0.9067
+              ],
+              "share": 0.1072
+             },
+             {
+              "normal": [
+               0.0258,
+               0.9904,
+               0.1356
+              ],
+              "share": 0.0803
+             },
+             {
+              "normal": [
+               -0.9236,
+               -0.0007,
+               0.3833
+              ],
+              "share": 0.046
+             }
+            ],
+            "changed_share": 0.962
+           }
+          }
+         }
+        },
+        "chosen": "snap+flatten",
+        "reason": "snap+flatten redrew the photo best (+2.53 dB) and opened no holes at the probe cameras",
+        "seconds": 5.1
+       }
+      }
+     },
+     "agent_chose": "snap+flatten",
+     "oracle_pick": "snap",
+     "picture": "/home/user/work/pics_dav2/dav2_seed1700.png",
+     "picture_view": "rise_0.15m"
+    },
+    {
+     "seed": 1701,
+     "eye": [
+      -1.583,
+      0.175,
+      -0.209
+     ],
+     "target": [
+      -0.128,
+      0.473,
+      1.613
+     ],
+     "variants": {
+      "none": {
+       "source_psnr": 41.67,
+       "depth_absrel": 0.0439,
+       "edge_band_absrel": 0.0614,
+       "floor_rms_cm": 8.51,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 32.56,
+         "coverage": 0.9862,
+         "depth_absrel": 0.0459
+        },
+        "dolly_0.3m": {
+         "psnr": 36.52,
+         "coverage": 0.99,
+         "depth_absrel": 0.0492
+        },
+        "turn_12deg": {
+         "psnr": 39.98,
+         "coverage": 0.9837,
+         "depth_absrel": 0.0478
+        },
+        "rise_0.15m": {
+         "psnr": 35.29,
+         "coverage": 0.9898,
+         "depth_absrel": 0.0448
+        }
+       },
+       "held_out_psnr": 36.0875,
+       "held_out_coverage": 0.9874,
+       "held_out_depth_absrel": 0.0469,
+       "seconds": 1.79
+      },
+      "snap": {
+       "source_psnr": 42.75,
+       "depth_absrel": 0.0451,
+       "edge_band_absrel": 0.0732,
+       "floor_rms_cm": 8.52,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 33.9,
+         "coverage": 0.9864,
+         "depth_absrel": 0.0476
+        },
+        "dolly_0.3m": {
+         "psnr": 36.03,
+         "coverage": 0.9888,
+         "depth_absrel": 0.0513
+        },
+        "turn_12deg": {
+         "psnr": 40.71,
+         "coverage": 0.9809,
+         "depth_absrel": 0.0487
+        },
+        "rise_0.15m": {
+         "psnr": 35.4,
+         "coverage": 0.9872,
+         "depth_absrel": 0.0465
+        }
+       },
+       "held_out_psnr": 36.51,
+       "held_out_coverage": 0.9858,
+       "held_out_depth_absrel": 0.0485,
+       "seconds": 1.02
+      },
+      "flatten": {
+       "source_psnr": 39.5,
+       "depth_absrel": 0.0434,
+       "edge_band_absrel": 0.0623,
+       "floor_rms_cm": 8.45,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 32.22,
+         "coverage": 0.9879,
+         "depth_absrel": 0.0456
+        },
+        "dolly_0.3m": {
+         "psnr": 36.16,
+         "coverage": 0.991,
+         "depth_absrel": 0.0487
+        },
+        "turn_12deg": {
+         "psnr": 40.03,
+         "coverage": 0.9842,
+         "depth_absrel": 0.0467
+        },
+        "rise_0.15m": {
+         "psnr": 35.0,
+         "coverage": 0.9907,
+         "depth_absrel": 0.0442
+        }
+       },
+       "held_out_psnr": 35.8525,
+       "held_out_coverage": 0.9884,
+       "held_out_depth_absrel": 0.0463,
+       "seconds": 1.49
+      },
+      "snap+flatten": {
+       "source_psnr": 41.56,
+       "depth_absrel": 0.0452,
+       "edge_band_absrel": 0.0747,
+       "floor_rms_cm": 8.83,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 33.95,
+         "coverage": 0.9861,
+         "depth_absrel": 0.0475
+        },
+        "dolly_0.3m": {
+         "psnr": 35.9,
+         "coverage": 0.9889,
+         "depth_absrel": 0.0516
+        },
+        "turn_12deg": {
+         "psnr": 41.17,
+         "coverage": 0.9807,
+         "depth_absrel": 0.0483
+        },
+        "rise_0.15m": {
+         "psnr": 35.3,
+         "coverage": 0.9872,
+         "depth_absrel": 0.0465
+        }
+       },
+       "held_out_psnr": 36.58,
+       "held_out_coverage": 0.9857,
+       "held_out_depth_absrel": 0.0485,
+       "seconds": 1.26
+      },
+      "agent": {
+       "source_psnr": 41.67,
+       "depth_absrel": 0.0439,
+       "edge_band_absrel": 0.0614,
+       "floor_rms_cm": 8.51,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 32.56,
+         "coverage": 0.9862,
+         "depth_absrel": 0.0459
+        },
+        "dolly_0.3m": {
+         "psnr": 36.52,
+         "coverage": 0.99,
+         "depth_absrel": 0.0492
+        },
+        "turn_12deg": {
+         "psnr": 39.98,
+         "coverage": 0.9837,
+         "depth_absrel": 0.0478
+        },
+        "rise_0.15m": {
+         "psnr": 35.29,
+         "coverage": 0.9898,
+         "depth_absrel": 0.0448
+        }
+       },
+       "held_out_psnr": 36.0875,
+       "held_out_coverage": 0.9874,
+       "held_out_depth_absrel": 0.0469,
+       "seconds": 1.98,
+       "report": {
+        "agent": "image_correction",
+        "version": 3,
+        "probe_scale_m": 1.2463,
+        "findings": {
+         "source_psnr": 41.67,
+         "source_score": 100.0,
+         "probe_coverage": 0.8563,
+         "stretched_share": 0.0,
+         "plane_noise_rel": 0.00576
+        },
+        "plan": [],
+        "candidates": {},
+        "chosen": "none",
+        "reason": "flat surfaces already fit planes within 0.0058 of depth (below 0.006); left the depth alone",
+        "seconds": 1.45
+       }
+      }
+     },
+     "agent_chose": "none",
+     "oracle_pick": "snap+flatten"
+    },
+    {
+     "seed": 1702,
+     "eye": [
+      -0.784,
+      -0.088,
+      -1.086
+     ],
+     "target": [
+      0.214,
+      1.096,
+      2.744
+     ],
+     "variants": {
+      "none": {
+       "source_psnr": 36.78,
+       "depth_absrel": 0.0546,
+       "edge_band_absrel": 0.0923,
+       "floor_rms_cm": 9.31,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 30.86,
+         "coverage": 0.9846,
+         "depth_absrel": 0.056
+        },
+        "dolly_0.3m": {
+         "psnr": 32.09,
+         "coverage": 0.9932,
+         "depth_absrel": 0.0584
+        },
+        "turn_12deg": {
+         "psnr": 37.85,
+         "coverage": 0.9849,
+         "depth_absrel": 0.0548
+        },
+        "rise_0.15m": {
+         "psnr": 33.77,
+         "coverage": 0.989,
+         "depth_absrel": 0.0536
+        }
+       },
+       "held_out_psnr": 33.6425,
+       "held_out_coverage": 0.9879,
+       "held_out_depth_absrel": 0.0557,
+       "seconds": 1.69
+      },
+      "snap": {
+       "source_psnr": 41.18,
+       "depth_absrel": 0.0553,
+       "edge_band_absrel": 0.099,
+       "floor_rms_cm": 9.39,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 30.99,
+         "coverage": 0.9849,
+         "depth_absrel": 0.0569
+        },
+        "dolly_0.3m": {
+         "psnr": 32.74,
+         "coverage": 0.9928,
+         "depth_absrel": 0.0598
+        },
+        "turn_12deg": {
+         "psnr": 40.06,
+         "coverage": 0.9834,
+         "depth_absrel": 0.0552
+        },
+        "rise_0.15m": {
+         "psnr": 34.77,
+         "coverage": 0.9876,
+         "depth_absrel": 0.0554
+        }
+       },
+       "held_out_psnr": 34.64,
+       "held_out_coverage": 0.9872,
+       "held_out_depth_absrel": 0.0568,
+       "seconds": 1.16
+      },
+      "flatten": {
+       "source_psnr": 40.63,
+       "depth_absrel": 0.0545,
+       "edge_band_absrel": 0.0937,
+       "floor_rms_cm": 9.33,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 31.51,
+         "coverage": 0.9836,
+         "depth_absrel": 0.0558
+        },
+        "dolly_0.3m": {
+         "psnr": 33.07,
+         "coverage": 0.9915,
+         "depth_absrel": 0.058
+        },
+        "turn_12deg": {
+         "psnr": 39.54,
+         "coverage": 0.983,
+         "depth_absrel": 0.0542
+        },
+        "rise_0.15m": {
+         "psnr": 34.92,
+         "coverage": 0.9887,
+         "depth_absrel": 0.0534
+        }
+       },
+       "held_out_psnr": 34.76,
+       "held_out_coverage": 0.9867,
+       "held_out_depth_absrel": 0.0554,
+       "seconds": 1.58
+      },
+      "snap+flatten": {
+       "source_psnr": 40.63,
+       "depth_absrel": 0.0551,
+       "edge_band_absrel": 0.1032,
+       "floor_rms_cm": 9.33,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 30.99,
+         "coverage": 0.9847,
+         "depth_absrel": 0.057
+        },
+        "dolly_0.3m": {
+         "psnr": 32.56,
+         "coverage": 0.9909,
+         "depth_absrel": 0.0598
+        },
+        "turn_12deg": {
+         "psnr": 38.44,
+         "coverage": 0.9836,
+         "depth_absrel": 0.055
+        },
+        "rise_0.15m": {
+         "psnr": 34.73,
+         "coverage": 0.9872,
+         "depth_absrel": 0.0553
+        }
+       },
+       "held_out_psnr": 34.18,
+       "held_out_coverage": 0.9866,
+       "held_out_depth_absrel": 0.0568,
+       "seconds": 1.59
+      },
+      "agent": {
+       "source_psnr": 41.18,
+       "depth_absrel": 0.0553,
+       "edge_band_absrel": 0.099,
+       "floor_rms_cm": 9.39,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 30.99,
+         "coverage": 0.9849,
+         "depth_absrel": 0.0569
+        },
+        "dolly_0.3m": {
+         "psnr": 32.74,
+         "coverage": 0.9928,
+         "depth_absrel": 0.0598
+        },
+        "turn_12deg": {
+         "psnr": 40.06,
+         "coverage": 0.9834,
+         "depth_absrel": 0.0552
+        },
+        "rise_0.15m": {
+         "psnr": 34.77,
+         "coverage": 0.9876,
+         "depth_absrel": 0.0554
+        }
+       },
+       "held_out_psnr": 34.64,
+       "held_out_coverage": 0.9872,
+       "held_out_depth_absrel": 0.0568,
+       "seconds": 8.2,
+       "report": {
+        "agent": "image_correction",
+        "version": 3,
+        "probe_scale_m": 1.2287,
+        "findings": {
+         "source_psnr": 36.78,
+         "source_score": 100.0,
+         "probe_coverage": 0.86825,
+         "stretched_share": 0.0,
+         "plane_noise_rel": 0.00736
+        },
+        "plan": [
+         "snap",
+         "flatten",
+         "snap+flatten"
+        ],
+        "candidates": {
+         "snap": {
+          "signals": {
+           "source_psnr": 41.18,
+           "coverage": 0.86774
+          },
+          "checks": {
+           "source_gain_db": 4.4,
+           "probe_coverage_drop": 0.00051,
+           "plane_noise_rel": 0.00776
+          },
+          "accepted": true,
+          "info": {
+           "snap": {
+            "band_px": 9083,
+            "changed_px": 3899,
+            "share_changed": 0.05077
+           }
+          }
+         },
+         "flatten": {
+          "signals": {
+           "source_psnr": 40.63,
+           "coverage": 0.86634
+          },
+          "checks": {
+           "source_gain_db": 3.85,
+           "probe_coverage_drop": 0.00191,
+           "plane_noise_rel": 0.00663
+          },
+          "accepted": true,
+          "info": {
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               -0.2082,
+               -0.301,
+               0.9306
+              ],
+              "share": 0.3704
+             },
+             {
+              "normal": [
+               0.0192,
+               0.9652,
+               0.2609
+              ],
+              "share": 0.194
+             },
+             {
+              "normal": [
+               -0.2184,
+               -0.1534,
+               0.9637
+              ],
+              "share": 0.1091
+             },
+             {
+              "normal": [
+               0.0162,
+               0.8363,
+               0.548
+              ],
+              "share": 0.0488
+             },
+             {
+              "normal": [
+               -0.073,
+               -0.2312,
+               0.9702
+              ],
+              "share": 0.0456
+             },
+             {
+              "normal": [
+               -0.2097,
+               -0.2155,
+               0.9537
+              ],
+              "share": 0.0409
+             }
+            ],
+            "changed_share": 0.8683
+           }
+          }
+         },
+         "snap+flatten": {
+          "signals": {
+           "source_psnr": 40.63,
+           "coverage": 0.86682
+          },
+          "checks": {
+           "source_gain_db": 3.85,
+           "probe_coverage_drop": 0.00143,
+           "plane_noise_rel": 0.00685
+          },
+          "accepted": true,
+          "info": {
+           "snap": {
+            "band_px": 9083,
+            "changed_px": 3899,
+            "share_changed": 0.05077
+           },
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               -0.2083,
+               -0.2999,
+               0.9309
+              ],
+              "share": 0.373
+             },
+             {
+              "normal": [
+               0.0218,
+               0.9648,
+               0.262
+              ],
+              "share": 0.193
+             },
+             {
+              "normal": [
+               -0.374,
+               -0.0836,
+               0.9236
+              ],
+              "share": 0.096
+             },
+             {
+              "normal": [
+               0.0142,
+               0.8838,
+               0.4677
+              ],
+              "share": 0.0473
+             },
+             {
+              "normal": [
+               -0.216,
+               -0.1634,
+               0.9626
+              ],
+              "share": 0.0429
+             }
+            ],
+            "changed_share": 0.8266
+           }
+          }
+         }
+        },
+        "chosen": "snap",
+        "reason": "snap redrew the photo best (+4.40 dB) and opened no holes at the probe cameras",
+        "seconds": 7.5
+       }
+      }
+     },
+     "agent_chose": "snap",
+     "oracle_pick": "flatten",
+     "picture": "/home/user/work/pics_dav2/dav2_seed1702.png",
+     "picture_view": "turn_12deg"
+    },
+    {
+     "seed": 1703,
+     "eye": [
+      0.391,
+      0.292,
+      -1.954
+     ],
+     "target": [
+      -1.359,
+      0.751,
+      1.097
+     ],
+     "variants": {
+      "none": {
+       "source_psnr": 45.42,
+       "depth_absrel": 0.0293,
+       "edge_band_absrel": 0.0455,
+       "floor_rms_cm": 3.77,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 39.39,
+         "coverage": 0.9933,
+         "depth_absrel": 0.0278
+        },
+        "dolly_0.3m": {
+         "psnr": 40.15,
+         "coverage": 0.9951,
+         "depth_absrel": 0.0315
+        },
+        "turn_12deg": {
+         "psnr": 40.2,
+         "coverage": 0.9877,
+         "depth_absrel": 0.0263
+        },
+        "rise_0.15m": {
+         "psnr": 38.65,
+         "coverage": 0.9892,
+         "depth_absrel": 0.03
+        }
+       },
+       "held_out_psnr": 39.5975,
+       "held_out_coverage": 0.9913,
+       "held_out_depth_absrel": 0.0289,
+       "seconds": 1.55
+      },
+      "snap": {
+       "source_psnr": 52.25,
+       "depth_absrel": 0.0301,
+       "edge_band_absrel": 0.0705,
+       "floor_rms_cm": 3.76,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 39.3,
+         "coverage": 0.9933,
+         "depth_absrel": 0.0286
+        },
+        "dolly_0.3m": {
+         "psnr": 41.02,
+         "coverage": 0.9966,
+         "depth_absrel": 0.0323
+        },
+        "turn_12deg": {
+         "psnr": 41.57,
+         "coverage": 0.9882,
+         "depth_absrel": 0.0267
+        },
+        "rise_0.15m": {
+         "psnr": 38.96,
+         "coverage": 0.9888,
+         "depth_absrel": 0.0308
+        }
+       },
+       "held_out_psnr": 40.2125,
+       "held_out_coverage": 0.9917,
+       "held_out_depth_absrel": 0.0296,
+       "seconds": 0.97
+      },
+      "flatten": {
+       "source_psnr": 43.58,
+       "depth_absrel": 0.0294,
+       "edge_band_absrel": 0.0495,
+       "floor_rms_cm": 3.81,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 37.9,
+         "coverage": 0.9936,
+         "depth_absrel": 0.028
+        },
+        "dolly_0.3m": {
+         "psnr": 39.53,
+         "coverage": 0.9954,
+         "depth_absrel": 0.0317
+        },
+        "turn_12deg": {
+         "psnr": 39.41,
+         "coverage": 0.9881,
+         "depth_absrel": 0.0262
+        },
+        "rise_0.15m": {
+         "psnr": 37.47,
+         "coverage": 0.9894,
+         "depth_absrel": 0.0304
+        }
+       },
+       "held_out_psnr": 38.5775,
+       "held_out_coverage": 0.9916,
+       "held_out_depth_absrel": 0.0291,
+       "seconds": 1.37
+      },
+      "snap+flatten": {
+       "source_psnr": 53.27,
+       "depth_absrel": 0.0304,
+       "edge_band_absrel": 0.0741,
+       "floor_rms_cm": 3.86,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 39.09,
+         "coverage": 0.9935,
+         "depth_absrel": 0.0288
+        },
+        "dolly_0.3m": {
+         "psnr": 40.82,
+         "coverage": 0.9968,
+         "depth_absrel": 0.0325
+        },
+        "turn_12deg": {
+         "psnr": 41.73,
+         "coverage": 0.9882,
+         "depth_absrel": 0.0267
+        },
+        "rise_0.15m": {
+         "psnr": 38.67,
+         "coverage": 0.989,
+         "depth_absrel": 0.0312
+        }
+       },
+       "held_out_psnr": 40.0775,
+       "held_out_coverage": 0.9919,
+       "held_out_depth_absrel": 0.0298,
+       "seconds": 1.47
+      },
+      "agent": {
+       "source_psnr": 53.27,
+       "depth_absrel": 0.0304,
+       "edge_band_absrel": 0.0741,
+       "floor_rms_cm": 3.86,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 39.09,
+         "coverage": 0.9935,
+         "depth_absrel": 0.0288
+        },
+        "dolly_0.3m": {
+         "psnr": 40.82,
+         "coverage": 0.9968,
+         "depth_absrel": 0.0325
+        },
+        "turn_12deg": {
+         "psnr": 41.73,
+         "coverage": 0.9882,
+         "depth_absrel": 0.0267
+        },
+        "rise_0.15m": {
+         "psnr": 38.67,
+         "coverage": 0.989,
+         "depth_absrel": 0.0312
+        }
+       },
+       "held_out_psnr": 40.0775,
+       "held_out_coverage": 0.9919,
+       "held_out_depth_absrel": 0.0298,
+       "seconds": 5.8,
+       "report": {
+        "agent": "image_correction",
+        "version": 3,
+        "probe_scale_m": 1.3164,
+        "findings": {
+         "source_psnr": 45.42,
+         "source_score": 100.0,
+         "probe_coverage": 0.86191,
+         "stretched_share": 0.0,
+         "plane_noise_rel": 0.00623
+        },
+        "plan": [
+         "snap",
+         "flatten",
+         "snap+flatten"
+        ],
+        "candidates": {
+         "snap": {
+          "signals": {
+           "source_psnr": 52.25,
+           "coverage": 0.8626
+          },
+          "checks": {
+           "source_gain_db": 6.83,
+           "probe_coverage_drop": -0.00069,
+           "plane_noise_rel": 0.00625
+          },
+          "accepted": true,
+          "info": {
+           "snap": {
+            "band_px": 3085,
+            "changed_px": 1343,
+            "share_changed": 0.01749
+           }
+          }
+         },
+         "flatten": {
+          "signals": {
+           "source_psnr": 43.58,
+           "coverage": 0.86233
+          },
+          "checks": {
+           "source_gain_db": -1.84,
+           "probe_coverage_drop": -0.00042,
+           "plane_noise_rel": 0.00275
+          },
+          "accepted": false,
+          "info": {
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               -0.9084,
+               -0.074,
+               0.4115
+              ],
+              "share": 0.3068
+             },
+             {
+              "normal": [
+               -0.0061,
+               0.9946,
+               0.1034
+              ],
+              "share": 0.2951
+             },
+             {
+              "normal": [
+               0.4992,
+               -0.1317,
+               0.8564
+              ],
+              "share": 0.2752
+             },
+             {
+              "normal": [
+               0.4655,
+               -0.0557,
+               0.8833
+              ],
+              "share": 0.0491
+             }
+            ],
+            "changed_share": 0.9797
+           }
+          }
+         },
+         "snap+flatten": {
+          "signals": {
+           "source_psnr": 53.27,
+           "coverage": 0.8626
+          },
+          "checks": {
+           "source_gain_db": 7.85,
+           "probe_coverage_drop": -0.00069,
+           "plane_noise_rel": 0.00285
+          },
+          "accepted": true,
+          "info": {
+           "snap": {
+            "band_px": 3085,
+            "changed_px": 1343,
+            "share_changed": 0.01749
+           },
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               -0.9084,
+               -0.0739,
+               0.4116
+              ],
+              "share": 0.3065
+             },
+             {
+              "normal": [
+               -0.005,
+               0.9948,
+               0.1021
+              ],
+              "share": 0.2896
+             },
+             {
+              "normal": [
+               0.4997,
+               -0.1323,
+               0.856
+              ],
+              "share": 0.2764
+             },
+             {
+              "normal": [
+               0.4974,
+               -0.0958,
+               0.8622
+              ],
+              "share": 0.0516
+             }
+            ],
+            "changed_share": 0.9801
+           }
+          }
+         }
+        },
+        "chosen": "snap+flatten",
+        "reason": "snap+flatten redrew the photo best (+7.85 dB) and opened no holes at the probe cameras",
+        "seconds": 5.19
+       }
+      }
+     },
+     "agent_chose": "snap+flatten",
+     "oracle_pick": "snap",
+     "picture": "/home/user/work/pics_dav2/dav2_seed1703.png",
+     "picture_view": "turn_12deg"
+    },
+    {
+     "seed": 1704,
+     "eye": [
+      -1.486,
+      -0.04,
+      -1.201
+     ],
+     "target": [
+      1.669,
+      0.766,
+      2.131
+     ],
+     "variants": {
+      "none": {
+       "source_psnr": 41.09,
+       "depth_absrel": 0.0341,
+       "edge_band_absrel": 0.0804,
+       "floor_rms_cm": 7.37,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 30.71,
+         "coverage": 0.9916,
+         "depth_absrel": 0.034
+        },
+        "dolly_0.3m": {
+         "psnr": 35.97,
+         "coverage": 0.9944,
+         "depth_absrel": 0.0367
+        },
+        "turn_12deg": {
+         "psnr": 39.51,
+         "coverage": 0.9881,
+         "depth_absrel": 0.0366
+        },
+        "rise_0.15m": {
+         "psnr": 35.94,
+         "coverage": 0.9918,
+         "depth_absrel": 0.0328
+        }
+       },
+       "held_out_psnr": 35.5325,
+       "held_out_coverage": 0.9915,
+       "held_out_depth_absrel": 0.035,
+       "seconds": 1.6
+      },
+      "snap": {
+       "source_psnr": 42.41,
+       "depth_absrel": 0.0348,
+       "edge_band_absrel": 0.0893,
+       "floor_rms_cm": 7.39,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 30.42,
+         "coverage": 0.9918,
+         "depth_absrel": 0.0351
+        },
+        "dolly_0.3m": {
+         "psnr": 36.13,
+         "coverage": 0.9939,
+         "depth_absrel": 0.0383
+        },
+        "turn_12deg": {
+         "psnr": 40.22,
+         "coverage": 0.9864,
+         "depth_absrel": 0.0371
+        },
+        "rise_0.15m": {
+         "psnr": 36.19,
+         "coverage": 0.9917,
+         "depth_absrel": 0.0344
+        }
+       },
+       "held_out_psnr": 35.74,
+       "held_out_coverage": 0.9909,
+       "held_out_depth_absrel": 0.0362,
+       "seconds": 1.15
+      },
+      "flatten": {
+       "source_psnr": 40.45,
+       "depth_absrel": 0.0339,
+       "edge_band_absrel": 0.0758,
+       "floor_rms_cm": 7.34,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 33.46,
+         "coverage": 0.9886,
+         "depth_absrel": 0.033
+        },
+        "dolly_0.3m": {
+         "psnr": 37.63,
+         "coverage": 0.9882,
+         "depth_absrel": 0.0352
+        },
+        "turn_12deg": {
+         "psnr": 38.29,
+         "coverage": 0.9841,
+         "depth_absrel": 0.0356
+        },
+        "rise_0.15m": {
+         "psnr": 37.27,
+         "coverage": 0.9877,
+         "depth_absrel": 0.0321
+        }
+       },
+       "held_out_psnr": 36.6625,
+       "held_out_coverage": 0.9871,
+       "held_out_depth_absrel": 0.034,
+       "seconds": 1.59
+      },
+      "snap+flatten": {
+       "source_psnr": 42.6,
+       "depth_absrel": 0.0352,
+       "edge_band_absrel": 0.0905,
+       "floor_rms_cm": 7.45,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 30.1,
+         "coverage": 0.9917,
+         "depth_absrel": 0.036
+        },
+        "dolly_0.3m": {
+         "psnr": 36.33,
+         "coverage": 0.9939,
+         "depth_absrel": 0.039
+        },
+        "turn_12deg": {
+         "psnr": 40.46,
+         "coverage": 0.9856,
+         "depth_absrel": 0.0374
+        },
+        "rise_0.15m": {
+         "psnr": 36.05,
+         "coverage": 0.9914,
+         "depth_absrel": 0.035
+        }
+       },
+       "held_out_psnr": 35.735,
+       "held_out_coverage": 0.9907,
+       "held_out_depth_absrel": 0.0369,
+       "seconds": 1.46
+      },
+      "agent": {
+       "source_psnr": 41.09,
+       "depth_absrel": 0.0341,
+       "edge_band_absrel": 0.0804,
+       "floor_rms_cm": 7.37,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 30.71,
+         "coverage": 0.9916,
+         "depth_absrel": 0.034
+        },
+        "dolly_0.3m": {
+         "psnr": 35.97,
+         "coverage": 0.9944,
+         "depth_absrel": 0.0367
+        },
+        "turn_12deg": {
+         "psnr": 39.51,
+         "coverage": 0.9881,
+         "depth_absrel": 0.0366
+        },
+        "rise_0.15m": {
+         "psnr": 35.94,
+         "coverage": 0.9918,
+         "depth_absrel": 0.0328
+        }
+       },
+       "held_out_psnr": 35.5325,
+       "held_out_coverage": 0.9915,
+       "held_out_depth_absrel": 0.035,
+       "seconds": 2.01,
+       "report": {
+        "agent": "image_correction",
+        "version": 3,
+        "probe_scale_m": 1.4269,
+        "findings": {
+         "source_psnr": 41.09,
+         "source_score": 100.0,
+         "probe_coverage": 0.86683,
+         "stretched_share": 0.0,
+         "plane_noise_rel": 0.00568
+        },
+        "plan": [],
+        "candidates": {},
+        "chosen": "none",
+        "reason": "flat surfaces already fit planes within 0.0057 of depth (below 0.006); left the depth alone",
+        "seconds": 1.37
+       }
+      }
+     },
+     "agent_chose": "none",
+     "oracle_pick": "flatten"
+    },
+    {
+     "seed": 1705,
+     "eye": [
+      -0.01,
+      -0.227,
+      -2.565
+     ],
+     "target": [
+      -1.23,
+      0.823,
+      1.441
+     ],
+     "variants": {
+      "none": {
+       "source_psnr": 43.24,
+       "depth_absrel": 0.0455,
+       "edge_band_absrel": 0.0576,
+       "floor_rms_cm": 7.87,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 37.62,
+         "coverage": 0.9953,
+         "depth_absrel": 0.0431
+        },
+        "dolly_0.3m": {
+         "psnr": 37.9,
+         "coverage": 0.9968,
+         "depth_absrel": 0.0465
+        },
+        "turn_12deg": {
+         "psnr": 37.39,
+         "coverage": 0.99,
+         "depth_absrel": 0.0383
+        },
+        "rise_0.15m": {
+         "psnr": 36.37,
+         "coverage": 0.9929,
+         "depth_absrel": 0.0448
+        }
+       },
+       "held_out_psnr": 37.32,
+       "held_out_coverage": 0.9938,
+       "held_out_depth_absrel": 0.0432,
+       "seconds": 1.55
+      },
+      "snap": {
+       "source_psnr": 45.68,
+       "depth_absrel": 0.0461,
+       "edge_band_absrel": 0.0673,
+       "floor_rms_cm": 7.87,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 37.38,
+         "coverage": 0.9926,
+         "depth_absrel": 0.0438
+        },
+        "dolly_0.3m": {
+         "psnr": 39.38,
+         "coverage": 0.9922,
+         "depth_absrel": 0.0469
+        },
+        "turn_12deg": {
+         "psnr": 39.71,
+         "coverage": 0.9839,
+         "depth_absrel": 0.0384
+        },
+        "rise_0.15m": {
+         "psnr": 37.54,
+         "coverage": 0.9897,
+         "depth_absrel": 0.0454
+        }
+       },
+       "held_out_psnr": 38.5025,
+       "held_out_coverage": 0.9896,
+       "held_out_depth_absrel": 0.0436,
+       "seconds": 1.06
+      },
+      "flatten": {
+       "source_psnr": 43.86,
+       "depth_absrel": 0.0454,
+       "edge_band_absrel": 0.0592,
+       "floor_rms_cm": 7.77,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 37.38,
+         "coverage": 0.9941,
+         "depth_absrel": 0.043
+        },
+        "dolly_0.3m": {
+         "psnr": 37.94,
+         "coverage": 0.9958,
+         "depth_absrel": 0.0462
+        },
+        "turn_12deg": {
+         "psnr": 37.78,
+         "coverage": 0.9884,
+         "depth_absrel": 0.0378
+        },
+        "rise_0.15m": {
+         "psnr": 36.39,
+         "coverage": 0.9925,
+         "depth_absrel": 0.0447
+        }
+       },
+       "held_out_psnr": 37.3725,
+       "held_out_coverage": 0.9927,
+       "held_out_depth_absrel": 0.0429,
+       "seconds": 1.54
+      },
+      "snap+flatten": {
+       "source_psnr": 46.63,
+       "depth_absrel": 0.0457,
+       "edge_band_absrel": 0.0675,
+       "floor_rms_cm": 7.75,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 37.94,
+         "coverage": 0.9909,
+         "depth_absrel": 0.0433
+        },
+        "dolly_0.3m": {
+         "psnr": 39.05,
+         "coverage": 0.9919,
+         "depth_absrel": 0.0466
+        },
+        "turn_12deg": {
+         "psnr": 39.32,
+         "coverage": 0.9829,
+         "depth_absrel": 0.0377
+        },
+        "rise_0.15m": {
+         "psnr": 37.32,
+         "coverage": 0.9891,
+         "depth_absrel": 0.0451
+        }
+       },
+       "held_out_psnr": 38.4075,
+       "held_out_coverage": 0.9887,
+       "held_out_depth_absrel": 0.0432,
+       "seconds": 1.26
+      },
+      "agent": {
+       "source_psnr": 46.63,
+       "depth_absrel": 0.0457,
+       "edge_band_absrel": 0.0675,
+       "floor_rms_cm": 7.75,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 37.94,
+         "coverage": 0.9909,
+         "depth_absrel": 0.0433
+        },
+        "dolly_0.3m": {
+         "psnr": 39.05,
+         "coverage": 0.9919,
+         "depth_absrel": 0.0466
+        },
+        "turn_12deg": {
+         "psnr": 39.32,
+         "coverage": 0.9829,
+         "depth_absrel": 0.0377
+        },
+        "rise_0.15m": {
+         "psnr": 37.32,
+         "coverage": 0.9891,
+         "depth_absrel": 0.0451
+        }
+       },
+       "held_out_psnr": 38.4075,
+       "held_out_coverage": 0.9887,
+       "held_out_depth_absrel": 0.0432,
+       "seconds": 6.47,
+       "report": {
+        "agent": "image_correction",
+        "version": 3,
+        "probe_scale_m": 1.4528,
+        "findings": {
+         "source_psnr": 43.24,
+         "source_score": 100.0,
+         "probe_coverage": 0.86608,
+         "stretched_share": 0.0,
+         "plane_noise_rel": 0.00617
+        },
+        "plan": [
+         "snap",
+         "flatten",
+         "snap+flatten"
+        ],
+        "candidates": {
+         "snap": {
+          "signals": {
+           "source_psnr": 45.68,
+           "coverage": 0.86315
+          },
+          "checks": {
+           "source_gain_db": 2.44,
+           "probe_coverage_drop": 0.00293,
+           "plane_noise_rel": 0.00649
+          },
+          "accepted": true,
+          "info": {
+           "snap": {
+            "band_px": 5444,
+            "changed_px": 1194,
+            "share_changed": 0.01555
+           }
+          }
+         },
+         "flatten": {
+          "signals": {
+           "source_psnr": 43.86,
+           "coverage": 0.86547
+          },
+          "checks": {
+           "source_gain_db": 0.62,
+           "probe_coverage_drop": 0.00061,
+           "plane_noise_rel": 0.00307
+          },
+          "accepted": true,
+          "info": {
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               0.2413,
+               -0.2319,
+               0.9423
+              ],
+              "share": 0.3144
+             },
+             {
+              "normal": [
+               -0.0332,
+               0.9671,
+               0.2521
+              ],
+              "share": 0.2841
+             },
+             {
+              "normal": [
+               -0.9722,
+               -0.0949,
+               0.214
+              ],
+              "share": 0.2367
+             },
+             {
+              "normal": [
+               0.1705,
+               -0.1816,
+               0.9685
+              ],
+              "share": 0.0421
+             }
+            ],
+            "changed_share": 0.9262
+           }
+          }
+         },
+         "snap+flatten": {
+          "signals": {
+           "source_psnr": 46.63,
+           "coverage": 0.8628
+          },
+          "checks": {
+           "source_gain_db": 3.39,
+           "probe_coverage_drop": 0.00328,
+           "plane_noise_rel": 0.00456
+          },
+          "accepted": true,
+          "info": {
+           "snap": {
+            "band_px": 5444,
+            "changed_px": 1194,
+            "share_changed": 0.01555
+           },
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               0.2412,
+               -0.2316,
+               0.9424
+              ],
+              "share": 0.3157
+             },
+             {
+              "normal": [
+               -0.0376,
+               0.9655,
+               0.2577
+              ],
+              "share": 0.2675
+             },
+             {
+              "normal": [
+               -0.9726,
+               -0.0957,
+               0.212
+              ],
+              "share": 0.2345
+             },
+             {
+              "normal": [
+               0.0396,
+               0.9724,
+               0.2301
+              ],
+              "share": 0.0571
+             },
+             {
+              "normal": [
+               0.1255,
+               -0.0075,
+               0.9921
+              ],
+              "share": 0.0461
+             }
+            ],
+            "changed_share": 0.9613
+           }
+          }
+         }
+        },
+        "chosen": "snap+flatten",
+        "reason": "snap+flatten redrew the photo best (+3.39 dB) and opened no holes at the probe cameras",
+        "seconds": 5.68
+       }
+      }
+     },
+     "agent_chose": "snap+flatten",
+     "oracle_pick": "snap",
+     "picture": "/home/user/work/pics_dav2/dav2_seed1705.png",
+     "picture_view": "turn_12deg"
+    },
+    {
+     "seed": 1706,
+     "eye": [
+      -0.417,
+      -0.397,
+      -0.11
+     ],
+     "target": [
+      -1.382,
+      0.441,
+      2.937
+     ],
+     "variants": {
+      "none": {
+       "source_psnr": 38.66,
+       "depth_absrel": 0.0484,
+       "edge_band_absrel": 0.0683,
+       "floor_rms_cm": 26.68,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 33.52,
+         "coverage": 0.9928,
+         "depth_absrel": 0.0476
+        },
+        "dolly_0.3m": {
+         "psnr": 35.82,
+         "coverage": 0.9966,
+         "depth_absrel": 0.0487
+        },
+        "turn_12deg": {
+         "psnr": 37.07,
+         "coverage": 0.9897,
+         "depth_absrel": 0.0475
+        },
+        "rise_0.15m": {
+         "psnr": 37.1,
+         "coverage": 0.989,
+         "depth_absrel": 0.0453
+        }
+       },
+       "held_out_psnr": 35.8775,
+       "held_out_coverage": 0.992,
+       "held_out_depth_absrel": 0.0473,
+       "seconds": 1.54
+      },
+      "snap": {
+       "source_psnr": 43.97,
+       "depth_absrel": 0.0486,
+       "edge_band_absrel": 0.0715,
+       "floor_rms_cm": 26.71,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 34.33,
+         "coverage": 0.989,
+         "depth_absrel": 0.0477
+        },
+        "dolly_0.3m": {
+         "psnr": 36.25,
+         "coverage": 0.9958,
+         "depth_absrel": 0.0495
+        },
+        "turn_12deg": {
+         "psnr": 40.29,
+         "coverage": 0.9879,
+         "depth_absrel": 0.0473
+        },
+        "rise_0.15m": {
+         "psnr": 36.87,
+         "coverage": 0.9894,
+         "depth_absrel": 0.0463
+        }
+       },
+       "held_out_psnr": 36.935,
+       "held_out_coverage": 0.9905,
+       "held_out_depth_absrel": 0.0477,
+       "seconds": 0.95
+      },
+      "flatten": {
+       "source_psnr": 43.17,
+       "depth_absrel": 0.0479,
+       "edge_band_absrel": 0.0667,
+       "floor_rms_cm": 26.71,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 34.74,
+         "coverage": 0.992,
+         "depth_absrel": 0.047
+        },
+        "dolly_0.3m": {
+         "psnr": 36.65,
+         "coverage": 0.9969,
+         "depth_absrel": 0.0477
+        },
+        "turn_12deg": {
+         "psnr": 40.5,
+         "coverage": 0.9899,
+         "depth_absrel": 0.0468
+        },
+        "rise_0.15m": {
+         "psnr": 37.75,
+         "coverage": 0.9889,
+         "depth_absrel": 0.0446
+        }
+       },
+       "held_out_psnr": 37.41,
+       "held_out_coverage": 0.9919,
+       "held_out_depth_absrel": 0.0465,
+       "seconds": 1.46
+      },
+      "snap+flatten": {
+       "source_psnr": 44.77,
+       "depth_absrel": 0.0481,
+       "edge_band_absrel": 0.0724,
+       "floor_rms_cm": 26.76,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 34.72,
+         "coverage": 0.9889,
+         "depth_absrel": 0.0475
+        },
+        "dolly_0.3m": {
+         "psnr": 36.67,
+         "coverage": 0.9957,
+         "depth_absrel": 0.0483
+        },
+        "turn_12deg": {
+         "psnr": 41.2,
+         "coverage": 0.9879,
+         "depth_absrel": 0.0467
+        },
+        "rise_0.15m": {
+         "psnr": 37.51,
+         "coverage": 0.9889,
+         "depth_absrel": 0.0454
+        }
+       },
+       "held_out_psnr": 37.525,
+       "held_out_coverage": 0.9904,
+       "held_out_depth_absrel": 0.047,
+       "seconds": 1.28
+      },
+      "agent": {
+       "source_psnr": 44.77,
+       "depth_absrel": 0.0481,
+       "edge_band_absrel": 0.0724,
+       "floor_rms_cm": 26.76,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 34.72,
+         "coverage": 0.9889,
+         "depth_absrel": 0.0475
+        },
+        "dolly_0.3m": {
+         "psnr": 36.67,
+         "coverage": 0.9957,
+         "depth_absrel": 0.0483
+        },
+        "turn_12deg": {
+         "psnr": 41.2,
+         "coverage": 0.9879,
+         "depth_absrel": 0.0467
+        },
+        "rise_0.15m": {
+         "psnr": 37.51,
+         "coverage": 0.9889,
+         "depth_absrel": 0.0454
+        }
+       },
+       "held_out_psnr": 37.525,
+       "held_out_coverage": 0.9904,
+       "held_out_depth_absrel": 0.047,
+       "seconds": 6.46,
+       "report": {
+        "agent": "image_correction",
+        "version": 3,
+        "probe_scale_m": 1.1011,
+        "findings": {
+         "source_psnr": 38.66,
+         "source_score": 100.0,
+         "probe_coverage": 0.87631,
+         "stretched_share": 0.0,
+         "plane_noise_rel": 0.006
+        },
+        "plan": [
+         "snap",
+         "flatten",
+         "snap+flatten"
+        ],
+        "candidates": {
+         "snap": {
+          "signals": {
+           "source_psnr": 43.97,
+           "coverage": 0.87655
+          },
+          "checks": {
+           "source_gain_db": 5.31,
+           "probe_coverage_drop": -0.00024,
+           "plane_noise_rel": 0.00612
+          },
+          "accepted": true,
+          "info": {
+           "snap": {
+            "band_px": 5440,
+            "changed_px": 2158,
+            "share_changed": 0.0281
+           }
+          }
+         },
+         "flatten": {
+          "signals": {
+           "source_psnr": 43.17,
+           "coverage": 0.87711
+          },
+          "checks": {
+           "source_gain_db": 4.51,
+           "probe_coverage_drop": -0.0008,
+           "plane_noise_rel": 0.00282
+          },
+          "accepted": true,
+          "info": {
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               0.2799,
+               -0.3684,
+               0.8865
+              ],
+              "share": 0.5287
+             },
+             {
+              "normal": [
+               -0.9177,
+               -0.2506,
+               0.3081
+              ],
+              "share": 0.1685
+             },
+             {
+              "normal": [
+               0.3105,
+               -0.1219,
+               0.9427
+              ],
+              "share": 0.0891
+             },
+             {
+              "normal": [
+               -0.01,
+               0.9775,
+               0.2107
+              ],
+              "share": 0.0828
+             },
+             {
+              "normal": [
+               0.0819,
+               0.9464,
+               0.3125
+              ],
+              "share": 0.0689
+             }
+            ],
+            "changed_share": 0.9797
+           }
+          }
+         },
+         "snap+flatten": {
+          "signals": {
+           "source_psnr": 44.77,
+           "coverage": 0.87641
+          },
+          "checks": {
+           "source_gain_db": 6.11,
+           "probe_coverage_drop": -0.0001,
+           "plane_noise_rel": 0.00287
+          },
+          "accepted": true,
+          "info": {
+           "snap": {
+            "band_px": 5440,
+            "changed_px": 2158,
+            "share_changed": 0.0281
+           },
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               0.2798,
+               -0.3686,
+               0.8865
+              ],
+              "share": 0.5287
+             },
+             {
+              "normal": [
+               -0.9181,
+               -0.2493,
+               0.3082
+              ],
+              "share": 0.1666
+             },
+             {
+              "normal": [
+               0.3002,
+               -0.0938,
+               0.9493
+              ],
+              "share": 0.094
+             },
+             {
+              "normal": [
+               -0.0086,
+               0.9769,
+               0.2135
+              ],
+              "share": 0.0749
+             },
+             {
+              "normal": [
+               0.084,
+               0.945,
+               0.3162
+              ],
+              "share": 0.0685
+             }
+            ],
+            "changed_share": 0.9798
+           }
+          }
+         }
+        },
+        "chosen": "snap+flatten",
+        "reason": "snap+flatten redrew the photo best (+6.11 dB) and opened no holes at the probe cameras",
+        "seconds": 5.77
+       }
+      }
+     },
+     "agent_chose": "snap+flatten",
+     "oracle_pick": "snap+flatten",
+     "picture": "/home/user/work/pics_dav2/dav2_seed1706.png",
+     "picture_view": "turn_12deg"
+    },
+    {
+     "seed": 1707,
+     "eye": [
+      0.031,
+      0.193,
+      -0.681
+     ],
+     "target": [
+      0.967,
+      0.282,
+      2.191
+     ],
+     "variants": {
+      "none": {
+       "source_psnr": 41.26,
+       "depth_absrel": 0.0383,
+       "edge_band_absrel": 0.0696,
+       "floor_rms_cm": 10.27,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 32.55,
+         "coverage": 0.9866,
+         "depth_absrel": 0.0392
+        },
+        "dolly_0.3m": {
+         "psnr": 36.27,
+         "coverage": 0.9932,
+         "depth_absrel": 0.0401
+        },
+        "turn_12deg": {
+         "psnr": 40.14,
+         "coverage": 0.9818,
+         "depth_absrel": 0.036
+        },
+        "rise_0.15m": {
+         "psnr": 36.0,
+         "coverage": 0.9895,
+         "depth_absrel": 0.0362
+        }
+       },
+       "held_out_psnr": 36.24,
+       "held_out_coverage": 0.9878,
+       "held_out_depth_absrel": 0.0379,
+       "seconds": 1.76
+      },
+      "snap": {
+       "source_psnr": 42.55,
+       "depth_absrel": 0.0389,
+       "edge_band_absrel": 0.0774,
+       "floor_rms_cm": 10.1,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 32.11,
+         "coverage": 0.9866,
+         "depth_absrel": 0.0405
+        },
+        "dolly_0.3m": {
+         "psnr": 35.9,
+         "coverage": 0.9927,
+         "depth_absrel": 0.0421
+        },
+        "turn_12deg": {
+         "psnr": 40.22,
+         "coverage": 0.9821,
+         "depth_absrel": 0.0374
+        },
+        "rise_0.15m": {
+         "psnr": 36.19,
+         "coverage": 0.99,
+         "depth_absrel": 0.0387
+        }
+       },
+       "held_out_psnr": 36.105,
+       "held_out_coverage": 0.9879,
+       "held_out_depth_absrel": 0.0397,
+       "seconds": 1.17
+      },
+      "flatten": {
+       "source_psnr": 40.59,
+       "depth_absrel": 0.0387,
+       "edge_band_absrel": 0.0714,
+       "floor_rms_cm": 10.32,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 32.48,
+         "coverage": 0.988,
+         "depth_absrel": 0.0402
+        },
+        "dolly_0.3m": {
+         "psnr": 35.88,
+         "coverage": 0.9935,
+         "depth_absrel": 0.0407
+        },
+        "turn_12deg": {
+         "psnr": 39.4,
+         "coverage": 0.9822,
+         "depth_absrel": 0.0372
+        },
+        "rise_0.15m": {
+         "psnr": 35.7,
+         "coverage": 0.9897,
+         "depth_absrel": 0.0367
+        }
+       },
+       "held_out_psnr": 35.865,
+       "held_out_coverage": 0.9884,
+       "held_out_depth_absrel": 0.0387,
+       "seconds": 1.41
+      },
+      "snap+flatten": {
+       "source_psnr": 43.2,
+       "depth_absrel": 0.0396,
+       "edge_band_absrel": 0.0808,
+       "floor_rms_cm": 10.17,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 31.97,
+         "coverage": 0.9873,
+         "depth_absrel": 0.0414
+        },
+        "dolly_0.3m": {
+         "psnr": 35.89,
+         "coverage": 0.994,
+         "depth_absrel": 0.0427
+        },
+        "turn_12deg": {
+         "psnr": 40.52,
+         "coverage": 0.9828,
+         "depth_absrel": 0.038
+        },
+        "rise_0.15m": {
+         "psnr": 35.99,
+         "coverage": 0.9907,
+         "depth_absrel": 0.039
+        }
+       },
+       "held_out_psnr": 36.0925,
+       "held_out_coverage": 0.9887,
+       "held_out_depth_absrel": 0.0403,
+       "seconds": 1.42
+      },
+      "agent": {
+       "source_psnr": 43.2,
+       "depth_absrel": 0.0396,
+       "edge_band_absrel": 0.0808,
+       "floor_rms_cm": 10.17,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 31.97,
+         "coverage": 0.9873,
+         "depth_absrel": 0.0414
+        },
+        "dolly_0.3m": {
+         "psnr": 35.89,
+         "coverage": 0.994,
+         "depth_absrel": 0.0427
+        },
+        "turn_12deg": {
+         "psnr": 40.52,
+         "coverage": 0.9828,
+         "depth_absrel": 0.038
+        },
+        "rise_0.15m": {
+         "psnr": 35.99,
+         "coverage": 0.9907,
+         "depth_absrel": 0.039
+        }
+       },
+       "held_out_psnr": 36.0925,
+       "held_out_coverage": 0.9887,
+       "held_out_depth_absrel": 0.0403,
+       "seconds": 6.52,
+       "report": {
+        "agent": "image_correction",
+        "version": 3,
+        "probe_scale_m": 1.2875,
+        "findings": {
+         "source_psnr": 41.26,
+         "source_score": 100.0,
+         "probe_coverage": 0.86545,
+         "stretched_share": 0.0,
+         "plane_noise_rel": 0.00679
+        },
+        "plan": [
+         "snap",
+         "flatten",
+         "snap+flatten"
+        ],
+        "candidates": {
+         "snap": {
+          "signals": {
+           "source_psnr": 42.55,
+           "coverage": 0.86583
+          },
+          "checks": {
+           "source_gain_db": 1.29,
+           "probe_coverage_drop": -0.00038,
+           "plane_noise_rel": 0.00678
+          },
+          "accepted": true,
+          "info": {
+           "snap": {
+            "band_px": 7373,
+            "changed_px": 2809,
+            "share_changed": 0.03658
+           }
+          }
+         },
+         "flatten": {
+          "signals": {
+           "source_psnr": 40.59,
+           "coverage": 0.8647
+          },
+          "checks": {
+           "source_gain_db": -0.67,
+           "probe_coverage_drop": 0.00075,
+           "plane_noise_rel": 0.00453
+          },
+          "accepted": false,
+          "info": {
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               -0.2796,
+               0.0135,
+               0.96
+              ],
+              "share": 0.4808
+             },
+             {
+              "normal": [
+               0.9405,
+               0.0548,
+               0.3355
+              ],
+              "share": 0.1375
+             },
+             {
+              "normal": [
+               -0.0272,
+               0.9977,
+               0.0619
+              ],
+              "share": 0.0682
+             },
+             {
+              "normal": [
+               0.0636,
+               -0.052,
+               0.9966
+              ],
+              "share": 0.0633
+             },
+             {
+              "normal": [
+               -0.0015,
+               0.9999,
+               -0.0166
+              ],
+              "share": 0.0511
+             },
+             {
+              "normal": [
+               0.9386,
+               0.0656,
+               0.3387
+              ],
+              "share": 0.0424
+             }
+            ],
+            "changed_share": 0.915
+           }
+          }
+         },
+         "snap+flatten": {
+          "signals": {
+           "source_psnr": 43.2,
+           "coverage": 0.86662
+          },
+          "checks": {
+           "source_gain_db": 1.94,
+           "probe_coverage_drop": -0.00117,
+           "plane_noise_rel": 0.00555
+          },
+          "accepted": true,
+          "info": {
+           "snap": {
+            "band_px": 7373,
+            "changed_px": 2809,
+            "share_changed": 0.03658
+           },
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               -0.2794,
+               0.0137,
+               0.9601
+              ],
+              "share": 0.4821
+             },
+             {
+              "normal": [
+               0.9337,
+               0.0411,
+               0.3558
+              ],
+              "share": 0.1405
+             },
+             {
+              "normal": [
+               -0.0257,
+               0.9979,
+               0.0596
+              ],
+              "share": 0.0658
+             },
+             {
+              "normal": [
+               0.0854,
+               -0.0572,
+               0.9947
+              ],
+              "share": 0.0582
+             },
+             {
+              "normal": [
+               -0.0066,
+               0.9999,
+               -0.014
+              ],
+              "share": 0.0466
+             },
+             {
+              "normal": [
+               0.967,
+               0.0535,
+               0.2491
+              ],
+              "share": 0.0409
+             }
+            ],
+            "changed_share": 0.9169
+           }
+          }
+         }
+        },
+        "chosen": "snap+flatten",
+        "reason": "snap+flatten redrew the photo best (+1.94 dB) and opened no holes at the probe cameras",
+        "seconds": 5.87
+       }
+      }
+     },
+     "agent_chose": "snap+flatten",
+     "oracle_pick": "none",
+     "picture": "/home/user/work/pics_dav2/dav2_seed1707.png",
+     "picture_view": "strafe_0.25m"
+    },
+    {
+     "seed": 1708,
+     "eye": [
+      0.025,
+      0.21,
+      -1.516
+     ],
+     "target": [
+      0.393,
+      0.253,
+      1.853
+     ],
+     "variants": {
+      "none": {
+       "source_psnr": 38.7,
+       "depth_absrel": 0.0467,
+       "edge_band_absrel": 0.0847,
+       "floor_rms_cm": 14.39,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 33.29,
+         "coverage": 0.9832,
+         "depth_absrel": 0.0478
+        },
+        "dolly_0.3m": {
+         "psnr": 35.56,
+         "coverage": 0.9884,
+         "depth_absrel": 0.0473
+        },
+        "turn_12deg": {
+         "psnr": 36.28,
+         "coverage": 0.9838,
+         "depth_absrel": 0.0478
+        },
+        "rise_0.15m": {
+         "psnr": 34.82,
+         "coverage": 0.9819,
+         "depth_absrel": 0.0448
+        }
+       },
+       "held_out_psnr": 34.9875,
+       "held_out_coverage": 0.9843,
+       "held_out_depth_absrel": 0.0469,
+       "seconds": 1.73
+      },
+      "snap": {
+       "source_psnr": 39.71,
+       "depth_absrel": 0.0484,
+       "edge_band_absrel": 0.0965,
+       "floor_rms_cm": 14.37,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 32.31,
+         "coverage": 0.9798,
+         "depth_absrel": 0.0503
+        },
+        "dolly_0.3m": {
+         "psnr": 34.26,
+         "coverage": 0.9816,
+         "depth_absrel": 0.0498
+        },
+        "turn_12deg": {
+         "psnr": 38.5,
+         "coverage": 0.9767,
+         "depth_absrel": 0.0496
+        },
+        "rise_0.15m": {
+         "psnr": 34.22,
+         "coverage": 0.9813,
+         "depth_absrel": 0.0475
+        }
+       },
+       "held_out_psnr": 34.8225,
+       "held_out_coverage": 0.9798,
+       "held_out_depth_absrel": 0.0493,
+       "seconds": 0.92
+      },
+      "flatten": {
+       "source_psnr": 36.92,
+       "depth_absrel": 0.0465,
+       "edge_band_absrel": 0.0865,
+       "floor_rms_cm": 14.29,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 32.79,
+         "coverage": 0.9829,
+         "depth_absrel": 0.0478
+        },
+        "dolly_0.3m": {
+         "psnr": 34.05,
+         "coverage": 0.9844,
+         "depth_absrel": 0.0469
+        },
+        "turn_12deg": {
+         "psnr": 34.39,
+         "coverage": 0.9811,
+         "depth_absrel": 0.0472
+        },
+        "rise_0.15m": {
+         "psnr": 34.1,
+         "coverage": 0.9814,
+         "depth_absrel": 0.0447
+        }
+       },
+       "held_out_psnr": 33.8325,
+       "held_out_coverage": 0.9825,
+       "held_out_depth_absrel": 0.0466,
+       "seconds": 1.57
+      },
+      "snap+flatten": {
+       "source_psnr": 38.92,
+       "depth_absrel": 0.0488,
+       "edge_band_absrel": 0.0998,
+       "floor_rms_cm": 14.45,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 31.99,
+         "coverage": 0.9804,
+         "depth_absrel": 0.0507
+        },
+        "dolly_0.3m": {
+         "psnr": 34.04,
+         "coverage": 0.9805,
+         "depth_absrel": 0.05
+        },
+        "turn_12deg": {
+         "psnr": 37.71,
+         "coverage": 0.9759,
+         "depth_absrel": 0.0496
+        },
+        "rise_0.15m": {
+         "psnr": 34.01,
+         "coverage": 0.9817,
+         "depth_absrel": 0.0478
+        }
+       },
+       "held_out_psnr": 34.4375,
+       "held_out_coverage": 0.9796,
+       "held_out_depth_absrel": 0.0495,
+       "seconds": 1.44
+      },
+      "agent": {
+       "source_psnr": 39.71,
+       "depth_absrel": 0.0484,
+       "edge_band_absrel": 0.0965,
+       "floor_rms_cm": 14.37,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 32.31,
+         "coverage": 0.9798,
+         "depth_absrel": 0.0503
+        },
+        "dolly_0.3m": {
+         "psnr": 34.26,
+         "coverage": 0.9816,
+         "depth_absrel": 0.0498
+        },
+        "turn_12deg": {
+         "psnr": 38.5,
+         "coverage": 0.9767,
+         "depth_absrel": 0.0496
+        },
+        "rise_0.15m": {
+         "psnr": 34.22,
+         "coverage": 0.9813,
+         "depth_absrel": 0.0475
+        }
+       },
+       "held_out_psnr": 34.8225,
+       "held_out_coverage": 0.9798,
+       "held_out_depth_absrel": 0.0493,
+       "seconds": 6.3,
+       "report": {
+        "agent": "image_correction",
+        "version": 3,
+        "probe_scale_m": 1.4505,
+        "findings": {
+         "source_psnr": 38.7,
+         "source_score": 100.0,
+         "probe_coverage": 0.86467,
+         "stretched_share": 0.0,
+         "plane_noise_rel": 0.00704
+        },
+        "plan": [
+         "snap",
+         "flatten",
+         "snap+flatten"
+        ],
+        "candidates": {
+         "snap": {
+          "signals": {
+           "source_psnr": 39.71,
+           "coverage": 0.86354
+          },
+          "checks": {
+           "source_gain_db": 1.01,
+           "probe_coverage_drop": 0.00113,
+           "plane_noise_rel": 0.00655
+          },
+          "accepted": true,
+          "info": {
+           "snap": {
+            "band_px": 12000,
+            "changed_px": 4392,
+            "share_changed": 0.05719
+           }
+          }
+         },
+         "flatten": {
+          "signals": {
+           "source_psnr": 36.92,
+           "coverage": 0.86268
+          },
+          "checks": {
+           "source_gain_db": -1.78,
+           "probe_coverage_drop": 0.00199,
+           "plane_noise_rel": 0.00422
+          },
+          "accepted": false,
+          "info": {
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               -0.0834,
+               -0.0402,
+               0.9957
+              ],
+              "share": 0.4195
+             },
+             {
+              "normal": [
+               -0.0142,
+               -0.9994,
+               0.0321
+              ],
+              "share": 0.1091
+             },
+             {
+              "normal": [
+               -0.2835,
+               0.0759,
+               0.956
+              ],
+              "share": 0.0877
+             },
+             {
+              "normal": [
+               0.9826,
+               0.1293,
+               0.1337
+              ],
+              "share": 0.0464
+             },
+             {
+              "normal": [
+               -0.087,
+               0.1225,
+               0.9887
+              ],
+              "share": 0.0584
+             },
+             {
+              "normal": [
+               -0.0053,
+               0.9983,
+               0.0574
+              ],
+              "share": 0.0598
+             }
+            ],
+            "changed_share": 0.8919
+           }
+          }
+         },
+         "snap+flatten": {
+          "signals": {
+           "source_psnr": 38.92,
+           "coverage": 0.86336
+          },
+          "checks": {
+           "source_gain_db": 0.22,
+           "probe_coverage_drop": 0.00131,
+           "plane_noise_rel": 0.00379
+          },
+          "accepted": false,
+          "info": {
+           "snap": {
+            "band_px": 12000,
+            "changed_px": 4392,
+            "share_changed": 0.05719
+           },
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               -0.086,
+               -0.0409,
+               0.9955
+              ],
+              "share": 0.4252
+             },
+             {
+              "normal": [
+               -0.0094,
+               -0.9994,
+               0.0332
+              ],
+              "share": 0.1055
+             },
+             {
+              "normal": [
+               -0.2689,
+               0.0423,
+               0.9622
+              ],
+              "share": 0.098
+             },
+             {
+              "normal": [
+               -0.0026,
+               0.9988,
+               0.049
+              ],
+              "share": 0.0612
+             },
+             {
+              "normal": [
+               0.9679,
+               0.0707,
+               0.2411
+              ],
+              "share": 0.0512
+             },
+             {
+              "normal": [
+               -0.0946,
+               0.0721,
+               0.9929
+              ],
+              "share": 0.0556
+             }
+            ],
+            "changed_share": 0.8994
+           }
+          }
+         }
+        },
+        "chosen": "snap",
+        "reason": "snap redrew the photo best (+1.01 dB) and opened no holes at the probe cameras",
+        "seconds": 5.64
+       }
+      }
+     },
+     "agent_chose": "snap",
+     "oracle_pick": "none",
+     "picture": "/home/user/work/pics_dav2/dav2_seed1708.png",
+     "picture_view": "turn_12deg"
+    },
+    {
+     "seed": 1709,
+     "eye": [
+      -0.566,
+      -0.295,
+      -0.151
+     ],
+     "target": [
+      -0.482,
+      1.081,
+      2.298
+     ],
+     "variants": {
+      "none": {
+       "source_psnr": 43.96,
+       "depth_absrel": 0.076,
+       "edge_band_absrel": 0.0993,
+       "floor_rms_cm": 9.17,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 32.09,
+         "coverage": 0.9895,
+         "depth_absrel": 0.0723
+        },
+        "dolly_0.3m": {
+         "psnr": 32.72,
+         "coverage": 0.9933,
+         "depth_absrel": 0.0905
+        },
+        "turn_12deg": {
+         "psnr": 38.79,
+         "coverage": 0.9866,
+         "depth_absrel": 0.0697
+        },
+        "rise_0.15m": {
+         "psnr": 30.6,
+         "coverage": 0.9925,
+         "depth_absrel": 0.0776
+        }
+       },
+       "held_out_psnr": 33.55,
+       "held_out_coverage": 0.9905,
+       "held_out_depth_absrel": 0.0775,
+       "seconds": 1.65
+      },
+      "snap": {
+       "source_psnr": 43.44,
+       "depth_absrel": 0.076,
+       "edge_band_absrel": 0.0991,
+       "floor_rms_cm": 9.18,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 32.27,
+         "coverage": 0.9888,
+         "depth_absrel": 0.0729
+        },
+        "dolly_0.3m": {
+         "psnr": 33.11,
+         "coverage": 0.9927,
+         "depth_absrel": 0.0911
+        },
+        "turn_12deg": {
+         "psnr": 39.66,
+         "coverage": 0.985,
+         "depth_absrel": 0.0699
+        },
+        "rise_0.15m": {
+         "psnr": 30.64,
+         "coverage": 0.9915,
+         "depth_absrel": 0.0778
+        }
+       },
+       "held_out_psnr": 33.92,
+       "held_out_coverage": 0.9895,
+       "held_out_depth_absrel": 0.0779,
+       "seconds": 1.05
+      },
+      "flatten": {
+       "source_psnr": 41.75,
+       "depth_absrel": 0.0756,
+       "edge_band_absrel": 0.0979,
+       "floor_rms_cm": 9.03,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 32.01,
+         "coverage": 0.9895,
+         "depth_absrel": 0.0722
+        },
+        "dolly_0.3m": {
+         "psnr": 32.83,
+         "coverage": 0.9921,
+         "depth_absrel": 0.0904
+        },
+        "turn_12deg": {
+         "psnr": 38.52,
+         "coverage": 0.9854,
+         "depth_absrel": 0.0699
+        },
+        "rise_0.15m": {
+         "psnr": 30.58,
+         "coverage": 0.9929,
+         "depth_absrel": 0.0774
+        }
+       },
+       "held_out_psnr": 33.485,
+       "held_out_coverage": 0.99,
+       "held_out_depth_absrel": 0.0775,
+       "seconds": 1.65
+      },
+      "snap+flatten": {
+       "source_psnr": 42.2,
+       "depth_absrel": 0.0761,
+       "edge_band_absrel": 0.0994,
+       "floor_rms_cm": 9.09,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 32.23,
+         "coverage": 0.9887,
+         "depth_absrel": 0.0729
+        },
+        "dolly_0.3m": {
+         "psnr": 33.08,
+         "coverage": 0.9917,
+         "depth_absrel": 0.0912
+        },
+        "turn_12deg": {
+         "psnr": 40.08,
+         "coverage": 0.9836,
+         "depth_absrel": 0.0701
+        },
+        "rise_0.15m": {
+         "psnr": 30.62,
+         "coverage": 0.9913,
+         "depth_absrel": 0.078
+        }
+       },
+       "held_out_psnr": 34.0025,
+       "held_out_coverage": 0.9888,
+       "held_out_depth_absrel": 0.0781,
+       "seconds": 1.52
+      },
+      "agent": {
+       "source_psnr": 43.96,
+       "depth_absrel": 0.076,
+       "edge_band_absrel": 0.0993,
+       "floor_rms_cm": 9.17,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 32.09,
+         "coverage": 0.9895,
+         "depth_absrel": 0.0723
+        },
+        "dolly_0.3m": {
+         "psnr": 32.72,
+         "coverage": 0.9933,
+         "depth_absrel": 0.0905
+        },
+        "turn_12deg": {
+         "psnr": 38.79,
+         "coverage": 0.9866,
+         "depth_absrel": 0.0697
+        },
+        "rise_0.15m": {
+         "psnr": 30.6,
+         "coverage": 0.9925,
+         "depth_absrel": 0.0776
+        }
+       },
+       "held_out_psnr": 33.55,
+       "held_out_coverage": 0.9905,
+       "held_out_depth_absrel": 0.0775,
+       "seconds": 6.74,
+       "report": {
+        "agent": "image_correction",
+        "version": 3,
+        "probe_scale_m": 0.9763,
+        "findings": {
+         "source_psnr": 43.96,
+         "source_score": 100.0,
+         "probe_coverage": 0.87162,
+         "stretched_share": 0.0,
+         "plane_noise_rel": 0.0063
+        },
+        "plan": [
+         "snap",
+         "flatten",
+         "snap+flatten"
+        ],
+        "candidates": {
+         "snap": {
+          "signals": {
+           "source_psnr": 43.44,
+           "coverage": 0.87193
+          },
+          "checks": {
+           "source_gain_db": -0.52,
+           "probe_coverage_drop": -0.00031,
+           "plane_noise_rel": 0.00665
+          },
+          "accepted": false,
+          "info": {
+           "snap": {
+            "band_px": 7582,
+            "changed_px": 2365,
+            "share_changed": 0.03079
+           }
+          }
+         },
+         "flatten": {
+          "signals": {
+           "source_psnr": 41.75,
+           "coverage": 0.87116
+          },
+          "checks": {
+           "source_gain_db": -2.21,
+           "probe_coverage_drop": 0.00046,
+           "plane_noise_rel": 0.00483
+          },
+          "accepted": false,
+          "info": {
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               -0.0048,
+               -0.2909,
+               0.9567
+              ],
+              "share": 0.3824
+             },
+             {
+              "normal": [
+               -0.0136,
+               0.833,
+               0.5532
+              ],
+              "share": 0.2657
+             },
+             {
+              "normal": [
+               -0.0503,
+               0.7476,
+               0.6623
+              ],
+              "share": 0.1431
+             },
+             {
+              "normal": [
+               0.0152,
+               0.8431,
+               0.5375
+              ],
+              "share": 0.0771
+             },
+             {
+              "normal": [
+               -0.0804,
+               0.519,
+               0.851
+              ],
+              "share": 0.0589
+             }
+            ],
+            "changed_share": 0.9593
+           }
+          }
+         },
+         "snap+flatten": {
+          "signals": {
+           "source_psnr": 42.2,
+           "coverage": 0.87118
+          },
+          "checks": {
+           "source_gain_db": -1.76,
+           "probe_coverage_drop": 0.00044,
+           "plane_noise_rel": 0.00521
+          },
+          "accepted": false,
+          "info": {
+           "snap": {
+            "band_px": 7582,
+            "changed_px": 2365,
+            "share_changed": 0.03079
+           },
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               -0.0048,
+               -0.2911,
+               0.9567
+              ],
+              "share": 0.3826
+             },
+             {
+              "normal": [
+               -0.0128,
+               0.8316,
+               0.5552
+              ],
+              "share": 0.2667
+             },
+             {
+              "normal": [
+               -0.0489,
+               0.7574,
+               0.6511
+              ],
+              "share": 0.1438
+             },
+             {
+              "normal": [
+               0.0191,
+               0.8408,
+               0.5411
+              ],
+              "share": 0.0743
+             },
+             {
+              "normal": [
+               -0.0667,
+               0.6223,
+               0.7799
+              ],
+              "share": 0.06
+             }
+            ],
+            "changed_share": 0.9583
+           }
+          }
+         }
+        },
+        "chosen": "none",
+        "reason": "no candidate redrew the photo at least 0.3 dB better without opening holes; kept the uncorrected depth",
+        "seconds": 5.94
+       }
+      }
+     },
+     "agent_chose": "none",
+     "oracle_pick": "snap+flatten"
+    },
+    {
+     "seed": 1710,
+     "eye": [
+      0.336,
+      0.047,
+      -0.571
+     ],
+     "target": [
+      -1.397,
+      0.596,
+      1.527
+     ],
+     "variants": {
+      "none": {
+       "source_psnr": 39.93,
+       "depth_absrel": 0.0388,
+       "edge_band_absrel": 0.0607,
+       "floor_rms_cm": 7.47,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 36.18,
+         "coverage": 0.995,
+         "depth_absrel": 0.0384
+        },
+        "dolly_0.3m": {
+         "psnr": 35.58,
+         "coverage": 0.9965,
+         "depth_absrel": 0.0423
+        },
+        "turn_12deg": {
+         "psnr": 35.97,
+         "coverage": 0.9888,
+         "depth_absrel": 0.0383
+        },
+        "rise_0.15m": {
+         "psnr": 35.35,
+         "coverage": 0.9924,
+         "depth_absrel": 0.0389
+        }
+       },
+       "held_out_psnr": 35.77,
+       "held_out_coverage": 0.9932,
+       "held_out_depth_absrel": 0.0395,
+       "seconds": 1.57
+      },
+      "snap": {
+       "source_psnr": 41.72,
+       "depth_absrel": 0.0397,
+       "edge_band_absrel": 0.0769,
+       "floor_rms_cm": 7.49,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 35.2,
+         "coverage": 0.9941,
+         "depth_absrel": 0.0396
+        },
+        "dolly_0.3m": {
+         "psnr": 38.09,
+         "coverage": 0.9943,
+         "depth_absrel": 0.0425
+        },
+        "turn_12deg": {
+         "psnr": 39.4,
+         "coverage": 0.9863,
+         "depth_absrel": 0.0385
+        },
+        "rise_0.15m": {
+         "psnr": 37.59,
+         "coverage": 0.9895,
+         "depth_absrel": 0.0397
+        }
+       },
+       "held_out_psnr": 37.57,
+       "held_out_coverage": 0.991,
+       "held_out_depth_absrel": 0.0401,
+       "seconds": 1.07
+      },
+      "flatten": {
+       "source_psnr": 40.16,
+       "depth_absrel": 0.0396,
+       "edge_band_absrel": 0.0647,
+       "floor_rms_cm": 7.57,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 35.46,
+         "coverage": 0.9947,
+         "depth_absrel": 0.0399
+        },
+        "dolly_0.3m": {
+         "psnr": 36.76,
+         "coverage": 0.9956,
+         "depth_absrel": 0.0436
+        },
+        "turn_12deg": {
+         "psnr": 37.78,
+         "coverage": 0.9887,
+         "depth_absrel": 0.0398
+        },
+        "rise_0.15m": {
+         "psnr": 36.3,
+         "coverage": 0.9919,
+         "depth_absrel": 0.04
+        }
+       },
+       "held_out_psnr": 36.575,
+       "held_out_coverage": 0.9927,
+       "held_out_depth_absrel": 0.0408,
+       "seconds": 1.38
+      },
+      "snap+flatten": {
+       "source_psnr": 41.21,
+       "depth_absrel": 0.04,
+       "edge_band_absrel": 0.0802,
+       "floor_rms_cm": 7.47,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 34.77,
+         "coverage": 0.9933,
+         "depth_absrel": 0.0405
+        },
+        "dolly_0.3m": {
+         "psnr": 37.23,
+         "coverage": 0.9939,
+         "depth_absrel": 0.0431
+        },
+        "turn_12deg": {
+         "psnr": 38.33,
+         "coverage": 0.9859,
+         "depth_absrel": 0.0392
+        },
+        "rise_0.15m": {
+         "psnr": 37.34,
+         "coverage": 0.9882,
+         "depth_absrel": 0.0399
+        }
+       },
+       "held_out_psnr": 36.9175,
+       "held_out_coverage": 0.9903,
+       "held_out_depth_absrel": 0.0407,
+       "seconds": 1.46
+      },
+      "agent": {
+       "source_psnr": 41.72,
+       "depth_absrel": 0.0397,
+       "edge_band_absrel": 0.0769,
+       "floor_rms_cm": 7.49,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 35.2,
+         "coverage": 0.9941,
+         "depth_absrel": 0.0396
+        },
+        "dolly_0.3m": {
+         "psnr": 38.09,
+         "coverage": 0.9943,
+         "depth_absrel": 0.0425
+        },
+        "turn_12deg": {
+         "psnr": 39.4,
+         "coverage": 0.9863,
+         "depth_absrel": 0.0385
+        },
+        "rise_0.15m": {
+         "psnr": 37.59,
+         "coverage": 0.9895,
+         "depth_absrel": 0.0397
+        }
+       },
+       "held_out_psnr": 37.57,
+       "held_out_coverage": 0.991,
+       "held_out_depth_absrel": 0.0401,
+       "seconds": 6.11,
+       "report": {
+        "agent": "image_correction",
+        "version": 3,
+        "probe_scale_m": 1.1371,
+        "findings": {
+         "source_psnr": 39.93,
+         "source_score": 100.0,
+         "probe_coverage": 0.87224,
+         "stretched_share": 0.0,
+         "plane_noise_rel": 0.00664
+        },
+        "plan": [
+         "snap",
+         "flatten",
+         "snap+flatten"
+        ],
+        "candidates": {
+         "snap": {
+          "signals": {
+           "source_psnr": 41.72,
+           "coverage": 0.87122
+          },
+          "checks": {
+           "source_gain_db": 1.79,
+           "probe_coverage_drop": 0.00102,
+           "plane_noise_rel": 0.00664
+          },
+          "accepted": true,
+          "info": {
+           "snap": {
+            "band_px": 5099,
+            "changed_px": 2071,
+            "share_changed": 0.02697
+           }
+          }
+         },
+         "flatten": {
+          "signals": {
+           "source_psnr": 40.16,
+           "coverage": 0.87222
+          },
+          "checks": {
+           "source_gain_db": 0.23,
+           "probe_coverage_drop": 2e-05,
+           "plane_noise_rel": 0.00326
+          },
+          "accepted": false,
+          "info": {
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               -0.7946,
+               -0.156,
+               0.5867
+              ],
+              "share": 0.3151
+             },
+             {
+              "normal": [
+               0.5782,
+               -0.1725,
+               0.7975
+              ],
+              "share": 0.2695
+             },
+             {
+              "normal": [
+               -0.0153,
+               0.9827,
+               0.1847
+              ],
+              "share": 0.1861
+             },
+             {
+              "normal": [
+               0.6364,
+               -0.1495,
+               0.7568
+              ],
+              "share": 0.0855
+             }
+            ],
+            "changed_share": 0.9381
+           }
+          }
+         },
+         "snap+flatten": {
+          "signals": {
+           "source_psnr": 41.21,
+           "coverage": 0.87076
+          },
+          "checks": {
+           "source_gain_db": 1.28,
+           "probe_coverage_drop": 0.00148,
+           "plane_noise_rel": 0.00314
+          },
+          "accepted": true,
+          "info": {
+           "snap": {
+            "band_px": 5099,
+            "changed_px": 2071,
+            "share_changed": 0.02697
+           },
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               -0.798,
+               -0.1613,
+               0.5807
+              ],
+              "share": 0.3148
+             },
+             {
+              "normal": [
+               0.5774,
+               -0.1691,
+               0.7988
+              ],
+              "share": 0.2737
+             },
+             {
+              "normal": [
+               -0.0147,
+               0.982,
+               0.1882
+              ],
+              "share": 0.1876
+             },
+             {
+              "normal": [
+               0.6473,
+               -0.1337,
+               0.7504
+              ],
+              "share": 0.0869
+             }
+            ],
+            "changed_share": 0.9441
+           }
+          }
+         }
+        },
+        "chosen": "snap",
+        "reason": "snap redrew the photo best (+1.79 dB) and opened no holes at the probe cameras",
+        "seconds": 5.49
+       }
+      }
+     },
+     "agent_chose": "snap",
+     "oracle_pick": "snap",
+     "picture": "/home/user/work/pics_dav2/dav2_seed1710.png",
+     "picture_view": "turn_12deg"
+    },
+    {
+     "seed": 1711,
+     "eye": [
+      -0.312,
+      -0.332,
+      0.303
+     ],
+     "target": [
+      -1.14,
+      0.805,
+      1.661
+     ],
+     "variants": {
+      "none": {
+       "source_psnr": 41.5,
+       "depth_absrel": 0.0454,
+       "edge_band_absrel": 0.0489,
+       "floor_rms_cm": 10.4,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 33.71,
+         "coverage": 0.994,
+         "depth_absrel": 0.0462
+        },
+        "dolly_0.3m": {
+         "psnr": 35.22,
+         "coverage": 0.9977,
+         "depth_absrel": 0.0509
+        },
+        "turn_12deg": {
+         "psnr": 39.8,
+         "coverage": 0.9858,
+         "depth_absrel": 0.0468
+        },
+        "rise_0.15m": {
+         "psnr": 36.75,
+         "coverage": 0.9904,
+         "depth_absrel": 0.0436
+        }
+       },
+       "held_out_psnr": 36.37,
+       "held_out_coverage": 0.992,
+       "held_out_depth_absrel": 0.0469,
+       "seconds": 1.65
+      },
+      "snap": {
+       "source_psnr": 42.56,
+       "depth_absrel": 0.0467,
+       "edge_band_absrel": 0.0643,
+       "floor_rms_cm": 10.48,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 32.08,
+         "coverage": 0.9927,
+         "depth_absrel": 0.0484
+        },
+        "dolly_0.3m": {
+         "psnr": 34.23,
+         "coverage": 0.9989,
+         "depth_absrel": 0.0526
+        },
+        "turn_12deg": {
+         "psnr": 41.65,
+         "coverage": 0.9846,
+         "depth_absrel": 0.0481
+        },
+        "rise_0.15m": {
+         "psnr": 35.11,
+         "coverage": 0.991,
+         "depth_absrel": 0.0453
+        }
+       },
+       "held_out_psnr": 35.7675,
+       "held_out_coverage": 0.9918,
+       "held_out_depth_absrel": 0.0486,
+       "seconds": 1.13
+      },
+      "flatten": {
+       "source_psnr": 42.01,
+       "depth_absrel": 0.0453,
+       "edge_band_absrel": 0.0466,
+       "floor_rms_cm": 10.44,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 33.24,
+         "coverage": 0.9944,
+         "depth_absrel": 0.0466
+        },
+        "dolly_0.3m": {
+         "psnr": 35.81,
+         "coverage": 0.9976,
+         "depth_absrel": 0.0505
+        },
+        "turn_12deg": {
+         "psnr": 41.13,
+         "coverage": 0.9852,
+         "depth_absrel": 0.0467
+        },
+        "rise_0.15m": {
+         "psnr": 36.75,
+         "coverage": 0.9906,
+         "depth_absrel": 0.0434
+        }
+       },
+       "held_out_psnr": 36.7325,
+       "held_out_coverage": 0.9919,
+       "held_out_depth_absrel": 0.0468,
+       "seconds": 1.61
+      },
+      "snap+flatten": {
+       "source_psnr": 43.42,
+       "depth_absrel": 0.0469,
+       "edge_band_absrel": 0.0626,
+       "floor_rms_cm": 10.55,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 31.91,
+         "coverage": 0.9928,
+         "depth_absrel": 0.0491
+        },
+        "dolly_0.3m": {
+         "psnr": 34.37,
+         "coverage": 0.9987,
+         "depth_absrel": 0.0523
+        },
+        "turn_12deg": {
+         "psnr": 41.41,
+         "coverage": 0.9847,
+         "depth_absrel": 0.0486
+        },
+        "rise_0.15m": {
+         "psnr": 35.16,
+         "coverage": 0.9906,
+         "depth_absrel": 0.0453
+        }
+       },
+       "held_out_psnr": 35.7125,
+       "held_out_coverage": 0.9917,
+       "held_out_depth_absrel": 0.0488,
+       "seconds": 1.28
+      },
+      "agent": {
+       "source_psnr": 43.42,
+       "depth_absrel": 0.0469,
+       "edge_band_absrel": 0.0626,
+       "floor_rms_cm": 10.55,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 31.91,
+         "coverage": 0.9928,
+         "depth_absrel": 0.0491
+        },
+        "dolly_0.3m": {
+         "psnr": 34.37,
+         "coverage": 0.9987,
+         "depth_absrel": 0.0523
+        },
+        "turn_12deg": {
+         "psnr": 41.41,
+         "coverage": 0.9847,
+         "depth_absrel": 0.0486
+        },
+        "rise_0.15m": {
+         "psnr": 35.16,
+         "coverage": 0.9906,
+         "depth_absrel": 0.0453
+        }
+       },
+       "held_out_psnr": 35.7125,
+       "held_out_coverage": 0.9917,
+       "held_out_depth_absrel": 0.0488,
+       "seconds": 8.16,
+       "report": {
+        "agent": "image_correction",
+        "version": 3,
+        "probe_scale_m": 0.8209,
+        "findings": {
+         "source_psnr": 41.5,
+         "source_score": 100.0,
+         "probe_coverage": 0.88023,
+         "stretched_share": 0.0,
+         "plane_noise_rel": 0.00754
+        },
+        "plan": [
+         "snap",
+         "flatten",
+         "snap+flatten"
+        ],
+        "candidates": {
+         "snap": {
+          "signals": {
+           "source_psnr": 42.56,
+           "coverage": 0.88049
+          },
+          "checks": {
+           "source_gain_db": 1.06,
+           "probe_coverage_drop": -0.00026,
+           "plane_noise_rel": 0.00747
+          },
+          "accepted": true,
+          "info": {
+           "snap": {
+            "band_px": 6949,
+            "changed_px": 4094,
+            "share_changed": 0.05331
+           }
+          }
+         },
+         "flatten": {
+          "signals": {
+           "source_psnr": 42.01,
+           "coverage": 0.88061
+          },
+          "checks": {
+           "source_gain_db": 0.51,
+           "probe_coverage_drop": -0.00038,
+           "plane_noise_rel": 0.00354
+          },
+          "accepted": true,
+          "info": {
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               -0.0068,
+               0.8014,
+               0.5981
+              ],
+              "share": 0.3155
+             },
+             {
+              "normal": [
+               0.341,
+               -0.5238,
+               0.7806
+              ],
+              "share": 0.196
+             },
+             {
+              "normal": [
+               -0.7747,
+               -0.43,
+               0.4636
+              ],
+              "share": 0.1346
+             },
+             {
+              "normal": [
+               0.5125,
+               -0.4315,
+               0.7424
+              ],
+              "share": 0.1258
+             },
+             {
+              "normal": [
+               -0.0136,
+               0.8157,
+               0.5783
+              ],
+              "share": 0.1005
+             }
+            ],
+            "changed_share": 0.9503
+           }
+          }
+         },
+         "snap+flatten": {
+          "signals": {
+           "source_psnr": 43.42,
+           "coverage": 0.8805
+          },
+          "checks": {
+           "source_gain_db": 1.92,
+           "probe_coverage_drop": -0.00027,
+           "plane_noise_rel": 0.00353
+          },
+          "accepted": true,
+          "info": {
+           "snap": {
+            "band_px": 6949,
+            "changed_px": 4094,
+            "share_changed": 0.05331
+           },
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               -0.007,
+               0.7968,
+               0.6042
+              ],
+              "share": 0.3195
+             },
+             {
+              "normal": [
+               0.3265,
+               -0.528,
+               0.784
+              ],
+              "share": 0.1793
+             },
+             {
+              "normal": [
+               0.5099,
+               -0.424,
+               0.7485
+              ],
+              "share": 0.1285
+             },
+             {
+              "normal": [
+               -0.7784,
+               -0.4331,
+               0.4545
+              ],
+              "share": 0.1268
+             },
+             {
+              "normal": [
+               -0.0181,
+               0.8152,
+               0.579
+              ],
+              "share": 0.1005
+             }
+            ],
+            "changed_share": 0.9522
+           }
+          }
+         }
+        },
+        "chosen": "snap+flatten",
+        "reason": "snap+flatten redrew the photo best (+1.92 dB) and opened no holes at the probe cameras",
+        "seconds": 7.51
+       }
+      }
+     },
+     "agent_chose": "snap+flatten",
+     "oracle_pick": "flatten",
+     "picture": "/home/user/work/pics_dav2/dav2_seed1711.png",
+     "picture_view": "strafe_0.25m"
+    },
+    {
+     "seed": 1712,
+     "eye": [
+      1.197,
+      0.064,
+      -2.205
+     ],
+     "target": [
+      1.38,
+      1.05,
+      2.989
+     ],
+     "variants": {
+      "none": {
+       "source_psnr": 36.15,
+       "depth_absrel": 0.0488,
+       "edge_band_absrel": 0.0589,
+       "floor_rms_cm": 7.62,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 32.99,
+         "coverage": 0.9829,
+         "depth_absrel": 0.0524
+        },
+        "dolly_0.3m": {
+         "psnr": 34.69,
+         "coverage": 0.9906,
+         "depth_absrel": 0.0507
+        },
+        "turn_12deg": {
+         "psnr": 35.09,
+         "coverage": 0.9809,
+         "depth_absrel": 0.0501
+        },
+        "rise_0.15m": {
+         "psnr": 34.89,
+         "coverage": 0.9872,
+         "depth_absrel": 0.0474
+        }
+       },
+       "held_out_psnr": 34.415,
+       "held_out_coverage": 0.9854,
+       "held_out_depth_absrel": 0.0502,
+       "seconds": 1.91
+      },
+      "snap": {
+       "source_psnr": 37.07,
+       "depth_absrel": 0.0498,
+       "edge_band_absrel": 0.0697,
+       "floor_rms_cm": 7.64,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 32.48,
+         "coverage": 0.9809,
+         "depth_absrel": 0.0526
+        },
+        "dolly_0.3m": {
+         "psnr": 34.73,
+         "coverage": 0.9889,
+         "depth_absrel": 0.0509
+        },
+        "turn_12deg": {
+         "psnr": 35.5,
+         "coverage": 0.9794,
+         "depth_absrel": 0.0498
+        },
+        "rise_0.15m": {
+         "psnr": 35.39,
+         "coverage": 0.9857,
+         "depth_absrel": 0.0482
+        }
+       },
+       "held_out_psnr": 34.525,
+       "held_out_coverage": 0.9837,
+       "held_out_depth_absrel": 0.0504,
+       "seconds": 1.02
+      },
+      "flatten": {
+       "source_psnr": 39.04,
+       "depth_absrel": 0.0491,
+       "edge_band_absrel": 0.06,
+       "floor_rms_cm": 7.65,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 33.68,
+         "coverage": 0.9809,
+         "depth_absrel": 0.0522
+        },
+        "dolly_0.3m": {
+         "psnr": 36.43,
+         "coverage": 0.9899,
+         "depth_absrel": 0.0506
+        },
+        "turn_12deg": {
+         "psnr": 37.76,
+         "coverage": 0.9801,
+         "depth_absrel": 0.0498
+        },
+        "rise_0.15m": {
+         "psnr": 34.93,
+         "coverage": 0.9867,
+         "depth_absrel": 0.0481
+        }
+       },
+       "held_out_psnr": 35.7,
+       "held_out_coverage": 0.9844,
+       "held_out_depth_absrel": 0.0502,
+       "seconds": 1.62
+      },
+      "snap+flatten": {
+       "source_psnr": 40.56,
+       "depth_absrel": 0.0501,
+       "edge_band_absrel": 0.0715,
+       "floor_rms_cm": 7.62,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 32.88,
+         "coverage": 0.9795,
+         "depth_absrel": 0.0526
+        },
+        "dolly_0.3m": {
+         "psnr": 36.07,
+         "coverage": 0.9885,
+         "depth_absrel": 0.0509
+        },
+        "turn_12deg": {
+         "psnr": 38.22,
+         "coverage": 0.9791,
+         "depth_absrel": 0.0497
+        },
+        "rise_0.15m": {
+         "psnr": 35.5,
+         "coverage": 0.986,
+         "depth_absrel": 0.0488
+        }
+       },
+       "held_out_psnr": 35.6675,
+       "held_out_coverage": 0.9833,
+       "held_out_depth_absrel": 0.0505,
+       "seconds": 1.39
+      },
+      "agent": {
+       "source_psnr": 40.56,
+       "depth_absrel": 0.0501,
+       "edge_band_absrel": 0.0715,
+       "floor_rms_cm": 7.62,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 32.88,
+         "coverage": 0.9795,
+         "depth_absrel": 0.0526
+        },
+        "dolly_0.3m": {
+         "psnr": 36.07,
+         "coverage": 0.9885,
+         "depth_absrel": 0.0509
+        },
+        "turn_12deg": {
+         "psnr": 38.22,
+         "coverage": 0.9791,
+         "depth_absrel": 0.0497
+        },
+        "rise_0.15m": {
+         "psnr": 35.5,
+         "coverage": 0.986,
+         "depth_absrel": 0.0488
+        }
+       },
+       "held_out_psnr": 35.6675,
+       "held_out_coverage": 0.9833,
+       "held_out_depth_absrel": 0.0505,
+       "seconds": 6.87,
+       "report": {
+        "agent": "image_correction",
+        "version": 3,
+        "probe_scale_m": 1.3453,
+        "findings": {
+         "source_psnr": 36.15,
+         "source_score": 100.0,
+         "probe_coverage": 0.86364,
+         "stretched_share": 0.0,
+         "plane_noise_rel": 0.00686
+        },
+        "plan": [
+         "snap",
+         "flatten",
+         "snap+flatten"
+        ],
+        "candidates": {
+         "snap": {
+          "signals": {
+           "source_psnr": 37.07,
+           "coverage": 0.86311
+          },
+          "checks": {
+           "source_gain_db": 0.92,
+           "probe_coverage_drop": 0.00053,
+           "plane_noise_rel": 0.00693
+          },
+          "accepted": true,
+          "info": {
+           "snap": {
+            "band_px": 8532,
+            "changed_px": 2600,
+            "share_changed": 0.03385
+           }
+          }
+         },
+         "flatten": {
+          "signals": {
+           "source_psnr": 39.04,
+           "coverage": 0.86341
+          },
+          "checks": {
+           "source_gain_db": 2.89,
+           "probe_coverage_drop": 0.00023,
+           "plane_noise_rel": 0.00313
+          },
+          "accepted": true,
+          "info": {
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               -0.0187,
+               -0.1674,
+               0.9857
+              ],
+              "share": 0.32
+             },
+             {
+              "normal": [
+               0.0069,
+               0.982,
+               0.1887
+              ],
+              "share": 0.2672
+             },
+             {
+              "normal": [
+               0.9992,
+               -0.0397,
+               -0.0006
+              ],
+              "share": 0.1718
+             },
+             {
+              "normal": [
+               -0.288,
+               -0.1315,
+               0.9486
+              ],
+              "share": 0.052
+             },
+             {
+              "normal": [
+               -0.0277,
+               -0.0916,
+               0.9954
+              ],
+              "share": 0.0447
+             }
+            ],
+            "changed_share": 0.9595
+           }
+          }
+         },
+         "snap+flatten": {
+          "signals": {
+           "source_psnr": 40.56,
+           "coverage": 0.86375
+          },
+          "checks": {
+           "source_gain_db": 4.41,
+           "probe_coverage_drop": -0.00011,
+           "plane_noise_rel": 0.00423
+          },
+          "accepted": true,
+          "info": {
+           "snap": {
+            "band_px": 8532,
+            "changed_px": 2600,
+            "share_changed": 0.03385
+           },
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               -0.0188,
+               -0.1672,
+               0.9857
+              ],
+              "share": 0.3235
+             },
+             {
+              "normal": [
+               0.0078,
+               0.982,
+               0.1889
+              ],
+              "share": 0.2673
+             },
+             {
+              "normal": [
+               0.9994,
+               -0.0352,
+               0.0073
+              ],
+              "share": 0.1703
+             },
+             {
+              "normal": [
+               -0.1295,
+               -0.2001,
+               0.9712
+              ],
+              "share": 0.0577
+             },
+             {
+              "normal": [
+               -0.0234,
+               -0.1631,
+               0.9863
+              ],
+              "share": 0.0447
+             }
+            ],
+            "changed_share": 0.9485
+           }
+          }
+         }
+        },
+        "chosen": "snap+flatten",
+        "reason": "snap+flatten redrew the photo best (+4.41 dB) and opened no holes at the probe cameras",
+        "seconds": 6.17
+       }
+      }
+     },
+     "agent_chose": "snap+flatten",
+     "oracle_pick": "flatten",
+     "picture": "/home/user/work/pics_dav2/dav2_seed1712.png",
+     "picture_view": "turn_12deg"
+    },
+    {
+     "seed": 1713,
+     "eye": [
+      0.223,
+      -0.298,
+      -2.023
+     ],
+     "target": [
+      1.712,
+      0.697,
+      1.397
+     ],
+     "variants": {
+      "none": {
+       "source_psnr": 41.85,
+       "depth_absrel": 0.0455,
+       "edge_band_absrel": 0.0595,
+       "floor_rms_cm": 11.51,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 36.08,
+         "coverage": 0.9882,
+         "depth_absrel": 0.0471
+        },
+        "dolly_0.3m": {
+         "psnr": 39.99,
+         "coverage": 0.9936,
+         "depth_absrel": 0.0466
+        },
+        "turn_12deg": {
+         "psnr": 39.44,
+         "coverage": 0.9847,
+         "depth_absrel": 0.0452
+        },
+        "rise_0.15m": {
+         "psnr": 38.02,
+         "coverage": 0.9905,
+         "depth_absrel": 0.0436
+        }
+       },
+       "held_out_psnr": 38.3825,
+       "held_out_coverage": 0.9892,
+       "held_out_depth_absrel": 0.0456,
+       "seconds": 1.59
+      },
+      "snap": {
+       "source_psnr": 43.29,
+       "depth_absrel": 0.0459,
+       "edge_band_absrel": 0.0686,
+       "floor_rms_cm": 11.52,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 34.65,
+         "coverage": 0.9869,
+         "depth_absrel": 0.0475
+        },
+        "dolly_0.3m": {
+         "psnr": 39.18,
+         "coverage": 0.9909,
+         "depth_absrel": 0.0471
+        },
+        "turn_12deg": {
+         "psnr": 39.25,
+         "coverage": 0.9802,
+         "depth_absrel": 0.0457
+        },
+        "rise_0.15m": {
+         "psnr": 38.19,
+         "coverage": 0.9869,
+         "depth_absrel": 0.0439
+        }
+       },
+       "held_out_psnr": 37.8175,
+       "held_out_coverage": 0.9862,
+       "held_out_depth_absrel": 0.0461,
+       "seconds": 1.21
+      },
+      "flatten": {
+       "source_psnr": 43.15,
+       "depth_absrel": 0.0458,
+       "edge_band_absrel": 0.063,
+       "floor_rms_cm": 11.54,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 35.45,
+         "coverage": 0.9886,
+         "depth_absrel": 0.0475
+        },
+        "dolly_0.3m": {
+         "psnr": 39.46,
+         "coverage": 0.9937,
+         "depth_absrel": 0.0469
+        },
+        "turn_12deg": {
+         "psnr": 39.95,
+         "coverage": 0.9826,
+         "depth_absrel": 0.0457
+        },
+        "rise_0.15m": {
+         "psnr": 38.35,
+         "coverage": 0.9888,
+         "depth_absrel": 0.0437
+        }
+       },
+       "held_out_psnr": 38.3025,
+       "held_out_coverage": 0.9884,
+       "held_out_depth_absrel": 0.046,
+       "seconds": 1.31
+      },
+      "snap+flatten": {
+       "source_psnr": 44.5,
+       "depth_absrel": 0.0462,
+       "edge_band_absrel": 0.0715,
+       "floor_rms_cm": 11.58,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 34.47,
+         "coverage": 0.9873,
+         "depth_absrel": 0.0477
+        },
+        "dolly_0.3m": {
+         "psnr": 39.04,
+         "coverage": 0.9909,
+         "depth_absrel": 0.0474
+        },
+        "turn_12deg": {
+         "psnr": 39.83,
+         "coverage": 0.9793,
+         "depth_absrel": 0.0462
+        },
+        "rise_0.15m": {
+         "psnr": 38.43,
+         "coverage": 0.986,
+         "depth_absrel": 0.0441
+        }
+       },
+       "held_out_psnr": 37.9425,
+       "held_out_coverage": 0.9859,
+       "held_out_depth_absrel": 0.0463,
+       "seconds": 1.49
+      },
+      "agent": {
+       "source_psnr": 41.85,
+       "depth_absrel": 0.0455,
+       "edge_band_absrel": 0.0595,
+       "floor_rms_cm": 11.51,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 36.08,
+         "coverage": 0.9882,
+         "depth_absrel": 0.0471
+        },
+        "dolly_0.3m": {
+         "psnr": 39.99,
+         "coverage": 0.9936,
+         "depth_absrel": 0.0466
+        },
+        "turn_12deg": {
+         "psnr": 39.44,
+         "coverage": 0.9847,
+         "depth_absrel": 0.0452
+        },
+        "rise_0.15m": {
+         "psnr": 38.02,
+         "coverage": 0.9905,
+         "depth_absrel": 0.0436
+        }
+       },
+       "held_out_psnr": 38.3825,
+       "held_out_coverage": 0.9892,
+       "held_out_depth_absrel": 0.0456,
+       "seconds": 1.95,
+       "report": {
+        "agent": "image_correction",
+        "version": 3,
+        "probe_scale_m": 1.3291,
+        "findings": {
+         "source_psnr": 41.85,
+         "source_score": 100.0,
+         "probe_coverage": 0.87284,
+         "stretched_share": 0.0,
+         "plane_noise_rel": 0.00565
+        },
+        "plan": [],
+        "candidates": {},
+        "chosen": "none",
+        "reason": "flat surfaces already fit planes within 0.0056 of depth (below 0.006); left the depth alone",
+        "seconds": 1.25
+       }
+      }
+     },
+     "agent_chose": "none",
+     "oracle_pick": "none"
+    },
+    {
+     "seed": 1714,
+     "eye": [
+      1.229,
+      0.049,
+      -0.891
+     ],
+     "target": [
+      -0.495,
+      0.57,
+      1.527
+     ],
+     "variants": {
+      "none": {
+       "source_psnr": 40.83,
+       "depth_absrel": 0.0306,
+       "edge_band_absrel": 0.0765,
+       "floor_rms_cm": 3.58,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 35.78,
+         "coverage": 0.9931,
+         "depth_absrel": 0.0334
+        },
+        "dolly_0.3m": {
+         "psnr": 37.63,
+         "coverage": 0.993,
+         "depth_absrel": 0.0348
+        },
+        "turn_12deg": {
+         "psnr": 38.29,
+         "coverage": 0.9836,
+         "depth_absrel": 0.0308
+        },
+        "rise_0.15m": {
+         "psnr": 36.24,
+         "coverage": 0.9885,
+         "depth_absrel": 0.0317
+        }
+       },
+       "held_out_psnr": 36.985,
+       "held_out_coverage": 0.9896,
+       "held_out_depth_absrel": 0.0327,
+       "seconds": 1.56
+      },
+      "snap": {
+       "source_psnr": 44.45,
+       "depth_absrel": 0.0314,
+       "edge_band_absrel": 0.0959,
+       "floor_rms_cm": 3.64,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 35.19,
+         "coverage": 0.9889,
+         "depth_absrel": 0.0326
+        },
+        "dolly_0.3m": {
+         "psnr": 39.59,
+         "coverage": 0.9869,
+         "depth_absrel": 0.0324
+        },
+        "turn_12deg": {
+         "psnr": 40.51,
+         "coverage": 0.9779,
+         "depth_absrel": 0.0289
+        },
+        "rise_0.15m": {
+         "psnr": 37.06,
+         "coverage": 0.9826,
+         "depth_absrel": 0.0311
+        }
+       },
+       "held_out_psnr": 38.0875,
+       "held_out_coverage": 0.9841,
+       "held_out_depth_absrel": 0.0312,
+       "seconds": 1.26
+      },
+      "flatten": {
+       "source_psnr": 41.11,
+       "depth_absrel": 0.03,
+       "edge_band_absrel": 0.0784,
+       "floor_rms_cm": 3.4,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 35.34,
+         "coverage": 0.9913,
+         "depth_absrel": 0.0326
+        },
+        "dolly_0.3m": {
+         "psnr": 38.27,
+         "coverage": 0.9908,
+         "depth_absrel": 0.0335
+        },
+        "turn_12deg": {
+         "psnr": 38.94,
+         "coverage": 0.9809,
+         "depth_absrel": 0.0295
+        },
+        "rise_0.15m": {
+         "psnr": 36.23,
+         "coverage": 0.9874,
+         "depth_absrel": 0.0308
+        }
+       },
+       "held_out_psnr": 37.195,
+       "held_out_coverage": 0.9876,
+       "held_out_depth_absrel": 0.0316,
+       "seconds": 1.24
+      },
+      "snap+flatten": {
+       "source_psnr": 44.45,
+       "depth_absrel": 0.0312,
+       "edge_band_absrel": 0.0972,
+       "floor_rms_cm": 3.5,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 34.88,
+         "coverage": 0.9892,
+         "depth_absrel": 0.0324
+        },
+        "dolly_0.3m": {
+         "psnr": 39.21,
+         "coverage": 0.9866,
+         "depth_absrel": 0.0321
+        },
+        "turn_12deg": {
+         "psnr": 40.05,
+         "coverage": 0.9776,
+         "depth_absrel": 0.0286
+        },
+        "rise_0.15m": {
+         "psnr": 36.74,
+         "coverage": 0.9826,
+         "depth_absrel": 0.0309
+        }
+       },
+       "held_out_psnr": 37.72,
+       "held_out_coverage": 0.984,
+       "held_out_depth_absrel": 0.031,
+       "seconds": 1.64
+      },
+      "agent": {
+       "source_psnr": 44.45,
+       "depth_absrel": 0.0314,
+       "edge_band_absrel": 0.0959,
+       "floor_rms_cm": 3.64,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 35.19,
+         "coverage": 0.9889,
+         "depth_absrel": 0.0326
+        },
+        "dolly_0.3m": {
+         "psnr": 39.59,
+         "coverage": 0.9869,
+         "depth_absrel": 0.0324
+        },
+        "turn_12deg": {
+         "psnr": 40.51,
+         "coverage": 0.9779,
+         "depth_absrel": 0.0289
+        },
+        "rise_0.15m": {
+         "psnr": 37.06,
+         "coverage": 0.9826,
+         "depth_absrel": 0.0311
+        }
+       },
+       "held_out_psnr": 38.0875,
+       "held_out_coverage": 0.9841,
+       "held_out_depth_absrel": 0.0312,
+       "seconds": 6.62,
+       "report": {
+        "agent": "image_correction",
+        "version": 3,
+        "probe_scale_m": 1.3167,
+        "findings": {
+         "source_psnr": 40.83,
+         "source_score": 100.0,
+         "probe_coverage": 0.86289,
+         "stretched_share": 0.0,
+         "plane_noise_rel": 0.00621
+        },
+        "plan": [
+         "snap",
+         "flatten",
+         "snap+flatten"
+        ],
+        "candidates": {
+         "snap": {
+          "signals": {
+           "source_psnr": 44.45,
+           "coverage": 0.86089
+          },
+          "checks": {
+           "source_gain_db": 3.62,
+           "probe_coverage_drop": 0.002,
+           "plane_noise_rel": 0.00627
+          },
+          "accepted": true,
+          "info": {
+           "snap": {
+            "band_px": 5967,
+            "changed_px": 2160,
+            "share_changed": 0.02813
+           }
+          }
+         },
+         "flatten": {
+          "signals": {
+           "source_psnr": 41.11,
+           "coverage": 0.86076
+          },
+          "checks": {
+           "source_gain_db": 0.28,
+           "probe_coverage_drop": 0.00213,
+           "plane_noise_rel": 0.00301
+          },
+          "accepted": false,
+          "info": {
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               0.5917,
+               -0.0871,
+               0.8014
+              ],
+              "share": 0.3466
+             },
+             {
+              "normal": [
+               -0.877,
+               -0.0989,
+               0.4702
+              ],
+              "share": 0.225
+             },
+             {
+              "normal": [
+               -0.0148,
+               0.9889,
+               0.1478
+              ],
+              "share": 0.1828
+             },
+             {
+              "normal": [
+               0.5562,
+               -0.0023,
+               0.8311
+              ],
+              "share": 0.0486
+             }
+            ],
+            "changed_share": 0.8791
+           }
+          }
+         },
+         "snap+flatten": {
+          "signals": {
+           "source_psnr": 44.45,
+           "coverage": 0.85992
+          },
+          "checks": {
+           "source_gain_db": 3.62,
+           "probe_coverage_drop": 0.00297,
+           "plane_noise_rel": 0.00318
+          },
+          "accepted": true,
+          "info": {
+           "snap": {
+            "band_px": 5967,
+            "changed_px": 2160,
+            "share_changed": 0.02813
+           },
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               0.5917,
+               -0.0868,
+               0.8015
+              ],
+              "share": 0.3481
+             },
+             {
+              "normal": [
+               -0.8754,
+               -0.092,
+               0.4745
+              ],
+              "share": 0.2218
+             },
+             {
+              "normal": [
+               -0.0151,
+               0.989,
+               0.1473
+              ],
+              "share": 0.1813
+             },
+             {
+              "normal": [
+               0.5783,
+               -0.0475,
+               0.8145
+              ],
+              "share": 0.0501
+             }
+            ],
+            "changed_share": 0.8806
+           }
+          }
+         }
+        },
+        "chosen": "snap",
+        "reason": "snap redrew the photo best (+3.62 dB) and opened no holes at the probe cameras",
+        "seconds": 5.94
+       }
+      }
+     },
+     "agent_chose": "snap",
+     "oracle_pick": "snap",
+     "picture": "/home/user/work/pics_dav2/dav2_seed1714.png",
+     "picture_view": "turn_12deg"
+    },
+    {
+     "seed": 1715,
+     "eye": [
+      -1.478,
+      0.213,
+      -1.197
+     ],
+     "target": [
+      0.191,
+      0.49,
+      2.653
+     ],
+     "variants": {
+      "none": {
+       "source_psnr": 33.94,
+       "depth_absrel": 0.0522,
+       "edge_band_absrel": 0.0958,
+       "floor_rms_cm": 12.25,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 29.85,
+         "coverage": 0.9872,
+         "depth_absrel": 0.0548
+        },
+        "dolly_0.3m": {
+         "psnr": 30.28,
+         "coverage": 0.9922,
+         "depth_absrel": 0.0583
+        },
+        "turn_12deg": {
+         "psnr": 32.65,
+         "coverage": 0.9833,
+         "depth_absrel": 0.0572
+        },
+        "rise_0.15m": {
+         "psnr": 30.7,
+         "coverage": 0.9867,
+         "depth_absrel": 0.053
+        }
+       },
+       "held_out_psnr": 30.87,
+       "held_out_coverage": 0.9873,
+       "held_out_depth_absrel": 0.0558,
+       "seconds": 1.77
+      },
+      "snap": {
+       "source_psnr": 37.54,
+       "depth_absrel": 0.0533,
+       "edge_band_absrel": 0.1059,
+       "floor_rms_cm": 12.38,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 29.8,
+         "coverage": 0.9854,
+         "depth_absrel": 0.0563
+        },
+        "dolly_0.3m": {
+         "psnr": 32.24,
+         "coverage": 0.9864,
+         "depth_absrel": 0.0589
+        },
+        "turn_12deg": {
+         "psnr": 37.97,
+         "coverage": 0.978,
+         "depth_absrel": 0.0578
+        },
+        "rise_0.15m": {
+         "psnr": 33.02,
+         "coverage": 0.9861,
+         "depth_absrel": 0.055
+        }
+       },
+       "held_out_psnr": 33.2575,
+       "held_out_coverage": 0.984,
+       "held_out_depth_absrel": 0.057,
+       "seconds": 1.11
+      },
+      "flatten": {
+       "source_psnr": 33.67,
+       "depth_absrel": 0.0524,
+       "edge_band_absrel": 0.0997,
+       "floor_rms_cm": 12.38,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 28.93,
+         "coverage": 0.9874,
+         "depth_absrel": 0.0552
+        },
+        "dolly_0.3m": {
+         "psnr": 29.46,
+         "coverage": 0.9915,
+         "depth_absrel": 0.058
+        },
+        "turn_12deg": {
+         "psnr": 31.79,
+         "coverage": 0.9839,
+         "depth_absrel": 0.0567
+        },
+        "rise_0.15m": {
+         "psnr": 29.71,
+         "coverage": 0.9885,
+         "depth_absrel": 0.0534
+        }
+       },
+       "held_out_psnr": 29.9725,
+       "held_out_coverage": 0.9878,
+       "held_out_depth_absrel": 0.0558,
+       "seconds": 1.49
+      },
+      "snap+flatten": {
+       "source_psnr": 37.46,
+       "depth_absrel": 0.0536,
+       "edge_band_absrel": 0.1089,
+       "floor_rms_cm": 12.54,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 29.86,
+         "coverage": 0.9856,
+         "depth_absrel": 0.0564
+        },
+        "dolly_0.3m": {
+         "psnr": 31.8,
+         "coverage": 0.9863,
+         "depth_absrel": 0.059
+        },
+        "turn_12deg": {
+         "psnr": 37.45,
+         "coverage": 0.9788,
+         "depth_absrel": 0.0576
+        },
+        "rise_0.15m": {
+         "psnr": 32.8,
+         "coverage": 0.9867,
+         "depth_absrel": 0.0553
+        }
+       },
+       "held_out_psnr": 32.9775,
+       "held_out_coverage": 0.9843,
+       "held_out_depth_absrel": 0.0571,
+       "seconds": 1.64
+      },
+      "agent": {
+       "source_psnr": 37.54,
+       "depth_absrel": 0.0533,
+       "edge_band_absrel": 0.1059,
+       "floor_rms_cm": 12.38,
+       "held_out": {
+        "strafe_0.25m": {
+         "psnr": 29.8,
+         "coverage": 0.9854,
+         "depth_absrel": 0.0563
+        },
+        "dolly_0.3m": {
+         "psnr": 32.24,
+         "coverage": 0.9864,
+         "depth_absrel": 0.0589
+        },
+        "turn_12deg": {
+         "psnr": 37.97,
+         "coverage": 0.978,
+         "depth_absrel": 0.0578
+        },
+        "rise_0.15m": {
+         "psnr": 33.02,
+         "coverage": 0.9861,
+         "depth_absrel": 0.055
+        }
+       },
+       "held_out_psnr": 33.2575,
+       "held_out_coverage": 0.984,
+       "held_out_depth_absrel": 0.057,
+       "seconds": 6.82,
+       "report": {
+        "agent": "image_correction",
+        "version": 3,
+        "probe_scale_m": 1.4101,
+        "findings": {
+         "source_psnr": 33.94,
+         "source_score": 100.0,
+         "probe_coverage": 0.8642,
+         "stretched_share": 0.0,
+         "plane_noise_rel": 0.00746
+        },
+        "plan": [
+         "snap",
+         "flatten",
+         "snap+flatten"
+        ],
+        "candidates": {
+         "snap": {
+          "signals": {
+           "source_psnr": 37.54,
+           "coverage": 0.8626
+          },
+          "checks": {
+           "source_gain_db": 3.6,
+           "probe_coverage_drop": 0.0016,
+           "plane_noise_rel": 0.00731
+          },
+          "accepted": true,
+          "info": {
+           "snap": {
+            "band_px": 9772,
+            "changed_px": 3122,
+            "share_changed": 0.04065
+           }
+          }
+         },
+         "flatten": {
+          "signals": {
+           "source_psnr": 33.67,
+           "coverage": 0.86389
+          },
+          "checks": {
+           "source_gain_db": -0.27,
+           "probe_coverage_drop": 0.00031,
+           "plane_noise_rel": 0.00488
+          },
+          "accepted": false,
+          "info": {
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               -0.418,
+               -0.0671,
+               0.906
+              ],
+              "share": 0.4025
+             },
+             {
+              "normal": [
+               -0.4147,
+               0.0329,
+               0.9094
+              ],
+              "share": 0.1429
+             },
+             {
+              "normal": [
+               -0.0028,
+               0.9985,
+               0.0541
+              ],
+              "share": 0.0897
+             },
+             {
+              "normal": [
+               0.9857,
+               -0.0236,
+               0.167
+              ],
+              "share": 0.0673
+             }
+            ],
+            "changed_share": 0.7862
+           }
+          }
+         },
+         "snap+flatten": {
+          "signals": {
+           "source_psnr": 37.46,
+           "coverage": 0.86213
+          },
+          "checks": {
+           "source_gain_db": 3.52,
+           "probe_coverage_drop": 0.00207,
+           "plane_noise_rel": 0.00544
+          },
+          "accepted": true,
+          "info": {
+           "snap": {
+            "band_px": 9772,
+            "changed_px": 3122,
+            "share_changed": 0.04065
+           },
+           "flatten": {
+            "planes": [
+             {
+              "normal": [
+               -0.4179,
+               -0.0673,
+               0.906
+              ],
+              "share": 0.4054
+             },
+             {
+              "normal": [
+               -0.4139,
+               0.0579,
+               0.9085
+              ],
+              "share": 0.1473
+             },
+             {
+              "normal": [
+               0.9654,
+               -0.0197,
+               0.2601
+              ],
+              "share": 0.0757
+             },
+             {
+              "normal": [
+               -0.0005,
+               0.9987,
+               0.0501
+              ],
+              "share": 0.0875
+             }
+            ],
+            "changed_share": 0.7906
+           }
+          }
+         }
+        },
+        "chosen": "snap",
+        "reason": "snap redrew the photo best (+3.60 dB) and opened no holes at the probe cameras",
+        "seconds": 6.14
+       }
+      }
+     },
+     "agent_chose": "snap",
+     "oracle_pick": "snap",
+     "picture": "/home/user/work/pics_dav2/dav2_seed1715.png",
+     "picture_view": "turn_12deg"
+    }
+   ]
+  }
+ ]
+}
