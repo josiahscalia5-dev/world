@@ -8,7 +8,8 @@ one place.
 Keyframe selection (`select_keyframes`):
 - blur: a frame whose sharpness (variance of the grey Laplacian) is below half the median of its +-5 neighbours;
 - cut: between consecutive sharp frames, a hue/saturation histogram Bhattacharyya distance above 0.5, or fewer
-  than 30 % of corner tracks surviving a forward-backward Lucas-Kanade check;
+  than 30 % of corner tracks surviving a forward-backward Lucas-Kanade check, unless ORB matches between the two
+  frames fit one epipolar geometry (`same_scene`: a fast camera move in one place, not a cut);
 - duplicate: median track displacement below 0.5 px (a paused camera); pixels that never change over the whole
   video (a HUD, letterbox bars) are left out of the motion estimate, unless most of the frame is static;
 - within each segment, keyframes are spread evenly over the accumulated camera motion (at least 1.5 % of the
@@ -87,6 +88,43 @@ def track_motion(g0: np.ndarray, g1: np.ndarray, ignore: np.ndarray | None = Non
     return float(ok.mean()), float(np.median(disp))
 
 
+SAME_SCENE_MIN_INLIERS, SAME_SCENE_MIN_RATIO = 50, 0.5  # TUM fr1: same place 70-590 inliers (ratio >= 0.65),
+# another office or the synthetic cut <= 31 (ratio <= 0.65 of a handful of matches)
+_ORB = None
+
+
+def same_scene(g0: np.ndarray, g1: np.ndarray, ignore: np.ndarray | None = None) -> tuple[bool, float]:
+    """Do two grey frames show the same place, seen from cameras that moved too far for Lucas-Kanade? ORB matches
+    (ratio test, mutual) are checked with a RANSAC fundamental matrix: a real camera move between views of one rigid
+    scene leaves many matches consistent with one epipolar geometry, a cut to another place does not. Returns
+    (same place, median displacement of the inliers in px). Written by Claude Duet after real TUM RGB-D footage
+    (fast hand-held motion, 70-140 px between sampled frames) was split into false scenes by the LK check."""
+    global _ORB
+    if _ORB is None:
+        _ORB = cv2.ORB_create(nfeatures=1500, fastThreshold=10)
+    mask = None if ignore is None else (~ignore).astype(np.uint8) * 255
+    k0, d0 = _ORB.detectAndCompute(g0, mask)
+    k1, d1 = _ORB.detectAndCompute(g1, mask)
+    if d0 is None or d1 is None or len(k0) < 20 or len(k1) < 20:
+        return False, float("nan")
+    bf = cv2.BFMatcher(cv2.NORM_HAMMING)
+    fwd = bf.knnMatch(d0, d1, k=2)
+    back = {m.queryIdx: m.trainIdx for m in bf.match(d1, d0)}
+    good = [p[0] for p in fwd if len(p) == 2 and p[0].distance < 0.8 * p[1].distance
+            and back.get(p[0].trainIdx) == p[0].queryIdx]
+    if len(good) < SAME_SCENE_MIN_INLIERS:
+        return False, float("nan")
+    a = np.float32([k0[m.queryIdx].pt for m in good])
+    b = np.float32([k1[m.trainIdx].pt for m in good])
+    F, inl = cv2.findFundamentalMat(a, b, cv2.FM_RANSAC, 1.5, 0.999)
+    if F is None or inl is None:
+        return False, float("nan")
+    inl = inl.ravel().astype(bool)
+    n_in = int(inl.sum())
+    ok = n_in >= SAME_SCENE_MIN_INLIERS and n_in >= SAME_SCENE_MIN_RATIO * len(good)
+    return ok, float(np.median(np.linalg.norm(b[inl] - a[inl], axis=1))) if n_in else float("nan")
+
+
 def _motion_ignore(small: list[np.ndarray], ignore: np.ndarray | None = None) -> np.ndarray | None:
     """Pixels to keep out of motion estimates: the caller's mask plus pixels that never change over the video
     (HUD, letterbox), unless most of the frame is static (a tripod shot: then nothing is left out)."""
@@ -153,11 +191,17 @@ def select_keyframes(frames: list[np.ndarray], max_frames: int, min_frames: int 
     for a, b in zip(chain, chain[1:]):
         hist = cv2.compareHist(_hs_hist(small[a][0]), _hs_hist(small[b][0]), cv2.HISTCMP_BHATTACHARYYA)
         tr = track_motion(greys[a], greys[b], ign)
+        d = float("nan") if tr is None else tr[1] / scale
+        if hist <= CUT_HIST_DIST and tr is not None and tr[0] < CUT_TRACK_SURVIVAL:
+            # few tracks survive: a cut, or a fast camera move that LK cannot follow (real hand-held video)
+            same, disp = same_scene(greys[a], greys[b], ign)
+            if same:
+                d = disp / scale
+                tr = None  # judged by the geometric check, not by track survival
         if hist > CUT_HIST_DIST or (tr is not None and tr[0] < CUT_TRACK_SURVIVAL):
             starts.append(b)
             step[b] = 0.0
             continue
-        d = float("nan") if tr is None else tr[1] / scale
         if np.isfinite(d) and d < DUPLICATE_PX:
             duplicate.append(b)
         step[b] = d

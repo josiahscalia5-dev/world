@@ -1,0 +1,82 @@
+{
+ "clip": "rgbd_dataset_freiburg1_xyz",
+ "notes": {
+  "source": "TUM RGB-D, CC BY 4.0",
+  "start_s": 0.0,
+  "seconds": 10.0,
+  "frames": 95,
+  "camera_path_m": 3.31,
+  "valid_depth_share": 0.798
+ },
+ "label": "real footage, true depth and camera path (TUM RGB-D)",
+ "initial": {
+  "registered": 23,
+  "pose_ate_rmse_m": 0.011,
+  "scale_error": 0.0173,
+  "sim3_scale": 1.0173,
+  "scale_from": "trajectory",
+  "depth_absrel": 0.0567,
+  "depth_delta1": 0.9686,
+  "chamfer_acc_m": 0.0787,
+  "chamfer_comp_m": 0.0501,
+  "fscore@5cm": 0.5672,
+  "fscore@10cm": 0.7858,
+  "settings": "none",
+  "status": "ok",
+  "seconds": 106.7,
+  "tracking": "sfm",
+  "lens_check": null,
+  "input_frames": 23,
+  "orientation_err_deg": 0.669,
+  "novel_view": {
+   "views": 8,
+   "psnr_db": 13.9,
+   "depth_median_rel_err": 0.0237,
+   "depth_within_10pct": 0.8926,
+   "coverage": 0.9833
+  }
+ },
+ "improved": {
+  "registered": 23,
+  "pose_ate_rmse_m": 0.0099,
+  "scale_error": 0.0098,
+  "sim3_scale": 1.0098,
+  "scale_from": "trajectory",
+  "depth_absrel": 0.0593,
+  "depth_delta1": 0.9837,
+  "chamfer_acc_m": 0.1361,
+  "chamfer_comp_m": 0.064,
+  "fscore@5cm": 0.4086,
+  "fscore@10cm": 0.6952,
+  "settings": "default",
+  "status": "ok",
+  "seconds": 105.5,
+  "tracking": "sfm",
+  "lens_check": null,
+  "input_frames": 95,
+  "orientation_err_deg": 0.571,
+  "novel_view": {
+   "views": 8,
+   "psnr_db": 13.89,
+   "depth_median_rel_err": 0.0344,
+   "depth_within_10pct": 0.8828,
+   "coverage": 0.9923
+  }
+ },
+ "eval_frames": [
+  3,
+  14,
+  25,
+  37,
+  47,
+  61,
+  75,
+  87
+ ],
+ "rows": [
+  3,
+  87
+ ],
+ "picture": "compare/tum_fr1_xyz.png",
+ "picture_key": "left to right: real frame (a camera position neither run used), initial reconstruction and improved reconstruction rendered from that true camera, and the improved world's depth error against the Kinect depth (black exact, yellow 25% or more off, grey no reading or nothing rendered); error values are per-picture medians"
+}

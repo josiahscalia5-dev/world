@@ -293,6 +293,43 @@ huggingface.co became reachable at 01:07 UTC. MoGe-2 ViT-S on CPU: all 9 video s
 error < 3 cm; image worlds have 4.7% depth AbsRel and 36.9 dB held-out PSNR. Rotation-only scoring now takes scale
 from depth. Details and tables: `docs/REAL_MODEL_TESTS.md` §3-§4.
 
+## 12. Real-footage benchmark on TUM RGB-D (round 4) ✅ 🧪
+
+**Real footage, true depth and camera path.** `benchmarks/tum_rgbd.py` loads a TUM RGB-D sequence (Sturm et al.
+2012, CC BY 4.0; hand-held Kinect video, motion-capture camera path, registered depth / 5000 = metres),
+undistorts it with the published calibration and samples it like `load_frames` samples a video (max_frames x 4
+candidates for keyframe selection; every 4th frame for a run without it). Orbis sees only the colour frames.
+Scores: `video_metrics.reconstruction_metrics` (Sim(3), pose ATE, depth AbsRel / delta1, F-score against the fused
+Kinect depth) plus **novel views**: both worlds rendered from 8 true cameras that neither run used as input
+(rotation fitted to the camera orientations, `align_with_orientations`), scored against the real frame (PSNR) and
+the Kinect depth (median relative error, share within 10 %). Kinect depth has ~1-2 % noise and holes, so a few
+percent is the floor. Command: `python -I benchmarks/tum_rgbd.py <sequence> --seconds 10 --out compare/x.png`.
+
+Results (Dec 11 04:15 UTC, CPU, MoGe-2 ViT-S, 24 frames; initial = no video prep, improved = `VideoPrep()` with
+the cut fix below; JSON in `results/tum/`, pictures in the backup folder `compare/`):
+
+| clip (seconds) | run | registered | pose ATE | depth AbsRel | F@10cm | novel-view depth err (median) | novel-view PSNR |
+|---|---|---|---|---|---|---|---|
+| fr1_xyz (0-10) | initial | 23/23 | 1.1 cm | 5.7 % | 0.79 | 2.4 % | 13.9 dB |
+| fr1_xyz | improved | 23/23 | 1.0 cm | 5.9 % | 0.70 | 3.4 % | 13.9 dB |
+| fr1_desk (0-10) | initial | 12/22 | 2.0 cm | 6.1 % | 0.58 | 4.3 % | 12.4 dB |
+| fr1_desk | improved | 16/22 | 1.0 cm | 5.6 % | 0.86 | 2.6 % | 11.9 dB |
+| fr2_desk_with_person (20-35) | initial | 24/24 | 0.8 cm | 4.1 % | 0.98 | 4.2 % | 15.6 dB |
+| fr2_desk_with_person | improved | 24/24 | 0.8 cm | 4.2 % | 0.96 | 4.6 % | 15.7 dB |
+
+**Finding 1, fixed: false scene cuts on real hand-held video.** Before the fix, `VideoPrep` split fr1_xyz into 4
+"scenes" (Lucas-Kanade kept < 30 % of tracks on 70-140 px moves between sampled frames) and reconstructed 9 frames
+of one: depth AbsRel **0.54** against 0.06 without prep. `video_prep.same_scene` now checks a low-survival step
+with ORB matches and a RANSAC fundamental matrix; >= 50 inliers and >= 50 % of matches = same place, not a cut
+(TUM same-place steps 70-590 inliers; another office and the synthetic cut <= 31). Synthetic suite: identical
+keyframes and segments on all 9 scenarios (the check is never reached there), so earlier results are unchanged.
+Tests: `tests/test_same_scene.py`, `tests/test_tum_rgbd.py`.
+
+**Open weaknesses seen on real footage:** fast motion still loses frames (fr1_desk 6 of 22 unregistered, motion
+blur); novel-view colour is poor (12-16 dB: splats are blurry and dotty, flying pixels at depth edges smear dark
+monitors into the background); video prep lowers the fused-surface F-score on fr1_xyz (0.79 -> 0.70); the person
+in fr2_desk_with_person is not in the 20-35 s window (sequence covers it later; to test).
+
 ## Round 2 checkpoint log
 
 - 23:44 UTC: read `sync/pc-latest` (995a362) and `integration/duet-ef22c63` (e8d3ffe), COORDINATION.md and

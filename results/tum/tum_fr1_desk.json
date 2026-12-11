@@ -1,0 +1,82 @@
+{
+ "clip": "rgbd_dataset_freiburg1_desk",
+ "notes": {
+  "source": "TUM RGB-D, CC BY 4.0",
+  "start_s": 0.0,
+  "seconds": 10.0,
+  "frames": 90,
+  "camera_path_m": 4.23,
+  "valid_depth_share": 0.768
+ },
+ "label": "real footage, true depth and camera path (TUM RGB-D)",
+ "initial": {
+  "registered": 12,
+  "pose_ate_rmse_m": 0.0202,
+  "scale_error": 0.1047,
+  "sim3_scale": 1.1047,
+  "scale_from": "trajectory",
+  "depth_absrel": 0.0612,
+  "depth_delta1": 0.9761,
+  "chamfer_acc_m": 0.1113,
+  "chamfer_comp_m": 0.0999,
+  "fscore@5cm": 0.2443,
+  "fscore@10cm": 0.5838,
+  "settings": "none",
+  "status": "ok",
+  "seconds": 56.9,
+  "tracking": "sfm",
+  "lens_check": null,
+  "input_frames": 22,
+  "orientation_err_deg": 1.015,
+  "novel_view": {
+   "views": 8,
+   "psnr_db": 12.39,
+   "depth_median_rel_err": 0.0428,
+   "depth_within_10pct": 0.8826,
+   "coverage": 0.9521
+  }
+ },
+ "improved": {
+  "registered": 16,
+  "pose_ate_rmse_m": 0.0102,
+  "scale_error": 0.0572,
+  "sim3_scale": 1.0572,
+  "scale_from": "trajectory",
+  "depth_absrel": 0.0558,
+  "depth_delta1": 0.9662,
+  "chamfer_acc_m": 0.0503,
+  "chamfer_comp_m": 0.0674,
+  "fscore@5cm": 0.7324,
+  "fscore@10cm": 0.8582,
+  "settings": "default",
+  "status": "ok",
+  "seconds": 71.0,
+  "tracking": "sfm",
+  "lens_check": null,
+  "input_frames": 90,
+  "orientation_err_deg": 0.881,
+  "novel_view": {
+   "views": 8,
+   "psnr_db": 11.85,
+   "depth_median_rel_err": 0.0255,
+   "depth_within_10pct": 0.8762,
+   "coverage": 0.9591
+  }
+ },
+ "eval_frames": [
+  17,
+  21,
+  29,
+  33,
+  37,
+  41,
+  46,
+  51
+ ],
+ "rows": [
+  17,
+  51
+ ],
+ "picture": "compare/tum_fr1_desk.png",
+ "picture_key": "left to right: real frame (a camera position neither run used), initial reconstruction and improved reconstruction rendered from that true camera, and the improved world's depth error against the Kinect depth (black exact, yellow 25% or more off, grey no reading or nothing rendered); error values are per-picture medians"
+}

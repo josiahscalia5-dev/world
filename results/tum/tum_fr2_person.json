@@ -1,0 +1,82 @@
+{
+ "clip": "rgbd_dataset_freiburg2_desk_with_person",
+ "notes": {
+  "source": "TUM RGB-D, CC BY 4.0",
+  "start_s": 20.0,
+  "seconds": 15.0,
+  "frames": 96,
+  "camera_path_m": 2.248,
+  "valid_depth_share": 0.86
+ },
+ "label": "real footage, true depth and camera path (TUM RGB-D)",
+ "initial": {
+  "registered": 24,
+  "pose_ate_rmse_m": 0.0077,
+  "scale_error": 0.0071,
+  "sim3_scale": 1.0071,
+  "scale_from": "trajectory",
+  "depth_absrel": 0.0411,
+  "depth_delta1": 0.9879,
+  "chamfer_acc_m": 0.0307,
+  "chamfer_comp_m": 0.0346,
+  "fscore@5cm": 0.8389,
+  "fscore@10cm": 0.9801,
+  "settings": "none",
+  "status": "ok",
+  "seconds": 101.9,
+  "tracking": "sfm",
+  "lens_check": null,
+  "input_frames": 24,
+  "orientation_err_deg": 0.384,
+  "novel_view": {
+   "views": 8,
+   "psnr_db": 15.64,
+   "depth_median_rel_err": 0.0416,
+   "depth_within_10pct": 0.9049,
+   "coverage": 0.9854
+  }
+ },
+ "improved": {
+  "registered": 24,
+  "pose_ate_rmse_m": 0.0076,
+  "scale_error": 0.0056,
+  "sim3_scale": 1.0056,
+  "scale_from": "trajectory",
+  "depth_absrel": 0.0416,
+  "depth_delta1": 0.9904,
+  "chamfer_acc_m": 0.0376,
+  "chamfer_comp_m": 0.0313,
+  "fscore@5cm": 0.8033,
+  "fscore@10cm": 0.9612,
+  "settings": "default",
+  "status": "ok",
+  "seconds": 105.1,
+  "tracking": "sfm",
+  "lens_check": null,
+  "input_frames": 96,
+  "orientation_err_deg": 0.393,
+  "novel_view": {
+   "views": 8,
+   "psnr_db": 15.66,
+   "depth_median_rel_err": 0.0455,
+   "depth_within_10pct": 0.8783,
+   "coverage": 0.9871
+  }
+ },
+ "eval_frames": [
+  2,
+  15,
+  27,
+  39,
+  50,
+  61,
+  71,
+  90
+ ],
+ "rows": [
+  2,
+  90
+ ],
+ "picture": "compare/tum_fr2_person.png",
+ "picture_key": "left to right: real frame (a camera position neither run used), initial reconstruction and improved reconstruction rendered from that true camera, and the improved world's depth error against the Kinect depth (black exact, yellow 25% or more off, grey no reading or nothing rendered); error values are per-picture medians"
+}

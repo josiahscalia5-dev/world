@@ -5,7 +5,7 @@ Maintained by Claude Duet. Updated at every checkpoint (`scripts/duet_checkpoint
 `docs/CHECKPOINT.md` (Claude Code's latest state and FIX FIRST list), `DUET_CHANGES.md` (Duet's work in detail)
 and `docs/STATUS.md` (full history and results).
 
-Last updated: 2026-12-11 01:35 UTC (round 3: image accuracy, first real-model results, test guide).
+Last updated: 2026-12-11 04:20 UTC (round 4: real TUM RGB-D benchmark, false-cut fix).
 
 ## 1. Where the code is (branches)
 
@@ -210,5 +210,9 @@ scripts/duet_checkpoint.sh "what you did"                 # commit + secret chec
 
 ## Round 4 (started 2026-12-11 03:35 UTC): real-world validation
 - Plan: score Orbis on TUM RGB-D (real handheld RGB-D video, true camera path and depth per frame, CC BY 4.0; depth PNG / 5000 = metres, poses in groundtruth.txt), then four-panel pictures (reference, initial, improved, remaining error).
-- Josiah allowed cvg.cit.tum.de at 03:35 UTC, but this session still gets 403 from the proxy (setting reaches new sessions only). Next session: download fr1_xyz, fr1_desk, fr2_desk_with_person (check sizes first), write a loader, run the suite. Do not use mirrors on other hosts.
+- Network: cvg.cit.tum.de and webshare.cvg.cit.tum.de (where downloads redirect) are allowed (owner, 03:35 and 03:43 UTC); webshare started working at ~03:50 in the same session.
+- Done (fresh session, 03:41-04:20 UTC): `benchmarks/tum_rgbd.py` (loader, scorer, four-panel pictures from true cameras no run used), false-cut fix `video_prep.same_scene`, results for fr1_xyz, fr1_desk, fr2_desk_with_person in DUET_CHANGES §12 and `results/tum/`; pictures in the backup folder `compare/tum_*.png`. 234 passed.
+- Backups: the clone is shallow, so the checkpoint bundle from 04:20 on is incremental on top of dad430c; the full bundle up to dad430c is kept as `duet-precision-inspect-upto-dad430c.bundle` (restore that first, then fetch the newer bundle). GitHub has everything.
+- Next: real A/B of `depth_edge_snap` / `depth_plane_flatten` on the 3 clips; lost frames on fast motion (fr1_desk); fr2_desk_with_person window that contains the person; novel-view colour.
+- Other real sets checked: Tanks and Temples (license grant: non-commercial research only), Bonn RGB-D Dynamic (no license stated): both left out.
 - Next weakness queued meanwhile: lens check picked a wrong focal on the moving_object clip when forced on (AbsRel 0.063 -> 0.133).
