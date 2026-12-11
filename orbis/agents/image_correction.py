@@ -63,6 +63,11 @@ class AgentConfig:
     candidates: tuple = ("snap", "flatten", "snap+flatten")
     min_source_gain_db: float = 0.3    # keep a candidate only if the world redraws the photo >= this much better
     max_coverage_drop: float = 0.01    # ... and it opens no more than 1 % new holes in the probe views
+    # Leave depth alone when its flat surfaces are already clean: on true depth the source-redraw gain can rise
+    # while the world gets worse from new viewpoints (run 1: 7 of 16 true-depth shots made worse). Measured
+    # tight-plane RMS / depth: true depth 0.0016-0.0043, simulated monocular depth 0.008-0.011. Calibrated on
+    # simulated rooms only; check it on real depth models before trusting it there.
+    min_plane_noise_rel: float = 0.006
     stretch_ratio: float = 3.0         # diagnostics: a probe pixel is "stretched" past this area ratio
     probe_scale: float | None = None   # probe moves are scaled by median depth / 3 m (None) or by this factor
     probes: tuple = field(default=PROBES)
@@ -176,10 +181,16 @@ def correct_photo_depth(photo: np.ndarray, result: GeometryResult, settings, cfg
     findings = {"source_psnr": base["source_psnr"], "source_score": base["source_score"],
                 "probe_coverage": base["coverage"], "stretched_share": base["stretched_share"],
                 "plane_noise_rel": None if noise is None else round(noise, 5)}
-    report = {"agent": "image_correction", "version": 2, "probe_scale_m": round(scale, 4), "findings": findings,
+    report = {"agent": "image_correction", "version": 3, "probe_scale_m": round(scale, 4), "findings": findings,
               "plan": list(cfg.candidates), "candidates": {}, "chosen": "none", "reason": ""}
     if base["source_psnr"] is None:
         report["reason"] = "the uncorrected world does not redraw the photo at all; nothing to compare against"
+        report["seconds"] = round(time.time() - t0, 2)
+        return result, report
+    if noise is not None and noise < cfg.min_plane_noise_rel:
+        report["plan"] = []
+        report["reason"] = (f"flat surfaces already fit planes within {noise:.4f} of depth (below "
+                            f"{cfg.min_plane_noise_rel}); left the depth alone")
         report["seconds"] = round(time.time() - t0, 2)
         return result, report
 

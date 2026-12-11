@@ -13,7 +13,8 @@ shot, the variant with the best held-out PSNR using the truth (an upper bound no
 
 Depth models: ``soft`` (the simulated monocular model of image_accuracy.py), ``soft-hard`` (the same with softer
 edges, a stronger warp and more noise), ``oracle`` (true depth: the agent must not make a perfect world worse).
-All three are simulated; real-model runs need huggingface.co (docs/REAL_MODEL_TESTS.md).
+These three are simulated. ``dav2`` runs the real Depth Anything V2 Small (Apache-2.0) on each synthetic photo,
+fitted to the true depth by scale and shift; it downloads weights from Hugging Face the first time.
 
     python -I benchmarks/correction_agent_ab.py --models soft soft-hard oracle --shots 12 --out results/correction_agent_ab.json [--pictures DIR]
 """
@@ -71,6 +72,36 @@ class _Sim:
         if self.model != "oracle":
             d = soften(d, m, self.seed, **DEGRADE[self.model])
         return GeometryResult(d, m, self.cam.K, None, True)
+
+
+REAL = {"dav2": "depth-anything-v2-small"}  # Apache-2.0; MoGe-2 weights are CC BY-NC-SA now, so not used
+_REAL_CACHE: dict = {}
+
+
+class _Real:
+    """A real depth model on the synthetic photo, through image_accuracy.RealGeometry: a relative model is fitted to
+    the true depth (scale + shift in disparity) and the true intrinsics are kept, so the run measures shape errors
+    (edges, flatness), not scale. The model runs once per shot; every variant and the agent get the same depth."""
+
+    def __init__(self, room, cam, model, seed):
+        self.room, self.cam, self.model, self.seed = room, cam, model, seed
+
+    def get(self, task):
+        assert task == "geometry"
+        return self
+
+    def __call__(self, image, fov_x=None, resolution_level=7):
+        key = (self.model, self.seed)
+        if key not in _REAL_CACHE:
+            from benchmarks.image_accuracy import RealGeometry
+            rg = _REAL_CACHE.setdefault(("_mm", self.model), RealGeometry(REAL[self.model], self.room, self.cam))
+            rg.room, rg.cam = self.room, self.cam
+            _REAL_CACHE[key] = rg(image, resolution_level=resolution_level)
+        return _REAL_CACHE[key]
+
+
+def _geometry(room, cam, model, seed):
+    return (_Real if model in REAL else _Sim)(room, cam, model, seed)
 
 
 def _held_out_cams(cam):
@@ -131,13 +162,13 @@ def run_shot(seed, eye, target, model, cfg, keep_renders=False) -> dict:
         w = World({"mode": "agent_ab"})
         s = Settings(depth_edge_snap=snap, depth_plane_flatten=flat, sky_dilate_px=0)
         t0 = time.time()
-        v = image_to_world_view(w, photo, _Sim(room, cam, model, seed), s)
+        v = image_to_world_view(w, photo, _geometry(room, cam, model, seed), s)
         r = score_world(w, v, room, cam, photo, gt_d, gt_m, keep_renders)
         r["seconds"] = round(time.time() - t0, 2)
         out["variants"][name] = r
     w = World({"mode": "agent_ab"})
     s = Settings(sky_dilate_px=0)
-    cm = CorrectingModels(_Sim(room, cam, model, seed), s, cfg)
+    cm = CorrectingModels(_geometry(room, cam, model, seed), s, cfg)
     t0 = time.time()
     v = image_to_world_view(w, photo, cm, s)
     secs = time.time() - t0
@@ -204,10 +235,15 @@ def main(argv=None):
     ap.add_argument("--shots", type=int, default=12, help="4 standard shots plus N-4 extra ones")
     ap.add_argument("--out", default=None)
     ap.add_argument("--pictures", default=None, help="folder for before/after pictures")
+    ap.add_argument("--fresh", type=int, default=None, metavar="SEED",
+                    help="only new shots drawn with this generator seed (none of the shots the agent was designed on)")
     a = ap.parse_args(argv)
     cfg = AgentConfig()
-    shot_list = list(SHOTS) + extra_shots(max(0, a.shots - len(SHOTS)) + 6)
-    result = {"agent_config": {k: v for k, v in cfg.__dict__.items() if k != "probes"},
+    if a.fresh is not None:
+        shot_list = [(1000 + a.fresh * 100 + i, e, t) for i, (_, e, t) in enumerate(extra_shots(a.shots + 8, a.fresh))]
+    else:
+        shot_list = list(SHOTS) + extra_shots(max(0, a.shots - len(SHOTS)) + 6)
+    result = {"fresh_seed": a.fresh, "agent_config": {k: v for k, v in cfg.__dict__.items() if k != "probes"},
               "probes": [p[0] for p in cfg.probes], "simulated": True, "runs": []}
     for model in a.models:
         shots = []

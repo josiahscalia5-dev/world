@@ -53,10 +53,17 @@ def test_a_correction_that_does_not_verify_is_reverted():
 def test_true_depth_is_not_made_worse():
     photo, r = _shot(0, soft=False)
     out, rep = correct_photo_depth(photo, r, Settings(sky_dilate_px=0))
-    if rep["chosen"] != "none":  # allowed only if the world redraws the photo better
-        assert rep["candidates"][rep["chosen"]]["checks"]["source_gain_db"] >= 0.3
-    ok = r.valid & np.isfinite(r.depth)
-    assert np.mean(np.abs(out.depth[ok] - r.depth[ok]) / r.depth[ok]) < 0.02
+    # clean depth is recognised before any correction is tried, and left exactly as it was
+    assert rep["findings"]["plane_noise_rel"] < 0.006
+    assert rep["plan"] == [] and rep["chosen"] == "none"
+    assert out is r
+
+
+def test_noisy_depth_still_gets_candidates_tried():
+    photo, r = _shot(0)
+    _, rep = correct_photo_depth(photo, r, Settings(sky_dilate_px=0))
+    assert rep["findings"]["plane_noise_rel"] >= 0.006
+    assert set(rep["candidates"]) == {"snap", "flatten", "snap+flatten"}
 
 
 def test_correcting_models_wraps_only_the_geometry_model():
