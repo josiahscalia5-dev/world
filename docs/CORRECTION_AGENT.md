@@ -64,7 +64,18 @@ would be left alone more often, which is the safe direction.
 
 ### Per-region agent
 
-See the section added below once the fresh run (`results/region_agent_ab_fresh9.json`) finished.
+Fresh photos drawn with a new seed (16 per model, none used to design either agent; `results/region_agent_ab_fresh9.json`):
+
+| Depth | none | best fixed | whole-photo agent | region agent | region vs none | region vs whole-photo |
+|---|---|---|---|---|---|---|
+| simulated, typical errors | 36.97 dB | 37.20 | 37.57 | **37.71** | +0.74, 12 / 1 / 3 | +0.13, 7 / 1 / 8 |
+| simulated, heavy errors | 35.37 | 35.37 (none) | 35.70 | **35.87** | +0.50, 10 / 0 / 6 | +0.16, 8 / 0 / 8 |
+| real: Depth Anything V2 Small | 35.53 | 35.73 (snap) | 35.84 | **35.93** | +0.40, 9 / 1 / 6 | +0.09, 5 / 1 / 10 |
+
+(better / worse / same; worst single photo: -0.19, 0.00 and -0.28 dB against none.) On these photos the region
+agent kept "regions that helped" 13 times, "whole-photo fix minus regions that hurt" 5 times, and fell back to the
+whole-photo choice or no change in the rest. Cost: about 3-4 times the whole-photo agent (one scratch lift per
+plane and per edge segment).
 
 ## Negative results (kept so nobody repeats them)
 
