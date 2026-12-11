@@ -44,13 +44,32 @@ def align_to_gt(world, cams, ids):
     return (1.0, R, gt_c.mean(0) - R @ est_c.mean(0)), est_c, gt_c
 
 
+def depth_scale(world, gt_depths: list) -> float | None:
+    """Median ratio of true to estimated depth over all views: the world's scale when centres cannot fix it."""
+    r = []
+    for v in world.views:
+        g = gt_depths[v.id]
+        m = np.isfinite(g) & v.valid & np.isfinite(v.depth) & (v.depth > 0)
+        if m.any():
+            r.append(g[m][::5] / v.depth[m][::5])
+    return float(np.median(np.concatenate(r))) if r else None
+
+
 def reconstruction_metrics(world, cams: list, gt_depths: list) -> dict:
     """Metrics of a reconstructed world whose view ids index `cams` / `gt_depths`."""
     ids = [v.id for v in world.views]
     (s, R, t), est_c, gt_c = align_to_gt(world, cams, ids)
+    scale_from = "trajectory"
+    if s == 1.0 and len(ids) >= 2 and np.allclose(est_c, est_c.mean(0), atol=1e-6):
+        # tripod pan: the centres say nothing about scale, so take it from depth (otherwise every depth and
+        # surface metric of a rotation-only world measures the depth model's scale, not the reconstruction)
+        sd = depth_scale(world, gt_depths)
+        if sd:
+            mu = est_c.mean(0)
+            s, t, scale_from = sd, gt_c.mean(0) - sd * R @ mu, "depth"
     ate = float(np.sqrt(np.mean(np.sum((s * est_c @ R.T + t - gt_c) ** 2, 1))))
     res = {"registered": len(ids), "pose_ate_rmse_m": round(ate, 4), "scale_error": round(abs(1 - s), 4),
-           "sim3_scale": round(float(s), 4)}
+           "sim3_scale": round(float(s), 4), "scale_from": scale_from}
 
     absrel, d1 = [], []
     for v in world.views:

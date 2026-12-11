@@ -5,7 +5,7 @@ Maintained by Claude Duet. Updated at every checkpoint (`scripts/duet_checkpoint
 `docs/CHECKPOINT.md` (Claude Code's latest state and FIX FIRST list), `DUET_CHANGES.md` (Duet's work in detail)
 and `docs/STATUS.md` (full history and results).
 
-Last updated: 2026-12-11 01:10 UTC (round 3, session 2: image accuracy + real-model test guide).
+Last updated: 2026-12-11 01:35 UTC (round 3: image accuracy, first real-model results, test guide).
 
 ## 1. Where the code is (branches)
 
@@ -68,8 +68,12 @@ Round 3 (`duet/precision-inspect`, Dec 11 00:50-01:10 UTC, fresh session):
   official Hugging Face download domains. Exact error: `curl: (56) CONNECT tunnel failed, response 403`; the agent
   proxy reports `huggingface.co:443 — connect_rejected, HTTP 403 (this session's network settings don't allow
   this host)`. Blocked domain: `huggingface.co` (the first host any download touches; the weights' CDN hosts were
-  never reached). Settings changes reach only sessions started after them. Do not retry in an older session and do
-  not fetch weights through any other host or the HF connector.
+  never reached). **At 01:07 UTC it started working in this same session** (no restart needed). Weights now
+  cached here: MoGe-2 ViT-S and Depth Anything V2 Small (229 MB in ~/.cache/huggingface; lost with the container).
+- ✅ **First real-model results** (CPU): image accuracy with MoGe-2 ViT-S and DA-V2 Small, and the full 9-scenario
+  video suite with MoGe-2 ViT-S: all 9 make a world, pose error < 3 cm. Tables in `docs/REAL_MODEL_TESTS.md`
+  §3-§4; JSON in `results/*_cpu.json`. Neither depth correction meets the decision rule, so both stay off.
+- ✅ Scoring fix: `benchmarks/video_metrics.py` takes rotation-only worlds' scale from depth (`scale_from`).
 - ✅ `docs/REAL_MODEL_TESTS.md`: exact models (repo, license, size, RAM), setup and the three tests (video suite,
   image accuracy, one real photo) with pass bars, Duet's numbers to compare and a decision rule. Written for
   Claude Code on the owner's PC, also usable by a Duet session that can reach huggingface.co.
@@ -91,6 +95,7 @@ Round 3 (`duet/precision-inspect`, Dec 11 00:50-01:10 UTC, fresh session):
 ## 4. Test results (real runs, this environment)
 
 - 2026-12-11 01:08 UTC, round 3: **219 passed, 1 skipped, 0 failed** in 106 s.
+- 2026-12-11 01:33 UTC, after the scoring fix: **219 passed, 1 skipped, 0 failed** in 105 s.
 - 2026-12-11 00:35 UTC, after the flow fallback: **212 passed, 1 skipped, 0 failed** in 112 s.
 - 2026-12-11 00:25 UTC, after the rotation fallback: 205 passed, 1 skipped, 0 failed in 100 s.
 - 2026-12-11 00:12 UTC, `duet/precision-inspect`, full suite `python -m pytest -q`: **194 passed, 1 skipped, 0
@@ -127,9 +132,9 @@ To recreate: `pip install -e .` on the PC (GPU), or the list above on a CPU box.
 1. **Video V3 robust reconstruction** (AI_HANDOFF_BRIEF §3.4): cel, rotation, cut and low-texture clips make no
    world today. Done: SfM quality report, rotation-only fallback, flow + depth fallback (all 9 scenarios make a
    world with oracle depth), one world per scene of a cut video. Next: the same run with the real depth model. 🧪
-2. **Real model tests** (first thing in a session that can reach huggingface.co): `docs/REAL_MODEL_TESTS.md`
-   §3 (video suite with MoGe-2 ViT-S on CPU) and §4 (`benchmarks/image_accuracy.py --model moge --compare`), then
-   apply its decision rule to the two depth corrections. Check RAM/disk first (ViT-S: ~140 MB, 0.6 GB RAM).
+2. Real-model follow-ups (CPU runs done, see REAL_MODEL_TESTS §3-§4): hud overlay leaking into depth (AbsRel
+   0.18); cel / lowtex pose error 2-3 cm; MoGe metric scale 1.4-2.4x off on synthetic renders (needs a scale
+   reference); GPU ViT-L and real photos on the PC (Claude Code, REAL_MODEL_TESTS §2-§5).
 3. Image reconstruction accuracy, next steps: an automatic correction agent that runs `orbis.inspect` on the
    image world and picks corrections per photo (no-reference signals: streak share, floor flatness, source-view
    score); held-out-view scoring of real photos via a small second-photo or video benchmark.

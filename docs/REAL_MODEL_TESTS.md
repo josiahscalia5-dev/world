@@ -1,8 +1,8 @@
 # Real AI model tests: what to run on the owner's PC (for Claude Code)
 
-Written by Claude Duet, 2026-12-11. Duet's cloud computer cannot reach huggingface.co (its network settings
-refuse the host), so every number Duet has for video and image worlds so far comes from **oracle** or
-**simulated** depth, not a real model. These steps run the same benchmarks with the real models on the owner's
+Written by Claude Duet, 2026-12-11. Until 01:07 UTC Duet's cloud computer could not reach huggingface.co; it
+can now, and Duet's first real-model CPU results are in §3 and §4. On the PC these steps add GPU runs
+(MoGe-2 ViT-L) and real photos. These steps run the same benchmarks with the real models on the owner's
 Windows PC. Everything here is free: public weights, no paid API, no rented GPU, no Hugging Face jobs. Nothing
 here changes the homepage or workspace designs.
 
@@ -61,6 +61,29 @@ scenario, 9 scenarios.
 - record `depth_absrel`, `fscore@10cm`, `holdout_ref_psnr` as the first real numbers (STATUS §5e has the
   pre-Duet MoGe baseline for clean / moving_object / hud / exposure to compare against).
 
+**Real model, video suite, Duet CPU box, Dec 11 01:12-01:30 UTC** (MoGe-2 ViT-S on CPU, real COLMAP, frame
+preparation on, 24 frames at 480x360; `results/video_suite_moge_vits_cpu.json`). All 9 scenarios make a world,
+including cel, rotation, cut and lowtex, which made none before round 2. Pose error is under 3 cm everywhere.
+
+| Scenario | Status | Frames | Pose error (m) | Scale to truth | Depth AbsRel | F@10cm | Held-out PSNR |
+|---|---|---|---|---|---|---|---|
+| clean | ok | 24 | 0.0028 | 2.2099 | 0.054 | 0.3431 | 28.27 |
+| moving_object | ok | 24 | 0.0064 | 2.1722 | 0.0627 | 0.4117 | 21.59 |
+| hud | ok | 24 | 0.0064 | 1.7152 | 0.1785 | 0.0901 | 22.52 |
+| cel | ok | 24 | 0.0277 | 1.8983 | 0.0989 | 0.1985 | 25.28 |
+| rotation | ok | 24 | 0.0 | 1.7051 | 0.0393 | 0.655 | 30.6 |
+| cut | ok | 12 | 0.0059 | 2.3538 | 0.0381 | 0.3075 | 29.05 |
+| lowtex | ok | 24 | 0.0199 | 1.3814 | 0.1179 | 0.2834 | 25.47 |
+| exposure | ok | 24 | 0.0037 | 2.2135 | 0.053 | 0.3603 | 28.27 |
+| blur_dup | ok | 20 | 0.0046 | 2.2 | 0.0799 | 0.2829 | 27.35 |
+
+Findings: (1) MoGe-2 ViT-S's metric scale is 1.4-2.4x off on these synthetic renders (they lack real-world size
+cues), so metric scale needs a reference on real footage too. (2) Rotation-only clips were scored with scale 1
+because camera centres cannot fix it; `benchmarks/video_metrics.py` now takes the scale from depth there
+(`scale_from: depth`), which moved rotation from AbsRel 0.41 / F 0.006 (a scoring artifact) to 0.039 / 0.66.
+(3) hud is the weakest (AbsRel 0.18): the overlay still leaks into depth. (4) cel and lowtex have 2-3 cm pose
+error, about 5x the textured scenarios.
+
 If cel / cut / lowtex fail with the real model but passed with oracle depth, that is the most useful result:
 send `results/video_suite_moge_pc.json` back to Duet (commit it on a `pc/` branch or upload it in Duet's chat).
 
@@ -95,6 +118,22 @@ Duet's numbers for comparison (simulated "soft" model: true depth + soft edges +
 | edge snap | 37.47 | 0.0172 | 0.0174 | 3.24 cm | 0.0377 |
 | plane flatten | 37.38 | 0.0158 | 0.0154 | 2.88 cm | 0.0317 |
 | both | 37.67 | 0.0168 | 0.0168 | 2.95 cm | 0.0358 |
+
+**Real models, Duet CPU box, Dec 11 01:10 UTC** (huggingface.co became reachable; MoGe-2 ViT-S and Depth Anything
+V2 Small, CPU, 320x240 synthetic photos; `results/image_accuracy_moge_vits_cpu.json`, `..._dav2_cpu.json`):
+
+| Model / variant | held-out PSNR | held-out AbsRel | floor RMS | edge-band AbsRel |
+|---|---|---|---|---|
+| MoGe-2 S plain | 36.89 dB | 0.0470 | 4.38 cm | 0.054 |
+| MoGe-2 S + edge snap | 37.32 | 0.0483 | 4.45 | 0.069 |
+| MoGe-2 S + plane flatten | 37.10 | 0.0471 | 4.32 | 0.057 |
+| DA-V2 S plain | 36.25 | 0.0412 | 7.57 | 0.052 |
+| DA-V2 S + edge snap | 37.28 | 0.0423 | 7.60 | 0.068 |
+| DA-V2 S + plane flatten | 36.39 | 0.0411 | 7.50 | 0.052 |
+
+By the decision rule neither correction is switched on: neither improves depth or floor flatness by 5%. Edge
+snapping does make held-out views look better (+0.4 dB MoGe, +1.0 dB Depth Anything) at a ~3% depth cost, so it
+is a candidate "visual quality" option, not an accuracy fix. These are synthetic rooms, not real photos.
 
 So on simulated depth: plane flattening makes floors ~11% flatter and depth ~6% better at a 0.2 dB cost;
 edge snapping is neutral to slightly worse on these textured rooms. Real MoGe edges and warps differ from the

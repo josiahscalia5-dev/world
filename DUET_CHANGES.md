@@ -287,6 +287,12 @@ plus depth AbsRel, edge-band AbsRel, floor RMS and streak share. Two opt-in corr
 Both stay off by default until `docs/REAL_MODEL_TESTS.md` §4 runs with the real model. Tests:
 `tests/test_depth_refine.py` (6). Full suite 219 passed, 1 skipped, 0 failed.
 
+## 11. First real-model results (round 3)
+
+huggingface.co became reachable at 01:07 UTC. MoGe-2 ViT-S on CPU: all 9 video suite scenarios make a world, pose
+error < 3 cm; image worlds have 4.7% depth AbsRel and 36.9 dB held-out PSNR. Rotation-only scoring now takes scale
+from depth. Details and tables: `docs/REAL_MODEL_TESTS.md` §3-§4.
+
 ## Round 2 checkpoint log
 
 - 23:44 UTC: read `sync/pc-latest` (995a362) and `integration/duet-ef22c63` (e8d3ffe), COORDINATION.md and
