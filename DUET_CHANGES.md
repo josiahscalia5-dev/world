@@ -199,6 +199,17 @@ python -m pytest -q tests/test_inspect.py tests/test_lighting.py tests/test_bund
 (Claude Code's) fails in this environment with or without these changes: its export job needs the numba
 renderer, which is not installed here. Please re-run it on the PC.
 
+### Full repository suite (after the owner approved installing the repo's own packages)
+
+Installed here from PyPI, all listed in `pyproject.toml`: scipy, numba, scikit-image, opencv-python-headless,
+trimesh, xatlas, fast-simplification, pyyaml, imageio. Not installed: torch, transformers, diffusers, pycolmap.
+
+`python -m pytest -q --ignore=tests/test_completion.py --ignore=tests/test_video_prep.py --ignore=tests/test_video_sfm.py`
+**154 passed, 1 skipped, 4 failed in 36 s.** All 4 failures need torch (`test_assistant.py` x2, the edit job
+and the estimate job in `test_service.py`). The three ignored files need torch or pycolmap at import. The engine
+service's post-processing test now passes with the inspection step included. With numba present the inspection
+uses the engine's triangle rasterizer (verified: `renderer: "triangles"`).
+
 ## Round 2 checkpoint log
 
 - 23:44 UTC: read `sync/pc-latest` (995a362) and `integration/duet-ef22c63` (e8d3ffe), COORDINATION.md and
