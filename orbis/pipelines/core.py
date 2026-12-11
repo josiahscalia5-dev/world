@@ -40,7 +40,7 @@ class Settings:
     bg_layer_px: int = 24  # hidden background continued behind occluding edges (0 = off)
     # estimated surroundings outside a single photo's frame, as a share of its long side (0 = off); labelled
     # LABEL_LAYER and counted in world.meta["estimated"] so it is never mistaken for observed geometry (Duet).
-    # On 12 real TUM photos: full-frame PSNR of new views 13.36 -> 15.76 dB, unseen area covered 57% -> 86%,
+    # On 12 real TUM photos: full-frame PSNR of new views 13.36 -> 15.67 dB, unseen area covered 57% -> 88%,
     # observed pixels unchanged (-0.02 dB); +1.3 s per photo (results/real/photo_estimated_margin.json)
     estimated_margin: float = 0.25
     sky_dilate_px: int = 24  # sky dome continued behind silhouettes against the sky

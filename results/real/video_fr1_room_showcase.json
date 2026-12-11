@@ -1,0 +1,25 @@
+{
+ "clip": "rgbd_dataset_freiburg1_room",
+ "source": "TUM RGB-D, CC BY 4.0",
+ "depth_model": "depth-anything-v2-small",
+ "before": {
+  "seconds": 28.3,
+  "splats": 125252,
+  "holdout": {
+   "psnr": 6.883,
+   "ssim": 0.1531,
+   "coverage": 0.5928,
+   "n": 3
+  }
+ },
+ "after": {
+  "seconds": 19.5,
+  "splats": 219753,
+  "holdout": {
+   "psnr": 13.472,
+   "ssim": 0.4659,
+   "coverage": 0.8907,
+   "n": 3
+  }
+ }
+}

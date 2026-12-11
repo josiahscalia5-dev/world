@@ -3,7 +3,7 @@
   {
    "seq": "rgbd_dataset_freiburg3_long_office_household",
    "frame": 3,
-   "dav2": {
+   "dav2:estimated_margin=0": {
     "psnr": 27.64,
     "psnr_exposure_matched": 27.68,
     "psnr_edge_band": 23.993,
@@ -15,35 +15,23 @@
     "unseen_share": 0.179,
     "unseen_covered": 0.834
    },
-   "dav2:estimated_margin=0.25": {
+   "dav2": {
     "psnr": 27.64,
     "psnr_exposure_matched": 27.68,
     "psnr_edge_band": 23.993,
     "psnr_interior": 29.257,
     "edge_band_share": 0.188,
     "hole_share": 0.012,
-    "psnr_full_frame_em": 20.22,
-    "psnr_unseen_covered_em": 22.907,
+    "psnr_full_frame_em": 20.6,
+    "psnr_unseen_covered_em": 24.007,
     "unseen_share": 0.179,
-    "unseen_covered": 0.884
-   },
-   "dav2:estimated_margin=0.4": {
-    "psnr": 27.64,
-    "psnr_exposure_matched": 27.68,
-    "psnr_edge_band": 23.993,
-    "psnr_interior": 29.257,
-    "edge_band_share": 0.188,
-    "hole_share": 0.012,
-    "psnr_full_frame_em": 20.22,
-    "psnr_unseen_covered_em": 22.907,
-    "unseen_share": 0.179,
-    "unseen_covered": 0.884
+    "unseen_covered": 0.894
    }
   },
   {
    "seq": "rgbd_dataset_freiburg3_long_office_household",
    "frame": 20,
-   "dav2": {
+   "dav2:estimated_margin=0": {
     "psnr": 20.49,
     "psnr_exposure_matched": 21.03,
     "psnr_edge_band": 17.267,
@@ -55,35 +43,23 @@
     "unseen_share": 0.288,
     "unseen_covered": 0.603
    },
-   "dav2:estimated_margin=0.25": {
+   "dav2": {
     "psnr": 20.49,
     "psnr_exposure_matched": 21.03,
     "psnr_edge_band": 17.267,
     "psnr_interior": 21.687,
     "edge_band_share": 0.18,
     "hole_share": 0.015,
-    "psnr_full_frame_em": 17.217,
-    "psnr_unseen_covered_em": 16.547,
+    "psnr_full_frame_em": 18.03,
+    "psnr_unseen_covered_em": 17.67,
     "unseen_share": 0.288,
-    "unseen_covered": 0.894
-   },
-   "dav2:estimated_margin=0.4": {
-    "psnr": 20.49,
-    "psnr_exposure_matched": 21.03,
-    "psnr_edge_band": 17.267,
-    "psnr_interior": 21.687,
-    "edge_band_share": 0.18,
-    "hole_share": 0.015,
-    "psnr_full_frame_em": 17.217,
-    "psnr_unseen_covered_em": 16.547,
-    "unseen_share": 0.288,
-    "unseen_covered": 0.894
+    "unseen_covered": 0.925
    }
   },
   {
    "seq": "rgbd_dataset_freiburg3_long_office_household",
    "frame": 37,
-   "dav2": {
+   "dav2:estimated_margin=0": {
     "psnr": 18.927,
     "psnr_exposure_matched": 19.46,
     "psnr_edge_band": 16.137,
@@ -95,35 +71,23 @@
     "unseen_share": 0.317,
     "unseen_covered": 0.614
    },
-   "dav2:estimated_margin=0.25": {
-    "psnr": 18.94,
-    "psnr_exposure_matched": 19.473,
-    "psnr_edge_band": 16.183,
+   "dav2": {
+    "psnr": 18.943,
+    "psnr_exposure_matched": 19.477,
+    "psnr_edge_band": 16.197,
     "psnr_interior": 19.703,
     "edge_band_share": 0.155,
     "hole_share": 0.007,
-    "psnr_full_frame_em": 16.307,
-    "psnr_unseen_covered_em": 14.563,
+    "psnr_full_frame_em": 16.49,
+    "psnr_unseen_covered_em": 14.67,
     "unseen_share": 0.317,
-    "unseen_covered": 0.92
-   },
-   "dav2:estimated_margin=0.4": {
-    "psnr": 18.94,
-    "psnr_exposure_matched": 19.473,
-    "psnr_edge_band": 16.183,
-    "psnr_interior": 19.703,
-    "edge_band_share": 0.155,
-    "hole_share": 0.007,
-    "psnr_full_frame_em": 16.27,
-    "psnr_unseen_covered_em": 14.527,
-    "unseen_share": 0.317,
-    "unseen_covered": 0.925
+    "unseen_covered": 0.94
    }
   },
   {
    "seq": "rgbd_dataset_freiburg3_long_office_household",
    "frame": 54,
-   "dav2": {
+   "dav2:estimated_margin=0": {
     "psnr": 18.32,
     "psnr_exposure_matched": 18.69,
     "psnr_edge_band": 16.947,
@@ -135,35 +99,23 @@
     "unseen_share": 0.315,
     "unseen_covered": 0.571
    },
-   "dav2:estimated_margin=0.25": {
+   "dav2": {
     "psnr": 18.32,
     "psnr_exposure_matched": 18.69,
     "psnr_edge_band": 16.95,
     "psnr_interior": 18.643,
     "edge_band_share": 0.159,
     "hole_share": 0.011,
-    "psnr_full_frame_em": 16.69,
-    "psnr_unseen_covered_em": 17.943,
+    "psnr_full_frame_em": 16.74,
+    "psnr_unseen_covered_em": 18.0,
     "unseen_share": 0.315,
-    "unseen_covered": 0.816
-   },
-   "dav2:estimated_margin=0.4": {
-    "psnr": 18.32,
-    "psnr_exposure_matched": 18.69,
-    "psnr_edge_band": 16.95,
-    "psnr_interior": 18.643,
-    "edge_band_share": 0.159,
-    "hole_share": 0.011,
-    "psnr_full_frame_em": 16.69,
-    "psnr_unseen_covered_em": 17.943,
-    "unseen_share": 0.315,
-    "unseen_covered": 0.816
+    "unseen_covered": 0.832
    }
   },
   {
    "seq": "rgbd_dataset_freiburg3_long_office_household",
    "frame": 71,
-   "dav2": {
+   "dav2:estimated_margin=0": {
     "psnr": 20.51,
     "psnr_exposure_matched": 20.643,
     "psnr_edge_band": 18.687,
@@ -175,35 +127,23 @@
     "unseen_share": 0.326,
     "unseen_covered": 0.68
    },
-   "dav2:estimated_margin=0.25": {
+   "dav2": {
     "psnr": 20.51,
     "psnr_exposure_matched": 20.643,
     "psnr_edge_band": 18.687,
     "psnr_interior": 21.147,
     "edge_band_share": 0.201,
     "hole_share": 0.016,
-    "psnr_full_frame_em": 17.51,
-    "psnr_unseen_covered_em": 18.01,
+    "psnr_full_frame_em": 17.727,
+    "psnr_unseen_covered_em": 18.29,
     "unseen_share": 0.326,
-    "unseen_covered": 0.879
-   },
-   "dav2:estimated_margin=0.4": {
-    "psnr": 20.51,
-    "psnr_exposure_matched": 20.643,
-    "psnr_edge_band": 18.687,
-    "psnr_interior": 21.147,
-    "edge_band_share": 0.201,
-    "hole_share": 0.016,
-    "psnr_full_frame_em": 17.51,
-    "psnr_unseen_covered_em": 18.01,
-    "unseen_share": 0.326,
-    "unseen_covered": 0.879
+    "unseen_covered": 0.888
    }
   },
   {
    "seq": "rgbd_dataset_freiburg3_long_office_household",
    "frame": 88,
-   "dav2": {
+   "dav2:estimated_margin=0": {
     "psnr": 20.007,
     "psnr_exposure_matched": 20.323,
     "psnr_edge_band": 18.51,
@@ -215,35 +155,23 @@
     "unseen_share": 0.361,
     "unseen_covered": 0.59
    },
-   "dav2:estimated_margin=0.25": {
+   "dav2": {
     "psnr": 20.007,
     "psnr_exposure_matched": 20.32,
     "psnr_edge_band": 18.507,
     "psnr_interior": 20.58,
     "edge_band_share": 0.221,
     "hole_share": 0.005,
-    "psnr_full_frame_em": 17.077,
-    "psnr_unseen_covered_em": 16.567,
+    "psnr_full_frame_em": 18.05,
+    "psnr_unseen_covered_em": 18.14,
     "unseen_share": 0.361,
-    "unseen_covered": 0.881
-   },
-   "dav2:estimated_margin=0.4": {
-    "psnr": 20.007,
-    "psnr_exposure_matched": 20.32,
-    "psnr_edge_band": 18.507,
-    "psnr_interior": 20.58,
-    "edge_band_share": 0.221,
-    "hole_share": 0.005,
-    "psnr_full_frame_em": 17.197,
-    "psnr_unseen_covered_em": 16.533,
-    "unseen_share": 0.361,
-    "unseen_covered": 0.9
+    "unseen_covered": 0.893
    }
   },
   {
    "seq": "rgbd_dataset_freiburg1_desk",
    "frame": 3,
-   "dav2": {
+   "dav2:estimated_margin=0": {
     "psnr": 18.02,
     "psnr_exposure_matched": 19.553,
     "psnr_edge_band": 15.73,
@@ -255,35 +183,23 @@
     "unseen_share": 0.68,
     "unseen_covered": 0.253
    },
-   "dav2:estimated_margin=0.25": {
+   "dav2": {
     "psnr": 18.023,
-    "psnr_exposure_matched": 19.557,
-    "psnr_edge_band": 15.733,
-    "psnr_interior": 18.657,
+    "psnr_exposure_matched": 19.567,
+    "psnr_edge_band": 15.743,
+    "psnr_interior": 18.66,
     "edge_band_share": 0.174,
-    "hole_share": 0.005,
-    "psnr_full_frame_em": 9.95,
-    "psnr_unseen_covered_em": 13.317,
+    "hole_share": 0.004,
+    "psnr_full_frame_em": 9.267,
+    "psnr_unseen_covered_em": 10.853,
     "unseen_share": 0.68,
-    "unseen_covered": 0.614
-   },
-   "dav2:estimated_margin=0.4": {
-    "psnr": 18.023,
-    "psnr_exposure_matched": 19.557,
-    "psnr_edge_band": 15.733,
-    "psnr_interior": 18.657,
-    "edge_band_share": 0.174,
-    "hole_share": 0.005,
-    "psnr_full_frame_em": 10.48,
-    "psnr_unseen_covered_em": 13.263,
-    "unseen_share": 0.68,
-    "unseen_covered": 0.69
+    "unseen_covered": 0.63
    }
   },
   {
    "seq": "rgbd_dataset_freiburg1_desk",
    "frame": 20,
-   "dav2": {
+   "dav2:estimated_margin=0": {
     "psnr": 14.803,
     "psnr_exposure_matched": 16.283,
     "psnr_edge_band": 13.93,
@@ -295,35 +211,23 @@
     "unseen_share": 0.553,
     "unseen_covered": 0.43
    },
-   "dav2:estimated_margin=0.25": {
-    "psnr": 14.803,
-    "psnr_exposure_matched": 16.287,
-    "psnr_edge_band": 13.923,
-    "psnr_interior": 15.013,
+   "dav2": {
+    "psnr": 14.8,
+    "psnr_exposure_matched": 16.283,
+    "psnr_edge_band": 13.92,
+    "psnr_interior": 15.01,
     "edge_band_share": 0.163,
-    "hole_share": 0.003,
-    "psnr_full_frame_em": 13.307,
-    "psnr_unseen_covered_em": 13.15,
+    "hole_share": 0.002,
+    "psnr_full_frame_em": 12.603,
+    "psnr_unseen_covered_em": 11.4,
     "unseen_share": 0.553,
-    "unseen_covered": 0.808
-   },
-   "dav2:estimated_margin=0.4": {
-    "psnr": 14.803,
-    "psnr_exposure_matched": 16.287,
-    "psnr_edge_band": 13.923,
-    "psnr_interior": 15.013,
-    "edge_band_share": 0.163,
-    "hole_share": 0.003,
-    "psnr_full_frame_em": 13.473,
-    "psnr_unseen_covered_em": 13.087,
-    "unseen_share": 0.553,
-    "unseen_covered": 0.854
+    "unseen_covered": 0.887
    }
   },
   {
    "seq": "rgbd_dataset_freiburg1_desk",
    "frame": 38,
-   "dav2": {
+   "dav2:estimated_margin=0": {
     "psnr": 17.56,
     "psnr_exposure_matched": 19.097,
     "psnr_edge_band": 16.74,
@@ -335,35 +239,23 @@
     "unseen_share": 0.519,
     "unseen_covered": 0.59
    },
-   "dav2:estimated_margin=0.25": {
-    "psnr": 17.46,
-    "psnr_exposure_matched": 19.0,
-    "psnr_edge_band": 16.71,
-    "psnr_interior": 17.583,
+   "dav2": {
+    "psnr": 17.467,
+    "psnr_exposure_matched": 19.007,
+    "psnr_edge_band": 16.723,
+    "psnr_interior": 17.593,
     "edge_band_share": 0.138,
-    "hole_share": 0.004,
-    "psnr_full_frame_em": 16.64,
-    "psnr_unseen_covered_em": 16.767,
+    "hole_share": 0.003,
+    "psnr_full_frame_em": 16.75,
+    "psnr_unseen_covered_em": 16.36,
     "unseen_share": 0.519,
-    "unseen_covered": 0.961
-   },
-   "dav2:estimated_margin=0.4": {
-    "psnr": 17.46,
-    "psnr_exposure_matched": 19.0,
-    "psnr_edge_band": 16.71,
-    "psnr_interior": 17.583,
-    "edge_band_share": 0.138,
-    "hole_share": 0.004,
-    "psnr_full_frame_em": 16.673,
-    "psnr_unseen_covered_em": 16.773,
-    "unseen_share": 0.519,
-    "unseen_covered": 0.963
+    "unseen_covered": 0.971
    }
   },
   {
    "seq": "rgbd_dataset_freiburg1_desk",
    "frame": 55,
-   "dav2": {
+   "dav2:estimated_margin=0": {
     "psnr": 14.523,
     "psnr_exposure_matched": 15.103,
     "psnr_edge_band": 13.57,
@@ -375,35 +267,23 @@
     "unseen_share": 0.656,
     "unseen_covered": 0.486
    },
-   "dav2:estimated_margin=0.25": {
-    "psnr": 14.5,
-    "psnr_exposure_matched": 15.083,
-    "psnr_edge_band": 13.557,
-    "psnr_interior": 14.91,
-    "edge_band_share": 0.303,
-    "hole_share": 0.006,
-    "psnr_full_frame_em": 12.163,
-    "psnr_unseen_covered_em": 12.487,
+   "dav2": {
+    "psnr": 14.543,
+    "psnr_exposure_matched": 15.12,
+    "psnr_edge_band": 13.573,
+    "psnr_interior": 14.967,
+    "edge_band_share": 0.302,
+    "hole_share": 0.003,
+    "psnr_full_frame_em": 11.787,
+    "psnr_unseen_covered_em": 11.497,
     "unseen_share": 0.656,
-    "unseen_covered": 0.856
-   },
-   "dav2:estimated_margin=0.4": {
-    "psnr": 14.477,
-    "psnr_exposure_matched": 15.067,
-    "psnr_edge_band": 13.557,
-    "psnr_interior": 14.877,
-    "edge_band_share": 0.303,
-    "hole_share": 0.005,
-    "psnr_full_frame_em": 12.37,
-    "psnr_unseen_covered_em": 12.407,
-    "unseen_share": 0.656,
-    "unseen_covered": 0.904
+    "unseen_covered": 0.868
    }
   },
   {
    "seq": "rgbd_dataset_freiburg1_desk",
    "frame": 73,
-   "dav2": {
+   "dav2:estimated_margin=0": {
     "psnr": 17.69,
     "psnr_exposure_matched": 18.62,
     "psnr_edge_band": 14.593,
@@ -415,35 +295,23 @@
     "unseen_share": 0.481,
     "unseen_covered": 0.668
    },
-   "dav2:estimated_margin=0.25": {
+   "dav2": {
     "psnr": 17.69,
     "psnr_exposure_matched": 18.62,
-    "psnr_edge_band": 14.593,
+    "psnr_edge_band": 14.587,
     "psnr_interior": 18.653,
-    "edge_band_share": 0.163,
-    "hole_share": 0.009,
-    "psnr_full_frame_em": 14.517,
-    "psnr_unseen_covered_em": 13.45,
+    "edge_band_share": 0.162,
+    "hole_share": 0.008,
+    "psnr_full_frame_em": 14.073,
+    "psnr_unseen_covered_em": 12.827,
     "unseen_share": 0.481,
-    "unseen_covered": 0.873
-   },
-   "dav2:estimated_margin=0.4": {
-    "psnr": 17.69,
-    "psnr_exposure_matched": 18.62,
-    "psnr_edge_band": 14.593,
-    "psnr_interior": 18.653,
-    "edge_band_share": 0.163,
-    "hole_share": 0.009,
-    "psnr_full_frame_em": 14.513,
-    "psnr_unseen_covered_em": 13.45,
-    "unseen_share": 0.481,
-    "unseen_covered": 0.873
+    "unseen_covered": 0.89
    }
   },
   {
    "seq": "rgbd_dataset_freiburg1_desk",
    "frame": 90,
-   "dav2": {
+   "dav2:estimated_margin=0": {
     "psnr": 22.0,
     "psnr_exposure_matched": 22.323,
     "psnr_edge_band": 17.92,
@@ -455,34 +323,22 @@
     "unseen_share": 0.387,
     "unseen_covered": 0.517
    },
-   "dav2:estimated_margin=0.25": {
-    "psnr": 21.913,
-    "psnr_exposure_matched": 22.243,
-    "psnr_edge_band": 17.823,
-    "psnr_interior": 22.877,
+   "dav2": {
+    "psnr": 21.897,
+    "psnr_exposure_matched": 22.227,
+    "psnr_edge_band": 17.8,
+    "psnr_interior": 22.86,
     "edge_band_share": 0.108,
-    "hole_share": 0.003,
-    "psnr_full_frame_em": 17.513,
-    "psnr_unseen_covered_em": 15.25,
+    "hole_share": 0.002,
+    "psnr_full_frame_em": 15.927,
+    "psnr_unseen_covered_em": 12.72,
     "unseen_share": 0.387,
-    "unseen_covered": 0.954
-   },
-   "dav2:estimated_margin=0.4": {
-    "psnr": 21.913,
-    "psnr_exposure_matched": 22.243,
-    "psnr_edge_band": 17.823,
-    "psnr_interior": 22.877,
-    "edge_band_share": 0.108,
-    "hole_share": 0.003,
-    "psnr_full_frame_em": 17.513,
-    "psnr_unseen_covered_em": 15.25,
-    "unseen_share": 0.387,
-    "unseen_covered": 0.954
+    "unseen_covered": 0.97
    }
   }
  ],
  "summary": {
-  "dav2": {
+  "dav2:estimated_margin=0": {
    "psnr": 19.207,
    "psnr_exposure_matched": 19.9,
    "psnr_edge_band": 17.002,
@@ -494,29 +350,17 @@
    "unseen_share": 0.422,
    "unseen_covered": 0.57
   },
-  "dav2:estimated_margin=0.25": {
-   "psnr": 19.191,
-   "psnr_exposure_matched": 19.885,
-   "psnr_edge_band": 16.994,
-   "psnr_interior": 19.893,
+  "dav2": {
+   "psnr": 19.194,
+   "psnr_exposure_matched": 19.889,
+   "psnr_edge_band": 16.996,
+   "psnr_interior": 19.897,
    "edge_band_share": 0.179,
-   "hole_share": 0.008,
-   "psnr_full_frame_em": 15.759,
-   "psnr_unseen_covered_em": 15.913,
+   "hole_share": 0.007,
+   "psnr_full_frame_em": 15.67,
+   "psnr_unseen_covered_em": 15.536,
    "unseen_share": 0.422,
-   "unseen_covered": 0.862
-  },
-  "dav2:estimated_margin=0.4": {
-   "psnr": 19.189,
-   "psnr_exposure_matched": 19.884,
-   "psnr_edge_band": 16.994,
-   "psnr_interior": 19.89,
-   "edge_band_share": 0.179,
-   "hole_share": 0.008,
-   "psnr_full_frame_em": 15.844,
-   "psnr_unseen_covered_em": 15.891,
-   "unseen_share": 0.422,
-   "unseen_covered": 0.878
+   "unseen_covered": 0.882
   }
  }
 }

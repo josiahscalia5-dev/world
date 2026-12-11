@@ -246,3 +246,12 @@ The website (homepage and workspace) belongs to the homepage task and the owner.
   CLI, the service, the assistant or any page. Suggested wiring, owner's call: the service's create-world route
   builds a `WorldRequest` from what the user sent and calls `generate_world`; the assistant can show
   `world.meta["corrections"]` as "what was checked and fixed". `correct="off"` skips the agent (saves ~5 s/photo).
+- **20:15 UTC update (Duet, branch `duet/correction-agent`).** Changed shared files, both behind settings:
+  `orbis/pipelines/video.py` (relative depth fitted per frame by disparity scale and shift; SfM depth field on by
+  default) and `orbis/pipelines/core.py` (`Settings`: `video_depth_edges="drop"`, `video_depth_field=True`,
+  `video_colour_blend=True`, `video_relative_affine=True`, `estimated_margin=0.25`; a 4-line hook in `lift_view`).
+  New: `orbis/geometry/estimated_margin.py` (estimated surroundings around a single photo, labelled `LABEL_LAYER`).
+  Registry: MoGe-2 weights are CC BY-NC-SA 4.0, so `moge2-vits`/`moge2-vitl` now say `commercial="no"` and
+  `Engine(Config())` picks Depth Anything V2 Small. **For Claude Code:** `tests/test_service_e2e.py` (line 44) and
+  any test that expects `moge2-vits` with licence "MIT" in `models_used` needs updating; I did not edit your tests.
+  Numbers: `docs/RECONSTRUCTION_REAL.md`.

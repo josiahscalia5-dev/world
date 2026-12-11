@@ -66,13 +66,18 @@ def estimate_margin(image: np.ndarray, depth: np.ndarray, valid: np.ndarray, K: 
             big_d[use] = pd[use]
     est = np.ones((Hb, Wb), bool)
     est[m:m + H, m:m + W] = False
-    # colours: nearest border colour, blurred more with distance from the frame
-    rgb = image[ny, nx].astype(np.float32)
+    # colours: the photo mirrored outwards (keeps its texture instead of stretching border pixels into streaks),
+    # smoothed more and more with distance from the frame so the estimate never pretends to show fine detail
+    rgb = cv2.copyMakeBorder(image, m, m, m, m, cv2.BORDER_REFLECT_101).astype(np.float32)
     out = rgb.copy()
-    for r, k in ((8, 9), (24, 25), (60, 61)):
+    for r, k in ((6, 7), (18, 19), (48, 49)):
         blur = cv2.GaussianBlur(rgb, (k, k), 0)
         w = np.clip((dist - r / 2) / r, 0, 1)[..., None]
         out = out * (1 - w) + blur * w
+    # depth: smooth the continued surfaces so the margin does not tear into strips
+    sm = cv2.GaussianBlur(big_d.astype(np.float32), (0, 0), 3)
+    wd = np.clip(dist / 6.0, 0, 1)
+    big_d = (1 - wd) * big_d + wd * sm
     out[m:m + H, m:m + W] = image
     return Kb, big_d.astype(np.float32), np.clip(out + 0.5, 0, 255).astype(np.uint8), est
 
@@ -82,9 +87,16 @@ def add_estimated_margin(world, image, cam, depth, valid, vid: int, frac: float 
     """Append the estimated margin around one photo to the world's mesh and splats; returns estimated faces."""
     Kb, d, rgb, est = estimate_margin(image, depth, valid, cam.K, frac)
     camb = Camera(Kb, cam.c2w, d.shape[1], d.shape[0])
+    mm = (d.shape[0] - depth.shape[0]) // 2
+    band = est.copy()
+    band[mm - 2:mm + 2, mm:-mm] = True
+    band[-mm - 2:-mm + 2, mm:-mm] = True
+    band[mm:-mm, mm - 2:mm + 2] = True
+    band[mm:-mm, -mm - 2:-mm + 2] = True
     ok = est & np.isfinite(d) & (d > 0)
-    V, F, C, _ = depth_to_mesh(np.where(ok, d, 1.0).astype(np.float32), rgb, camb, ok, rel_thresh=rel_thresh,
-                               face_mask=ok, stride=stride)
+    face = band & np.isfinite(d) & (d > 0)
+    V, F, C, _ = depth_to_mesh(np.where(face, d, 1.0).astype(np.float32), rgb, camb, face,
+                               rel_thresh=max(rel_thresh, 0.08), face_mask=face, stride=stride)
     if not len(F):
         return 0
     world.mesh = MeshData.concat([world.mesh, MeshData(V, F, C, np.full(len(F), vid, np.int32),

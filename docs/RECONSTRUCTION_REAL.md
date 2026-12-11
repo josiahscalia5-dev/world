@@ -44,3 +44,38 @@ Build time did not go up (office: 33.8 s before, 25.0 s after, same SfM).
 
 Explorable before/after worlds (splats, textured GLB, web viewer) and a fly-through recording beside the real
 frames: `benchmarks/real_video_showcase.py`; results in `results/real/`.
+
+## Single photos: estimated surroundings (`orbis/geometry/estimated_margin.py`, on by default)
+
+A single photo shows nothing outside its frame, so on real TUM photos 42% of a new view 1-3 s along the real
+camera path was area the photo never saw, and 43% of that rendered black. `estimated_margin=0.25` adds a margin of a
+quarter of the long side around the frame. The photo's main planes (RANSAC: floor, walls, table tops) continue
+outwards, other surfaces continue at the depth of the nearest observed pixel (smoothed), and the colour is the photo
+mirrored outwards and blurred more with distance. The margin is built at half resolution and labelled
+`LABEL_LAYER` (estimated), with its face count in `world.meta["estimated"]`. Planning and generative completion
+already treat that label as not yet known, so a generated view replaces it.
+
+| 12 real TUM photos, DA-V2 Small | off | on |
+|---|---|---|
+| PSNR on pixels the photo saw (exposure matched) | 19.90 | 19.89 |
+| full-frame PSNR of the new view (exposure matched) | 13.36 | 15.67 |
+| unseen area covered | 57% | 88% |
+| time per photo (CPU) | 1.7 s | 3.0 s |
+
+AI-made cinematic scenes (6 DiffusionDB images, CC0; no ground truth for new views, so coverage only): along the
+same exploration path (turn ±25°, then step forward and sideways), the empty share of each view fell from 22-48% to
+5-41%. Recordings, worlds and pictures: `benchmarks/photo_world_showcase.py`.
+
+A wider hidden layer behind occluding edges (`bg_layer_px` 48 or 96 instead of 24) changed nothing measurable
+(+0.03 dB full frame), so it stays at 24.
+
+## Full room video (TUM fr1_room, 40 s, 32 frames)
+
+| | before (this morning's video settings) | after (today's defaults) |
+|---|---|---|
+| PSNR on unused frames | 6.88 | 13.47 |
+| SSIM | 0.153 | 0.466 |
+| view covered | 59% | 89% |
+| build time | 28.3 s | 19.5 s |
+
+Only 3 frames were held out, so these numbers are rough. fr1_room is fast and blurry and the SfM keeps few frames.
