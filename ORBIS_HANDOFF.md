@@ -207,3 +207,8 @@ scripts/duet_checkpoint.sh "what you did"                 # commit + secret chec
   (results/compare_hud_before_after.json): AbsRel 0.176 -> 0.034, F@10 0.093 -> 0.590, chamfer accuracy
   0.348 -> 0.087 m. Caveat: tuned on these same synthetic clips; needs real footage.
 - Tests: 230 passed, 1 skipped.
+
+## Round 4 (started 2026-12-11 03:35 UTC): real-world validation
+- Plan: score Orbis on TUM RGB-D (real handheld RGB-D video, true camera path and depth per frame, CC BY 4.0; depth PNG / 5000 = metres, poses in groundtruth.txt), then four-panel pictures (reference, initial, improved, remaining error).
+- Josiah allowed cvg.cit.tum.de at 03:35 UTC, but this session still gets 403 from the proxy (setting reaches new sessions only). Next session: download fr1_xyz, fr1_desk, fr2_desk_with_person (check sizes first), write a loader, run the suite. Do not use mirrors on other hosts.
+- Next weakness queued meanwhile: lens check picked a wrong focal on the moving_object clip when forced on (AbsRel 0.063 -> 0.133).
