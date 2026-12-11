@@ -49,6 +49,7 @@ Round 2 (`duet/precision-inspect`):
 - ✅🧪 Geometry corrections, `orbis/correct/`: remove degenerate / streaks / floaters, fill small holes, level
   floor (rotation reported; applied only on request). Writes `mesh_corrected.npz` + `corrections.json`; the
   original mesh is never overwritten. Known limit: ~5% of a far grazing floor can be flagged as streaks.
+- ✅🧪 Camera-tracking quality (`orbis.inspect.sfm`) + outlier filter, wired into `video_to_world` (`meta.sfm_quality`).
 - ✅ Checkpoint + backup script `scripts/duet_checkpoint.sh` and this file.
 
 ## 4. Test results (real runs, this environment)

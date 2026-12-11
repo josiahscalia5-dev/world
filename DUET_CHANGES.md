@@ -210,6 +210,16 @@ and the estimate job in `test_service.py`). The three ignored files need torch o
 service's post-processing test now passes with the inspection step included. With numba present the inspection
 uses the engine's triangle rasterizer (verified: `renderer: "triangles"`).
 
+## 7. Camera-tracking quality for video worlds (`orbis.inspect.sfm`) ✅ 🧪
+
+`sfm_findings` judges a COLMAP result: share of frames placed, longest lost run (cuts, blur, fast turns),
+reprojection error (median, p90, per frame), widest ray angle per point (parallax), baseline to depth, yaw span
+and feature spread, each problem with a fix. `filter_sparse_outliers` drops points that reproject more than 4 px
+off before they correct depth and exposure. `video_to_world` now runs both after SfM, logs the result and stores
+it in `world.meta["sfm_quality"]`. Real COLMAP check on a rendered sideways walk: 8 of 9 frames placed, median
+reprojection 0.28 px, no issues. A rotation-only clip still fails SfM (too few 3D points), as STATUS §5e
+records; that is the next item.
+
 ## Round 2 checkpoint log
 
 - 23:44 UTC: read `sync/pc-latest` (995a362) and `integration/duet-ef22c63` (e8d3ffe), COORDINATION.md and

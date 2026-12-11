@@ -169,6 +169,14 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
             poses, K, sparse, pts, cols = run_sfm(frames, work, log, mask=overlay)
     finally:
         shutil.rmtree(work, ignore_errors=True)
+    # tracking quality report + outlier filter (Claude Duet, Precision AI): bad matches would otherwise pull the
+    # depth correction and the exposure gains off
+    from ..inspect.sfm import filter_sparse_outliers, sfm_findings
+    sfm_q = sfm_findings(poses, K, sparse, len(frames), (W, H))
+    sparse, filt = filter_sparse_outliers(poses, K, sparse)
+    sfm_q["outliers_removed"] = filt["removed"]
+    log(f"[sfm] reprojection median {sfm_q['reproj_px_median']} px, ray angle median {sfm_q['tri_angle_deg_median']} deg, "
+        f"{filt['removed']} outlier points dropped" + "".join(f"; {i['kind']}" for i in sfm_q["issues"]))
     ids = sorted(poses)
     if prep is not None and prep.exposure:
         gains = exposure_gains(frames, sparse)
@@ -210,7 +218,8 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
     pts *= metric
 
     world = World({"mode": "video-to-world", "source": str(src), "frames": len(frames), "registered": len(ids),
-                   "metric_scale": metric, "fov_x": fov_x, "scene_type": "captured"})
+                   "metric_scale": metric, "fov_x": fov_x, "scene_type": "captured",
+                   "sfm_quality": {k: v for k, v in sfm_q.items() if k != "reproj_px_per_frame"}})
     aligned = {}
     for i in ids:
         cam = Camera(K, poses[i], W, H)

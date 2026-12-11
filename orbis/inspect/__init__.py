@@ -10,8 +10,9 @@ from .image import compare_views
 from .mesh import mesh_components, mesh_findings
 from .panorama import panorama_findings
 from .render import render_points
+from .sfm import filter_sparse_outliers, sfm_findings
 
-__all__ = ["compare_views", "mesh_components", "mesh_findings", "panorama_findings", "render_points", "inspect_job"]
+__all__ = ["compare_views", "mesh_components", "mesh_findings", "panorama_findings", "render_points", "inspect_job", "sfm_findings", "filter_sparse_outliers"]
 
 
 def inspect_job(*a, **k):
