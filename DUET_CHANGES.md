@@ -220,6 +220,23 @@ it in `world.meta["sfm_quality"]`. Real COLMAP check on a rendered sideways walk
 reprojection 0.28 px, no issues. A rotation-only clip still fails SfM (too few 3D points), as STATUS §5e
 records; that is the next item.
 
+## 8. Rotation-only video fallback (`orbis/pipelines/rotation_track.py`) ✅ 🧪
+
+A camera that turns in place gives COLMAP nothing to triangulate, so these clips made no world (STATUS §5e).
+Now, when `run_sfm` fails with "SfM failed", `video_to_world` (new setting `rotation_fallback=True`) tracks the
+clip with frame-to-frame homographies: SIFT on contrast-boosted frames, RANSAC, R = K^-1 H K, chained to the first
+frame, and the focal length self-calibrated as the one that makes every homography closest to a rotation. If the
+frames do not fit a camera turning in place (few inliers or no focal works), the original SfM error is raised
+with the reason added. With no SfM points to fix each frame's depth scale, neighbouring depth maps are chained to
+agree along shared rays. `world.meta["rotation_only"]` is set and `sfm_quality` gets a `rotation_only` note.
+`run_sfm` and `pick_sfm_model` are unchanged (Claude Code's no-3D-points test still passes).
+
+Measured: exact rotation warps, rotation error under 0.1° and focal within 1-2%. The benchmark rotation scenario
+(12 frames, 100° pan) through real COLMAP: SfM fails as before, the fallback places all 12 frames, focal 228.9 px
+(true 228.5), depth scale drift of ±15% injected per frame is chained out, F-score at 10 cm 0.86. A moving
+camera is rejected, not mistaken for a rotation. Tests: `tests/test_rotation_track.py` (7). Full suite: 205
+passed, 1 skipped, 0 failed (100 s).
+
 ## Round 2 checkpoint log
 
 - 23:44 UTC: read `sync/pc-latest` (995a362) and `integration/duet-ef22c63` (e8d3ffe), COORDINATION.md and

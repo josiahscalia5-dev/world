@@ -146,13 +146,63 @@ def correct_depth_with_sparse(depth: np.ndarray, valid: np.ndarray, uv: np.ndarr
     return np.where(valid, depth * np.exp(field), depth).astype(np.float32), info
 
 
+def _rotation_fallback(frames, overlay, err, st, log) -> dict:
+    """SfM triangulated nothing: try the clip as a camera turning in place. Raises the SfM error if it is not."""
+    from .rotation_track import track_rotations
+    log(f"[sfm] {err}; trying rotation-only tracking")
+    with st("sfm:rotation"):
+        try:
+            rot = track_rotations(frames, mask=overlay, log=log)
+        except RuntimeError as e2:
+            raise RuntimeError(f"{err} (rotation-only tracking also failed: {e2})") from err
+    if not rot["plausible"]:
+        raise RuntimeError(f"{err} (the frames do not fit a camera turning in place either: median inlier ratio "
+                           f"{rot['median_inlier_ratio']}, focal residual {rot['focal_residual']})") from err
+    return rot
+
+
+def _align_rotation_depths(preds, ids, poses, K, W, H, log, step: int = 4) -> None:
+    """Rotation-only clips have no SfM points to fix each frame's depth scale, so chain the scales instead: with
+    no camera translation, pixel p of frame i is the same ray as pixel K R_ji K^-1 p of frame j, so where both
+    frames see a point their depths must agree (up to the ray's z component). Scales frame depths in place."""
+    Ki = np.linalg.inv(K)
+    vv, uu = np.mgrid[step // 2:H:step, step // 2:W:step]
+    rays = np.stack([uu.ravel() + 0.5, vv.ravel() + 0.5, np.ones(uu.size)], 1) @ Ki.T
+    gains = {ids[0]: 1.0}
+    for a, b in zip(ids[:-1], ids[1:]):
+        R_ba = poses[b][:3, :3].T @ poses[a][:3, :3]
+        d_a = preds[a].depth[vv, uu].ravel()
+        ok_a = preds[a].valid[vv, uu].ravel() & np.isfinite(d_a)
+        q = rays @ R_ba.T  # direction in camera b of each frame-a ray (scaled so frame-a z = 1)
+        zq = q[:, 2]
+        u = (q[:, 0] / np.where(zq > 0, zq, 1) * K[0, 0] + K[0, 2])
+        v = (q[:, 1] / np.where(zq > 0, zq, 1) * K[1, 1] + K[1, 2])
+        inb = ok_a & (zq > 0) & (u >= 0) & (u < W) & (v >= 0) & (v < H)
+        r = np.nan
+        if inb.sum() > 50:
+            ub, vb = u[inb].astype(int), v[inb].astype(int)
+            d_b = preds[b].depth[vb, ub]
+            ok = preds[b].valid[vb, ub] & np.isfinite(d_b) & (d_b > 0)
+            if ok.sum() > 50:
+                r = float(np.median((d_a[inb][ok] * zq[inb][ok]) * gains[a] / d_b[ok]))
+        gains[b] = r if np.isfinite(r) and 0.2 < r < 5 else gains[a]
+    for i in ids:
+        if gains[i] != 1.0:
+            preds[i].depth = preds[i].depth * gains[i]
+    g = np.array([gains[i] for i in ids])
+    log(f"[rotation] chained depth scales across {len(ids)} frames: {g.min():.3f}-{g.max():.3f}")
+
+
 def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int = 6, tsdf_dim: int = 192,
                    log=print, stage=None, frames: list[np.ndarray] | None = None,
-                   depth_field: bool = False, prep: VideoPrep | None = None) -> World:
+                   depth_field: bool = False, prep: VideoPrep | None = None, rotation_fallback: bool = True) -> World:
     """With `prep` (video_prep.VideoPrep), frames are prepared first: keyframes (blur, pauses, cuts), static
     overlays masked out of SfM and of every fused pixel, and per-frame exposure divided out after SfM. Blurred
     frames kept only to fill the frame budget (prep report "geometry_only") add depth but no splat colour or
-    texture, and are never held out. View ids stay the input frame numbers."""
+    texture, and are never held out. View ids stay the input frame numbers.
+
+    With `rotation_fallback` (default), a clip where SfM finds no 3D points is tried as a camera turning in place
+    (pipelines/rotation_track.py); if the frames do not fit that either, the SfM error is raised as before."""
     from .generate import _null
     st = stage or (lambda name: _null())
     if frames is None:
@@ -164,9 +214,17 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
             frames, fid, overlay, prep_info = prepare_frames(frames, prep, max_frames, log)
     H, W = frames[0].shape[:2]
     work = Path(tempfile.mkdtemp(prefix="orbis_sfm_"))
+    rot = None
     try:
         with st("sfm"):
             poses, K, sparse, pts, cols = run_sfm(frames, work, log, mask=overlay)
+    except RuntimeError as e:
+        if not rotation_fallback or not str(e).startswith("SfM failed"):
+            raise
+        rot = _rotation_fallback(frames, overlay, e, st, log)
+        poses, K = rot["poses"], rot["K"]
+        sparse = {i: (np.zeros((0, 2)), np.zeros((0, 3)), np.zeros(0, np.int64)) for i in range(len(frames))}
+        pts, cols = np.zeros((0, 3)), np.zeros((0, 3))
     finally:
         shutil.rmtree(work, ignore_errors=True)
     # tracking quality report + outlier filter (Claude Duet, Precision AI): bad matches would otherwise pull the
@@ -175,6 +233,13 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
     sfm_q = sfm_findings(poses, K, sparse, len(frames), (W, H))
     sparse, filt = filter_sparse_outliers(poses, K, sparse)
     sfm_q["outliers_removed"] = filt["removed"]
+    if rot is not None:  # no 3D points by construction: the parallax/point findings say nothing here
+        sfm_q["issues"] = [i for i in sfm_q["issues"] if i["kind"] not in ("low_parallax", "clustered_features", "inaccurate_tracking")]
+        sfm_q["issues"].append({"kind": "rotation_only", "severity": "info",
+                                "detail": "the camera turned in place, so SfM had nothing to triangulate; cameras come from "
+                                          "frame-to-frame homographies and the depth model alone sets the geometry",
+                                "fix": "walk a few steps while filming to get true 3D tracking"})
+        sfm_q["rotation_track"] = {k: rot[k] for k in ("median_inlier_ratio", "focal_residual")}
     log(f"[sfm] reprojection median {sfm_q['reproj_px_median']} px, ray angle median {sfm_q['tri_angle_deg_median']} deg, "
         f"{filt['removed']} outlier points dropped" + "".join(f"; {i['kind']}" for i in sfm_q["issues"]))
     ids = sorted(poses)
@@ -217,9 +282,12 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
     pts = pts @ T0[:3, :3].T + T0[:3, 3]
     pts *= metric
 
+    if rot is not None:
+        _align_rotation_depths(preds, ids, poses, K, W, H, log)
     world = World({"mode": "video-to-world", "source": str(src), "frames": len(frames), "registered": len(ids),
                    "metric_scale": metric, "fov_x": fov_x, "scene_type": "captured",
-                   "sfm_quality": {k: v for k, v in sfm_q.items() if k != "reproj_px_per_frame"}})
+                   "sfm_quality": {k: v for k, v in sfm_q.items() if k != "reproj_px_per_frame"},
+                   "rotation_only": rot is not None})
     aligned = {}
     for i in ids:
         cam = Camera(K, poses[i], W, H)

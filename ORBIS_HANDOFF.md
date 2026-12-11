@@ -50,10 +50,13 @@ Round 2 (`duet/precision-inspect`):
   floor (rotation reported; applied only on request). Writes `mesh_corrected.npz` + `corrections.json`; the
   original mesh is never overwritten. Known limit: ~5% of a far grazing floor can be flagged as streaks.
 - ✅🧪 Camera-tracking quality (`orbis.inspect.sfm`) + outlier filter, wired into `video_to_world` (`meta.sfm_quality`).
+- ✅🧪 Rotation-only video fallback (`orbis/pipelines/rotation_track.py`): turning-in-place clips now make a world
+  (`meta.rotation_only`); moving clips that fail SfM still fail with a clear reason.
 - ✅ Checkpoint + backup script `scripts/duet_checkpoint.sh` and this file.
 
 ## 4. Test results (real runs, this environment)
 
+- 2026-12-11 00:25 UTC, after the rotation fallback: **205 passed, 1 skipped, 0 failed** in 100 s.
 - 2026-12-11 00:12 UTC, `duet/precision-inspect`, full suite `python -m pytest -q`: **194 passed, 1 skipped, 0
   failed** in 97 s (CPU only, after PyTorch was installed).
 - Earlier the same day without PyTorch: 154 passed, 4 failed (all needed torch).
@@ -86,8 +89,8 @@ To recreate: `pip install -e .` on the PC (GPU), or the list above on a CPU box.
 ## 7. Open work, in priority order (Duet)
 
 1. **Video V3 robust reconstruction** (AI_HANDOFF_BRIEF §3.4): cel, rotation, cut and low-texture clips make no
-   world today. Planned: SfM quality report + minimum-registration check, per-segment reconstruction after cuts,
-   tracker fallback. 🧪 in progress.
+   world today. Done: SfM quality report, rotation-only fallback. Next: per-segment reconstruction after cuts,
+   then cel and low-texture clips. 🧪 in progress.
 2. Image reconstruction accuracy: use `orbis.inspect` against held-out views; feed corrections into the pipeline.
 3. Real model test on CPU (depth model via transformers) once weights are checked for license, size and RAM.
 4. Viewer walk mode using `navgrid.json` (proposed for Duet).
