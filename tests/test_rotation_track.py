@@ -89,7 +89,7 @@ def _run(monkeypatch, sc, **kw):
 def test_rotation_clip_now_makes_a_world(monkeypatch):
     sc = build("rotation", n=12, width=W, height=H)
     world = _run(monkeypatch, sc)
-    assert world.meta["rotation_only"] is True
+    assert world.meta["rotation_only"] is True and world.meta["tracking"] == "rotation"
     kinds = [i["kind"] for i in world.meta["sfm_quality"]["issues"]]
     assert "rotation_only" in kinds and "low_parallax" not in kinds
     ids = [v.id for v in world.views]
@@ -115,11 +115,11 @@ def test_chaining_removes_the_per_frame_scale_drift(monkeypatch):
 
 def test_fallback_can_be_turned_off(monkeypatch):
     sc = build("rotation", n=6, width=W, height=H)
-    with pytest.raises(RuntimeError, match="3D points"):
-        _run(monkeypatch, sc, rotation_fallback=False)
+    with pytest.raises(RuntimeError, match="3D points$"):
+        _run(monkeypatch, sc, fallback_tracking=False)
 
 
-def test_a_moving_clip_still_fails_clearly(monkeypatch):
+def test_a_moving_clip_is_not_tracked_as_a_rotation(monkeypatch):
     sc = build("clean", n=8, width=W, height=H)
-    with pytest.raises(RuntimeError, match=r"3D points \(.*(turning in place|rotation-only tracking also failed)"):
-        _run(monkeypatch, sc)
+    world = _run(monkeypatch, sc)  # the flow + depth tracker takes it instead (tests/test_flow_track.py)
+    assert world.meta["tracking"] == "flow" and world.meta["rotation_only"] is False

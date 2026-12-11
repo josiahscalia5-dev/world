@@ -237,6 +237,33 @@ Measured: exact rotation warps, rotation error under 0.1° and focal within 1-2%
 camera is rejected, not mistaken for a rotation. Tests: `tests/test_rotation_track.py` (7). Full suite: 205
 passed, 1 skipped, 0 failed (100 s).
 
+## 9. Flow + depth fallback tracker (`orbis/pipelines/flow_track.py`) ✅ 🧪
+
+When SfM fails and the frames are not a camera turning in place (the rotation check now also rejects clips whose
+matches fit a moving camera clearly better than a homography), `video_to_world` tracks the clip with
+forward-backward Lucas-Kanade corners, lifts them with the depth model's depth and solves each next camera with
+PnP + RANSAC. Each frame's depth scale is chained to the previous link, so depth-model scale drift does not leak
+into the path. A cut or lost frame ends a run and the longest run is kept. The lifted points go downstream as
+SfM-style sparse tracks, so per-frame depth fitting and exposure work unchanged, and the depth predictions made
+for tracking are reused. The setting is now `fallback_tracking=True`; `world.meta["tracking"]` is "sfm",
+"rotation" or "flow", and `sfm_quality.fallback_tracker` records what ran.
+
+**All 9 suite scenarios now make a world** (real COLMAP, frame preparation on, 24 frames at 480x360). Depth here
+is an oracle (ground truth with a ±10% scale error per frame), not MoGe, so geometry numbers are not comparable
+with STATUS §5e; registration and pose error are the point:
+
+| Scenario | Tracker | Frames | Pose error (ATE) | F@10cm |
+|---|---|---|---|---|
+| clean / moving_object / hud / exposure | SfM | 24 | 2.8-6.2 mm | 0.12-0.31 |
+| blur_dup | SfM | 20 | 4.8 mm | 0.38 |
+| cel (was: no world) | flow | 24 | 4.8 mm | 0.54 |
+| rotation (was: no world) | rotation | 24 | 0 (tripod) | 0.85 |
+| cut (was: no world) | flow, longest segment | 12 | 3.7 mm | 0.90 |
+| lowtex (was: no world) | flow | 24 | 10.9 mm | 0.28 |
+
+Tests: `tests/test_flow_track.py` (7) and `tests/test_rotation_track.py` (7). Full suite: 212 passed, 1 skipped,
+0 failed (112 s). Next: rerun these four with the real depth model once its weights are on the machine.
+
 ## Round 2 checkpoint log
 
 - 23:44 UTC: read `sync/pc-latest` (995a362) and `integration/duet-ef22c63` (e8d3ffe), COORDINATION.md and
