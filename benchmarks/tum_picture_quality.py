@@ -69,6 +69,8 @@ def main(argv=None):
     ap.add_argument("--n-eval", type=int, default=8)
     ap.add_argument("--out", required=True)
     ap.add_argument("--picture", default=None)
+    ap.add_argument("--set", nargs="*", default=[], help="Settings overrides key=value for every variant")
+    ap.add_argument("--depth-field", action="store_true", help="video_to_world(depth_field=True)")
     a = ap.parse_args(argv)
     clip = load_tum(a.sequence, n=a.frames * a.candidates, seconds=a.seconds, start=a.start, width=a.width)
     if a.depth == "kinect":
@@ -92,9 +94,13 @@ def main(argv=None):
     for name, blend in (("default", False), ("blend", True)):
         s = Config().settings
         s.video_colour_blend = blend
+        for kv in a.set:
+            k, v = kv.split("=", 1)
+            cur = getattr(s, k)
+            setattr(s, k, (v.lower() in ("1", "true", "yes")) if isinstance(cur, bool) else type(cur)(v))
         t0 = time.time()
         w = video.video_to_world(f"tum:{clip.name}", models, s, max_frames=a.frames, frames=clip.frames,
-                                 prep=VideoPrep(), log=lambda *x: None)
+                                 prep=VideoPrep(), log=lambda *x: None, depth_field=a.depth_field)
         worlds[name] = (w, round(time.time() - t0, 1))
         print(f"[tum-pq] {name}: {len(w.gaussians)} splats in {worlds[name][1]} s", flush=True)
     video.run_sfm = real_sfm

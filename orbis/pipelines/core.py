@@ -55,11 +55,14 @@ class Settings:
     depth_plane_flatten: bool = False
     # video frames: what to do with the soft band at depth edges before fusion (Claude Duet, real-footage A/B in
     # DUET_CHANGES §13): "off", "snap" (take the near or far side by colour) or "drop" (leave the band out;
-    # neighbouring frames fill it)
-    video_depth_edges: str = "off"
+    # neighbouring frames fill it). Default "drop" since 2026-12-11: with the SfM depth field below it gave +1.0 dB
+    # held-out PSNR on two real TUM videos (docs/RECONSTRUCTION_REAL.md; Duet second account)
+    video_depth_edges: str = "drop"
+    # video frames: smooth per-frame depth correction anchored on the SfM points (video_to_world depth_field)
+    video_depth_field: bool = True
     # video frames: give each fused splat a robust, visibility-checked mean of the colours of every captured frame
     # that sees it, instead of its one source frame's colour (orbis/correct/colour_blend.py; Claude Duet round 5)
-    video_colour_blend: bool = False
+    video_colour_blend: bool = True  # on since 2026-12-11: +0.2 to +0.6 dB on two real TUM videos
     # video frames from a relative depth model: fit disparity scale AND shift to the SfM points per frame instead of
     # one depth scale (orbis/pipelines/video.py; Duet second account)
     video_relative_affine: bool = True

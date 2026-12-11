@@ -1,0 +1,73 @@
+{
+ "clip": "rgbd_dataset_freiburg1_desk",
+ "notes": {
+  "source": "TUM RGB-D, CC BY 4.0",
+  "start_s": 0.0,
+  "seconds": 10.0,
+  "frames": 90,
+  "camera_path_m": 4.23,
+  "valid_depth_share": 0.768
+ },
+ "depth_input": "model",
+ "label": "real footage (TUM RGB-D, CC BY 4.0); real COLMAP tracking shared by all variants",
+ "variants": {
+  "default": {
+   "seconds": 32.5,
+   "splats": 282671,
+   "colour_blend": null,
+   "holdout": {
+    "psnr": 14.668,
+    "ssim": 0.4532,
+    "coverage": 0.9728,
+    "n": 4
+   },
+   "novel_view": {
+    "views": 8,
+    "psnr_db": 12.82,
+    "depth_median_rel_err": 0.0289,
+    "depth_within_10pct": 0.8741,
+    "coverage": 0.9359
+   },
+   "registered": 23,
+   "pose_ate_rmse_m": 0.0139,
+   "depth_absrel": 0.0485,
+   "fscore@10cm": 0.7647
+  },
+  "blend": {
+   "seconds": 22.3,
+   "splats": 282671,
+   "colour_blend": {
+    "share_blended": 0.9966,
+    "mean_views": 3.25,
+    "mean_change": 0.0374
+   },
+   "holdout": {
+    "psnr": 15.288,
+    "ssim": 0.4978,
+    "coverage": 0.9728,
+    "n": 4
+   },
+   "novel_view": {
+    "views": 8,
+    "psnr_db": 13.08,
+    "depth_median_rel_err": 0.0289,
+    "depth_within_10pct": 0.8741,
+    "coverage": 0.9359
+   },
+   "registered": 23,
+   "pose_ate_rmse_m": 0.0139,
+   "depth_absrel": 0.0485,
+   "fscore@10cm": 0.7647
+  }
+ },
+ "eval_frames": [
+  1,
+  15,
+  26,
+  37,
+  50,
+  63,
+  73,
+  86
+ ]
+}

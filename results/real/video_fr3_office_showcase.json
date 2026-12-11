@@ -1,0 +1,25 @@
+{
+ "clip": "rgbd_dataset_freiburg3_long_office_household",
+ "source": "TUM RGB-D, CC BY 4.0",
+ "depth_model": "depth-anything-v2-small",
+ "before": {
+  "seconds": 33.8,
+  "splats": 218774,
+  "holdout": {
+   "psnr": 11.344,
+   "ssim": 0.2571,
+   "coverage": 0.8315,
+   "n": 4
+  }
+ },
+ "after": {
+  "seconds": 25.0,
+  "splats": 238891,
+  "holdout": {
+   "psnr": 14.684,
+   "ssim": 0.5038,
+   "coverage": 0.9039,
+   "n": 4
+  }
+ }
+}

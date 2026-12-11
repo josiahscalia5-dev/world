@@ -337,6 +337,7 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
     poses = {i: T0 @ poses[i] for i in ids}
     sparse = {i: (uv, xyz @ T0[:3, :3].T + T0[:3, 3], pid) for i, (uv, xyz, pid) in sparse.items()}
     fov_x = float(np.degrees(2 * np.arctan(0.5 * W / K[0, 0])))
+    depth_field = depth_field or bool(getattr(s, "video_depth_field", False))
     preds, ratios = {}, []
     with st("geometry:frames"):
         for i in ids:
