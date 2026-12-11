@@ -69,3 +69,37 @@ def test_refinement_that_does_not_help_is_discarded():
     hold = [SimpleNamespace(camera=_cam(0.0), image=np.zeros((48, 64, 3), np.float32))]
     out, rep = refine_splats(truth, views, hold, RefineConfig(iters=10, scale=1.0, min_gain_db=0.5), log=None)
     assert not rep["kept"] and out is truth
+
+
+
+def test_overlay_pixels_are_not_learned():
+    """A static overlay (HUD) that no photo trusts is left out, so it is not painted onto the scene behind it."""
+    from orbis.render.refine import untrusted_mask
+
+    truth = _cloud(800, seed=4)
+    hud = np.zeros((48, 64), bool)
+    hud[:20, :32] = True
+
+    def view(x):
+        img = render_gaussians(truth, _cam(x))[0].copy()
+        img[hud] = 1.0  # white HUD panel
+        return SimpleNamespace(camera=_cam(x), image=img, valid=~hud)
+
+    views = [view(x) for x in (-0.2, -0.1, 0.1, 0.2)]
+    hold = [view(0.0)]
+    assert untrusted_mask(views).sum() == hud.sum()
+    behind = np.ones(len(truth), bool)  # splats that land inside the HUD in every training photo
+    for v in views:
+        uv, z = v.camera.project(truth.means)
+        u, w = np.round(uv[:, 0]).astype(int), np.round(uv[:, 1]).astype(int)
+        ok = (z > 0) & (u >= 0) & (u < 64) & (w >= 0) & (w < 48)
+        inside = np.zeros(len(truth), bool)
+        inside[ok] = hud[w[ok], u[ok]]
+        behind &= inside
+    assert behind.sum() > 5
+    cfg = dict(iters=80, scale=1.0, exposure=False, min_gain_db=-99)
+    on, rep = refine_splats(truth, views, hold, RefineConfig(**cfg), log=None)
+    off, _ = refine_splats(truth, views, hold, RefineConfig(ignore_untrusted=False, **cfg), log=None)
+    assert rep["ignored_share"] > 0.05
+    drift = lambda g: float(np.abs(g.colors[behind] - truth.colors[behind]).mean())
+    assert drift(on) < 0.02 < drift(off)

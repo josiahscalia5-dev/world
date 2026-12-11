@@ -1,0 +1,467 @@
+{
+ "setup": {
+  "tracking": "real COLMAP (pycolmap)",
+  "depth": "soft",
+  "noise_levels": 4.0,
+  "frames": 24,
+  "refine_iters": 200,
+  "simulated": "frames are suite renders; depth is true or simulated-monocular, no AI depth model"
+ },
+ "scenarios": {
+  "hud": {
+   "scenario": "hud",
+   "frames": 24,
+   "noise_levels": 4.0,
+   "depth": "soft",
+   "default": {
+    "status": "ok",
+    "seconds": 17.5,
+    "gaussians": 65990,
+    "colour_blend": null,
+    "ref_psnr": 13.522,
+    "ref_ssim": 0.4985,
+    "gain": [
+     1.0587,
+     1.0679,
+     1.0566
+    ],
+    "captured_holdout": {
+     "psnr": 14.674,
+     "ssim": 0.4486,
+     "coverage": 0.8829,
+     "n": 4
+    },
+    "registered": 24,
+    "pose_ate_rmse_m": 0.0127,
+    "depth_absrel": 0.2897,
+    "fscore@10cm": 0.0536
+   },
+   "blend": {
+    "status": "ok",
+    "seconds": 7.5,
+    "gaussians": 65990,
+    "colour_blend": {
+     "share_blended": 0.9997,
+     "mean_views": 10.72,
+     "mean_change": 0.0428
+    },
+    "ref_psnr": 14.102,
+    "ref_ssim": 0.5766,
+    "gain": [
+     1.0493,
+     1.0523,
+     1.0432
+    ],
+    "captured_holdout": {
+     "psnr": 14.846,
+     "ssim": 0.4972,
+     "coverage": 0.8829,
+     "n": 4
+    },
+    "registered": 24,
+    "pose_ate_rmse_m": 0.0127,
+    "depth_absrel": 0.2897,
+    "fscore@10cm": 0.0536
+   },
+   "blend+refine": {
+    "status": "ok",
+    "seconds": 64.5,
+    "refine": {
+     "kept": true,
+     "reason": "held-out PSNR 18.18 -> 20.11 dB, SSIM 0.5343 -> 0.7041",
+     "iters_run": 200,
+     "loss_first": 0.08381,
+     "loss_last": 0.05191,
+     "holdout_before": {
+      "psnr": 18.182,
+      "ssim": 0.5343,
+      "coverage": 0.8829,
+      "n": 4
+     },
+     "holdout_after": {
+      "psnr": 20.115,
+      "ssim": 0.7041,
+      "coverage": 0.9153,
+      "n": 4
+     }
+    },
+    "ref_psnr": 14.781,
+    "ref_ssim": 0.7648,
+    "gain": [
+     1.024,
+     1.0281,
+     1.0213
+    ],
+    "registered": 24,
+    "pose_ate_rmse_m": 0.0127,
+    "depth_absrel": 0.2897,
+    "fscore@10cm": 0.0536
+   },
+   "picture": "/mnt/project-files/orbis-engine/compare/round5_final/hud_soft_n4_default_vs_blend_refine.png"
+  },
+  "clean": {
+   "scenario": "clean",
+   "frames": 24,
+   "noise_levels": 4.0,
+   "depth": "soft",
+   "default": {
+    "status": "ok",
+    "seconds": 8.7,
+    "gaussians": 138320,
+    "colour_blend": null,
+    "ref_psnr": 27.945,
+    "ref_ssim": 0.8166,
+    "gain": [
+     1.0174,
+     1.0144,
+     1.0117
+    ],
+    "captured_holdout": {
+     "psnr": 27.243,
+     "ssim": 0.6994,
+     "coverage": 0.9958,
+     "n": 4
+    },
+    "registered": 24,
+    "pose_ate_rmse_m": 0.0043,
+    "depth_absrel": 0.0125,
+    "fscore@10cm": 0.9572
+   },
+   "blend": {
+    "status": "ok",
+    "seconds": 7.3,
+    "gaussians": 138320,
+    "colour_blend": {
+     "share_blended": 0.9984,
+     "mean_views": 11.85,
+     "mean_change": 0.0123
+    },
+    "ref_psnr": 28.337,
+    "ref_ssim": 0.8542,
+    "gain": [
+     1.0181,
+     1.0149,
+     1.0116
+    ],
+    "captured_holdout": {
+     "psnr": 27.563,
+     "ssim": 0.7262,
+     "coverage": 0.9958,
+     "n": 4
+    },
+    "registered": 24,
+    "pose_ate_rmse_m": 0.0043,
+    "depth_absrel": 0.0125,
+    "fscore@10cm": 0.9572
+   },
+   "blend+refine": {
+    "status": "ok",
+    "seconds": 129.7,
+    "refine": {
+     "kept": true,
+     "reason": "held-out PSNR 27.56 -> 31.49 dB, SSIM 0.7262 -> 0.8019",
+     "iters_run": 200,
+     "loss_first": 0.03964,
+     "loss_last": 0.02275,
+     "holdout_before": {
+      "psnr": 27.563,
+      "ssim": 0.7262,
+      "coverage": 0.9958,
+      "n": 4
+     },
+     "holdout_after": {
+      "psnr": 31.492,
+      "ssim": 0.8019,
+      "coverage": 0.9999,
+      "n": 4
+     }
+    },
+    "ref_psnr": 34.016,
+    "ref_ssim": 0.9399,
+    "gain": [
+     1.0141,
+     1.024,
+     1.0142
+    ],
+    "registered": 24,
+    "pose_ate_rmse_m": 0.0043,
+    "depth_absrel": 0.0125,
+    "fscore@10cm": 0.9572
+   },
+   "picture": "/mnt/project-files/orbis-engine/compare/round5_final/clean_soft_n4_default_vs_blend_refine.png"
+  },
+  "exposure": {
+   "scenario": "exposure",
+   "frames": 24,
+   "noise_levels": 4.0,
+   "depth": "soft",
+   "default": {
+    "status": "ok",
+    "seconds": 8.8,
+    "gaussians": 140562,
+    "colour_blend": null,
+    "ref_psnr": 20.74,
+    "ref_ssim": 0.7447,
+    "gain": [
+     1.0159,
+     1.0155,
+     1.012
+    ],
+    "captured_holdout": {
+     "psnr": 20.448,
+     "ssim": 0.6297,
+     "coverage": 0.9502,
+     "n": 4
+    },
+    "registered": 24,
+    "pose_ate_rmse_m": 0.0057,
+    "depth_absrel": 0.0398,
+    "fscore@10cm": 0.4636
+   },
+   "blend": {
+    "status": "ok",
+    "seconds": 7.1,
+    "gaussians": 140562,
+    "colour_blend": {
+     "share_blended": 0.9985,
+     "mean_views": 9.94,
+     "mean_change": 0.0138
+    },
+    "ref_psnr": 20.999,
+    "ref_ssim": 0.796,
+    "gain": [
+     1.0166,
+     1.0169,
+     1.0131
+    ],
+    "captured_holdout": {
+     "psnr": 20.659,
+     "ssim": 0.6655,
+     "coverage": 0.9502,
+     "n": 4
+    },
+    "registered": 24,
+    "pose_ate_rmse_m": 0.0057,
+    "depth_absrel": 0.0398,
+    "fscore@10cm": 0.4636
+   },
+   "blend+refine": {
+    "status": "ok",
+    "seconds": 202.9,
+    "refine": {
+     "kept": true,
+     "reason": "held-out PSNR 20.66 -> 22.16 dB, SSIM 0.6655 -> 0.7446",
+     "iters_run": 200,
+     "loss_first": 0.09212,
+     "loss_last": 0.06127,
+     "holdout_before": {
+      "psnr": 20.659,
+      "ssim": 0.6655,
+      "coverage": 0.9502,
+      "n": 4
+     },
+     "holdout_after": {
+      "psnr": 22.161,
+      "ssim": 0.7446,
+      "coverage": 0.9653,
+      "n": 4
+     }
+    },
+    "ref_psnr": 23.605,
+    "ref_ssim": 0.8806,
+    "gain": [
+     1.0482,
+     1.05,
+     1.0505
+    ],
+    "registered": 24,
+    "pose_ate_rmse_m": 0.0057,
+    "depth_absrel": 0.0398,
+    "fscore@10cm": 0.4636
+   },
+   "picture": "/mnt/project-files/orbis-engine/compare/round5_final/exposure_soft_n4_default_vs_blend_refine.png"
+  },
+  "blur_dup": {
+   "scenario": "blur_dup",
+   "frames": 24,
+   "noise_levels": 4.0,
+   "depth": "soft",
+   "default": {
+    "status": "ok",
+    "seconds": 7.4,
+    "gaussians": 129897,
+    "colour_blend": null,
+    "ref_psnr": 28.053,
+    "ref_ssim": 0.8055,
+    "gain": [
+     1.0169,
+     1.0135,
+     1.0113
+    ],
+    "captured_holdout": {
+     "psnr": 27.509,
+     "ssim": 0.6912,
+     "coverage": 0.9966,
+     "n": 3
+    },
+    "registered": 20,
+    "pose_ate_rmse_m": 0.006,
+    "depth_absrel": 0.0584,
+    "fscore@10cm": 0.2402
+   },
+   "blend": {
+    "status": "ok",
+    "seconds": 6.2,
+    "gaussians": 129897,
+    "colour_blend": {
+     "share_blended": 0.9984,
+     "mean_views": 9.8,
+     "mean_change": 0.0134
+    },
+    "ref_psnr": 28.469,
+    "ref_ssim": 0.8477,
+    "gain": [
+     1.0173,
+     1.0139,
+     1.0113
+    ],
+    "captured_holdout": {
+     "psnr": 27.858,
+     "ssim": 0.7214,
+     "coverage": 0.9966,
+     "n": 3
+    },
+    "registered": 20,
+    "pose_ate_rmse_m": 0.006,
+    "depth_absrel": 0.0584,
+    "fscore@10cm": 0.2402
+   },
+   "blend+refine": {
+    "status": "ok",
+    "seconds": 121.5,
+    "refine": {
+     "kept": true,
+     "reason": "held-out PSNR 27.86 -> 30.56 dB, SSIM 0.7214 -> 0.7736",
+     "iters_run": 200,
+     "loss_first": 0.04301,
+     "loss_last": 0.02599,
+     "holdout_before": {
+      "psnr": 27.858,
+      "ssim": 0.7214,
+      "coverage": 0.9966,
+      "n": 3
+     },
+     "holdout_after": {
+      "psnr": 30.562,
+      "ssim": 0.7736,
+      "coverage": 0.9999,
+      "n": 3
+     }
+    },
+    "ref_psnr": 33.28,
+    "ref_ssim": 0.9216,
+    "gain": [
+     1.0271,
+     1.0235,
+     1.0216
+    ],
+    "registered": 20,
+    "pose_ate_rmse_m": 0.006,
+    "depth_absrel": 0.0584,
+    "fscore@10cm": 0.2402
+   },
+   "picture": "/mnt/project-files/orbis-engine/compare/round5_final/blur_dup_soft_n4_default_vs_blend_refine.png"
+  },
+  "moving_object": {
+   "scenario": "moving_object",
+   "frames": 24,
+   "noise_levels": 4.0,
+   "depth": "soft",
+   "default": {
+    "status": "ok",
+    "seconds": 9.5,
+    "gaussians": 135189,
+    "colour_blend": null,
+    "ref_psnr": 21.306,
+    "ref_ssim": 0.6558,
+    "gain": [
+     0.9846,
+     1.0236,
+     1.0204
+    ],
+    "captured_holdout": {
+     "psnr": 21.114,
+     "ssim": 0.5665,
+     "coverage": 0.9955,
+     "n": 4
+    },
+    "registered": 24,
+    "pose_ate_rmse_m": 0.0068,
+    "depth_absrel": 0.0776,
+    "fscore@10cm": 0.1501
+   },
+   "blend": {
+    "status": "ok",
+    "seconds": 7.0,
+    "gaussians": 135189,
+    "colour_blend": {
+     "share_blended": 0.9986,
+     "mean_views": 10.62,
+     "mean_change": 0.0133
+    },
+    "ref_psnr": 21.49,
+    "ref_ssim": 0.6913,
+    "gain": [
+     0.9843,
+     1.0236,
+     1.0206
+    ],
+    "captured_holdout": {
+     "psnr": 21.288,
+     "ssim": 0.5924,
+     "coverage": 0.9955,
+     "n": 4
+    },
+    "registered": 24,
+    "pose_ate_rmse_m": 0.0068,
+    "depth_absrel": 0.0776,
+    "fscore@10cm": 0.1501
+   },
+   "blend+refine": {
+    "status": "ok",
+    "seconds": 173.4,
+    "refine": {
+     "kept": true,
+     "reason": "held-out PSNR 21.29 -> 23.80 dB, SSIM 0.5924 -> 0.7447",
+     "iters_run": 200,
+     "loss_first": 0.08926,
+     "loss_last": 0.05773,
+     "holdout_before": {
+      "psnr": 21.288,
+      "ssim": 0.5924,
+      "coverage": 0.9955,
+      "n": 4
+     },
+     "holdout_after": {
+      "psnr": 23.797,
+      "ssim": 0.7447,
+      "coverage": 0.9999,
+      "n": 4
+     }
+    },
+    "ref_psnr": 24.171,
+    "ref_ssim": 0.8706,
+    "gain": [
+     1.0195,
+     1.0262,
+     1.0185
+    ],
+    "registered": 24,
+    "pose_ate_rmse_m": 0.0068,
+    "depth_absrel": 0.0776,
+    "fscore@10cm": 0.1501
+   },
+   "picture": "/mnt/project-files/orbis-engine/compare/round5_final/moving_object_soft_n4_default_vs_blend_refine.png"
+  }
+ }
+}

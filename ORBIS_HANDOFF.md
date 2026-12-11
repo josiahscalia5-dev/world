@@ -5,7 +5,7 @@ Maintained by Claude Duet. Updated at every checkpoint (`scripts/duet_checkpoint
 `docs/CHECKPOINT.md` (Claude Code's latest state and FIX FIRST list), `DUET_CHANGES.md` (Duet's work in detail)
 and `docs/STATUS.md` (full history and results).
 
-Last updated: 2026-12-11 13:35 UTC (round 5 in progress on `duet/picture-quality`; see "Round 5" at the end, read it first).
+Last updated: 2026-12-11 14:45 UTC (round 5 in progress on `duet/picture-quality`; see "Round 5" at the end, read it first).
 
 ## 1. Where the code is (branches)
 
@@ -272,7 +272,7 @@ at every checkpoint. Backup outside git: `/mnt/project-files/orbis-engine/` (inc
 GitHub at 13:00 UTC: main 9f23f2f, sync/pc-latest 995a362, integration/duet-ef22c63 e8d3ffe,
 duet/job-service-lighting ef22c63, duet/precision-inspect 444fe52, design/homepage-r3 838f763. Repo is public.
 
-**Done (tests: full suite 239 passed + 4 new = 248 passed, 1 skipped):**
+**Done (tests: full suite 244 passed, 1 skipped = 234 before + 10 new):**
 - ✅🧪 `orbis/correct/colour_blend.py` + `Settings.video_colour_blend` (off by default): each fused splat's colour
   is a visibility-checked (depth test), outlier-rejecting, 1/z^2 and sharpness-weighted mean over every captured
   frame that sees it. Tests: `tests/test_colour_blend.py` (5).
@@ -280,14 +280,17 @@ duet/job-service-lighting ef22c63, duet/precision-inspect 444fe52, design/homepa
   `orbis.geometry.raster.render_gaussians` (mean abs diff ~2e-6). ~1.3 s per 240x180 render+backward for 280k
   splats on 4 cores.
 - ✅🧪 `orbis/render/refine.py` `refine_splats`: optimises colour, opacity and size (positions optional, bounded)
-  against the captured photos with L1 + SSIM and per-frame exposure; **kept only if held-out PSNR rises and SSIM
-  holds**, scored with the production renderer on views it never trained on. Tests: `tests/test_splat_refine.py` (4).
+  against the captured photos with L1 + SSIM and per-frame exposure, ignoring pixels no photo trusts (HUD,
+  letterbox, permanent sky); **kept only if held-out PSNR rises and SSIM
+  holds**, scored with the production renderer on views it never trained on. Tests: `tests/test_splat_refine.py` (5).
 - 🧪 Benchmarks: `benchmarks/picture_quality_ab.py` (video suite, real COLMAP, simulated noisy frames and soft
   depth), `benchmarks/tum_picture_quality.py` (TUM real footage, Kinect depth as geometry input, shared SfM).
   Both variants of an A/B reuse one SfM solution so only colour/splats differ.
-- First result (synthetic "clean" room, noise 4 levels, soft depth, 20 refine steps): held-out PSNR vs clean
-  reference 27.9 -> 28.1 (blend) -> 33.0 dB (blend + refine); SSIM 0.816 -> 0.850 -> 0.915. Picture:
-  `compare/clean_soft_n4_default_vs_blend_refine.png` (holes and speckle on the boxes are gone).
+- ✅🧪 **Results, full table in `DUET_CHANGES.md` §14** (held-out frame vs clean reference, geometry unchanged):
+  synthetic clean 27.9 -> 34.0 dB, exposure 20.7 -> 23.6, blur/duplicates 28.1 -> 33.3, HUD 13.5 -> 14.8, moving
+  object 21.3 -> 24.2; SSIM up in all five. **Real footage** TUM fr1_xyz: held-out real photos 17.7 -> 19.2 dB,
+  SSIM 0.52 -> 0.65; far-off novel views 14.1 -> 13.9 dB (not helped yet, honest). Pictures in the backup folder
+  `compare/round5_final/`.
 
 **Found:**
 - **MoGe-2 weights relicensed (Hugging Face, 2026-12-11 05:27 UTC):** `Ruicheng/moge-2-vit*-normal` were emptied
@@ -297,12 +300,10 @@ duet/job-service-lighting ef22c63, duet/precision-inspect 444fe52, design/homepa
 - Hugging Face file downloads need `cas-server.xethub.hf.co` (asked the owner to allow it, 13:15 UTC).
 - `download.pytorch.org` is blocked; torch came from PyPI (bundles unused CUDA libraries).
 
-**In progress:** TUM fr1_xyz picture-quality run (default vs blend vs blend+refine, 200 steps); then the 5-scene
-synthetic A/B (clean, exposure, blur_dup, hud, moving_object). Run them one at a time: two at once oversubscribe
-the 4 cores (8 s per refine step instead of ~1.5 s).
+**In progress:** nothing running. Benchmarks must run one at a time (two at once oversubscribe the 4 cores).
 
-**Next:** wire `refine_splats` into `video_to_world` behind `Settings.video_splat_refine` (iterations, 0 = off)
-once the A/B holds on real footage; try position refinement (`lr_mean`) with the depth check; edge "drop" hole
+**Next:** wire `refine_splats` into `video_to_world` behind `Settings.video_splat_refine` (iterations, 0 = off);
+make far-off novel views improve too (held-out set at the path ends, size/opacity regulariser); try position refinement (`lr_mean`) with the depth check; edge "drop" hole
 fill; COLMAP determinism (fr1_desk 23/24 vs 16/24 registered).
 
 **Resume (CPU box):** as in §9 above, plus `pip install torch scipy numba scikit-image opencv-python-headless

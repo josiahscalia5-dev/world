@@ -1,0 +1,108 @@
+{
+ "clip": "rgbd_dataset_freiburg1_xyz",
+ "notes": {
+  "source": "TUM RGB-D, CC BY 4.0",
+  "start_s": 0.0,
+  "seconds": 10.0,
+  "frames": 95,
+  "camera_path_m": 3.31,
+  "valid_depth_share": 0.798
+ },
+ "depth_input": "kinect",
+ "label": "real footage (TUM RGB-D, CC BY 4.0); real COLMAP tracking shared by all variants",
+ "variants": {
+  "default": {
+   "seconds": 30.7,
+   "splats": 183219,
+   "colour_blend": null,
+   "holdout": {
+    "psnr": 17.718,
+    "ssim": 0.5171,
+    "coverage": 0.9895,
+    "n": 3
+   },
+   "novel_view": {
+    "views": 8,
+    "psnr_db": 14.11,
+    "depth_median_rel_err": 0.0634,
+    "depth_within_10pct": 0.8416,
+    "coverage": 0.9594
+   },
+   "registered": 18,
+   "pose_ate_rmse_m": 0.0229,
+   "depth_absrel": 0.0709,
+   "fscore@10cm": 0.2333
+  },
+  "blend": {
+   "seconds": 34.7,
+   "splats": 183219,
+   "colour_blend": {
+    "share_blended": 1.0,
+    "mean_views": 4.95,
+    "mean_change": 0.0389
+   },
+   "holdout": {
+    "psnr": 18.282,
+    "ssim": 0.5631,
+    "coverage": 0.9895,
+    "n": 3
+   },
+   "novel_view": {
+    "views": 8,
+    "psnr_db": 14.27,
+    "depth_median_rel_err": 0.0634,
+    "depth_within_10pct": 0.8416,
+    "coverage": 0.9594
+   },
+   "registered": 18,
+   "pose_ate_rmse_m": 0.0229,
+   "depth_absrel": 0.0709,
+   "fscore@10cm": 0.2333
+  },
+  "blend+refine": {
+   "seconds": 203.2,
+   "splats": 183219,
+   "colour_blend": {
+    "share_blended": 1.0,
+    "mean_views": 4.95,
+    "mean_change": 0.0389
+   },
+   "holdout": {
+    "psnr": 19.221,
+    "ssim": 0.6525,
+    "coverage": 0.9921,
+    "n": 3
+   },
+   "novel_view": {
+    "views": 8,
+    "psnr_db": 13.87,
+    "depth_median_rel_err": 0.0618,
+    "depth_within_10pct": 0.8375,
+    "coverage": 0.9666
+   },
+   "registered": 18,
+   "pose_ate_rmse_m": 0.0229,
+   "depth_absrel": 0.0709,
+   "fscore@10cm": 0.2333
+  }
+ },
+ "refine": {
+  "kept": true,
+  "reason": "held-out PSNR 18.61 -> 19.37 dB, SSIM 0.5707 -> 0.6667",
+  "iters_run": 200,
+  "loss_first": 0.11335,
+  "loss_last": 0.08025,
+  "seconds": 203.2
+ },
+ "eval_frames": [
+  34,
+  41,
+  49,
+  56,
+  67,
+  75,
+  83,
+  93
+ ],
+ "picture": "/mnt/project-files/orbis-engine/compare/round5_final/tum_fr1_xyz_kinect_default_vs_refined.png"
+}

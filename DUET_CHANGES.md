@@ -378,6 +378,50 @@ Orbis does yet.
 `video_to_world` call (04:27 UTC) and 16/24 inside the benchmark (04:29 UTC). Likely COLMAP's multi-threaded
 mapping is not deterministic; to confirm by repeating with a fixed seed / one thread.
 
+## 14. Picture quality: colour blending and photometric splat refinement (round 5, `duet/picture-quality`) ✅ 🧪
+
+**What changed (all off by default, nothing existing is weaker):**
+- `orbis/correct/colour_blend.py`, `Settings.video_colour_blend`: each fused splat takes a visibility-checked
+  (depth test), outlier-rejecting, 1/z^2 and sharpness-weighted mean colour over every captured frame that sees it,
+  instead of the colour of the one frame it was lifted from. Removes per-frame noise, exposure flicker and
+  single-frame speckle. 5 tests.
+- `orbis/render/splat_torch.py`: differentiable EWA splat renderer in plain PyTorch on CPU, matching
+  `orbis.geometry.raster.render_gaussians` (same blur, radius and alpha constants; mean abs diff ~2e-6).
+- `orbis/render/refine.py` `refine_splats`: optimises splat colour, opacity and size (positions optional, bounded)
+  against the captured photos, L1 + SSIM with a per-frame exposure gain/bias. Pixels that no captured photo
+  trusts (static HUD/logo/letterbox, permanent sky) are left out of the loss and the score. **The result is kept
+  only if held-out PSNR rises and SSIM holds** on views it never trained on, scored with the production renderer;
+  otherwise the input cloud comes back unchanged. 5 tests.
+- Benchmarks: `benchmarks/picture_quality_ab.py` (video suite, real COLMAP shared by all variants, simulated sensor
+  noise 4 levels and a simulated-monocular "soft" depth), `benchmarks/tum_picture_quality.py` (TUM real footage,
+  Kinect depth as the geometry input, real COLMAP shared by all variants).
+
+**Results** (PSNR dB / SSIM of a held-out frame against the clean reference; geometry unchanged in every row):
+
+| scene (synthetic, `results/picture_quality_ab_soft_masked.json`) | default | blend | blend + refine (200 steps) |
+|---|---|---|---|
+| clean room | 27.95 / 0.817 | 28.34 / 0.854 | **34.02 / 0.940** |
+| exposure flicker | 20.74 / 0.745 | 21.00 / 0.796 | **23.61 / 0.881** |
+| blurred + duplicate frames | 28.05 / 0.806 | 28.47 / 0.848 | **33.28 / 0.922** |
+| HUD overlay | 13.52 / 0.499 | 14.10 / 0.577 | **14.78 / 0.765** |
+| moving object | 21.31 / 0.656 | 21.49 / 0.691 | **24.17 / 0.871** |
+
+Before the overlay mask the HUD scene got worse with refinement (14.2 -> 12.8 dB: the refiner painted the HUD onto
+the wall behind it and the held-out views, which carry the same HUD, did not catch it); kept in
+`results/picture_quality_ab_soft.json` as the before-fix record. Pictures: owner's backup folder
+`orbis-engine/compare/round5_final/` (reference | default | after | error x4 | error x4).
+
+TUM fr1_xyz real footage (Kinect depth as geometry input, 24 frames, 3 held-out real photos,
+`results/tum/picture_quality_fr1_xyz_kinect.json`): held-out PSNR 17.72 -> 18.28 (blend) -> **19.22 dB**, SSIM
+0.517 -> 0.563 -> **0.653** (run before the overlay mask: 19.39 / 0.659). Novel views from the true camera path:
+depth error unchanged (median 6.3% -> 6.2%), coverage 0.959 -> 0.967, but PSNR 14.11 -> 13.87 dB: refinement fits
+the captured viewpoints and does not yet help far-off views. Labelled honestly; next step is a held-out set that
+includes the far end of the path and a stronger size/opacity regulariser.
+
+**Not wired into `video_to_world` yet.** Next: `Settings.video_splat_refine` (iterations, 0 = off), run after
+fusion with the captured views as train and holdout views as the gate. Cost on 4 CPU cores: ~1 s per step at
+240x180 for 180k splats (200 steps ~3.5 min).
+
 ## Round 2 checkpoint log
 
 - 23:44 UTC: read `sync/pc-latest` (995a362) and `integration/duet-ef22c63` (e8d3ffe), COORDINATION.md and

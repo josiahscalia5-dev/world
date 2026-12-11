@@ -44,6 +44,19 @@ class RefineConfig:
     seed: int = 0
     time_budget_s: float | None = None
     params: tuple = field(default_factory=lambda: ("colors", "opacities", "scales"))
+    # Pixels that no training photo trusts (View.valid false in every one: static overlays such as a HUD, logo or
+    # letterbox, and permanent sky) are left out of the loss and of the held-out score, so the refiner never
+    # learns to paint an overlay onto the scene behind it.
+    ignore_untrusted: bool = True
+
+
+def untrusted_mask(views) -> np.ndarray | None:
+    """(H, W) bool, True where no view's ``valid`` is set; None when the views carry no masks or differ in size."""
+    masks = [np.asarray(v.valid, bool) for v in views if getattr(v, "valid", None) is not None]
+    if not masks or len({m.shape for m in masks}) != 1:
+        return None
+    m = ~np.logical_or.reduce(masks)
+    return m if 0 < m.mean() < 0.9 else None
 
 
 def _gauss_window(size=11, sigma=1.5):
@@ -74,8 +87,9 @@ def ssim_torch(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
     return s.mean()
 
 
-def score_views(g, views) -> dict:
-    """Held-out score with the production renderer: mean PSNR / SSIM / coverage over ``views``."""
+def score_views(g, views, ignore: np.ndarray | None = None) -> dict:
+    """Held-out score with the production renderer: mean PSNR / SSIM / coverage over ``views``. ``ignore``
+    (H, W bool, optional) leaves those pixels out of PSNR and SSIM."""
     from skimage.metrics import structural_similarity
 
     ps, ss, cov = [], [], []
@@ -84,9 +98,15 @@ def score_views(g, views) -> dict:
         ref = np.asarray(v.image, np.float32)
         if ref.max() > 1.5:
             ref = ref / 255.0
-        mse = float(np.mean((rgb - ref) ** 2))
+        keep = None if ignore is None or ignore.shape != ref.shape[:2] else ~ignore
+        err = (rgb - ref) ** 2
+        mse = float(err[keep].mean()) if keep is not None else float(err.mean())
         ps.append(10 * np.log10(1.0 / max(mse, 1e-12)))
-        ss.append(structural_similarity(rgb, ref, channel_axis=2, data_range=1.0))
+        if keep is not None:
+            _, smap = structural_similarity(rgb, ref, channel_axis=2, data_range=1.0, full=True)
+            ss.append(float(smap.mean(2)[keep].mean()))
+        else:
+            ss.append(structural_similarity(rgb, ref, channel_axis=2, data_range=1.0))
         cov.append(float((a > 0.5).mean()))
     return {"psnr": round(float(np.mean(ps)), 3), "ssim": round(float(np.mean(ss)), 4),
             "coverage": round(float(np.mean(cov)), 4), "n": len(views)}
@@ -112,7 +132,9 @@ def refine_splats(g, train_views, holdout_views=None, cfg: RefineConfig | None =
     if len(g) == 0 or not train:
         rep.update(kept=False, reason="nothing to refine")
         return g, rep
-    before = score_views(g, hold) if hold else None
+    ign = untrusted_mask(train) if cfg.ignore_untrusted else None
+    rep["ignored_share"] = round(float(ign.mean()), 4) if ign is not None else 0.0
+    before = score_views(g, hold, ign) if hold else None
     rep["holdout_before"] = before
     torch.manual_seed(cfg.seed)
     rng = np.random.default_rng(cfg.seed)
@@ -145,7 +167,11 @@ def refine_splats(g, train_views, holdout_views=None, cfg: RefineConfig | None =
         if im.max() > 1.5:
             im = im / 255.0
         im = cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA)
-        tv.append((T(c2.K), T(c2.w2c), w, h, T(im)))
+        if ign is not None and ign.shape == (cam.height, cam.width):
+            wt = cv2.resize((~ign).astype(np.float32), (w, h), interpolation=cv2.INTER_AREA) > 0.999
+        else:
+            wt = np.ones((h, w), bool)
+        tv.append((T(c2.K), T(c2.w2c), w, h, T(im), T(wt)[..., None]))
     gain = torch.ones(len(tv), 3, dtype=dt, requires_grad=cfg.exposure)
     bias = torch.zeros(len(tv), 3, dtype=dt, requires_grad=cfg.exposure)
     if cfg.exposure:
@@ -157,13 +183,15 @@ def refine_splats(g, train_views, holdout_views=None, cfg: RefineConfig | None =
         if cfg.time_budget_s and time.time() - t0 > cfg.time_budget_s:
             break
         k = int(rng.integers(len(tv)))
-        K, w2c, w, h, ref = tv[k]
+        K, w2c, w, h, ref, wt = tv[k]
         means = means0 + torch.tanh(p_dm) * step_len if cfg.lr_mean > 0 else means0
         rgb, _ = render(means, quats, base_scale * torch.exp(p_ls), torch.sigmoid(p_op), torch.sigmoid(p_color),
                         K, w2c, w, h, max_radius=cfg.max_radius)
         if cfg.exposure:
             rgb = rgb * gain[k] + bias[k]
-        loss = (1 - cfg.ssim_weight) * (rgb - ref).abs().mean()
+        if not bool(wt.all()):  # overlay pixels: show the model its own render there, so they add no gradient
+            ref = torch.where(wt > 0.5, ref, rgb.detach())
+        loss = (1 - cfg.ssim_weight) * ((rgb - ref).abs() * wt).sum() / (wt.sum() * 3).clamp_min(1)
         if cfg.ssim_weight > 0:
             loss = loss + cfg.ssim_weight * (1 - ssim_torch(rgb, ref))
         opt.zero_grad()
@@ -186,7 +214,7 @@ def refine_splats(g, train_views, holdout_views=None, cfg: RefineConfig | None =
     rep["loss_first"] = round(float(np.mean(losses[:10])), 5) if losses else None
     rep["loss_last"] = round(float(np.mean(losses[-10:])), 5) if losses else None
     if hold:
-        after = score_views(out, hold)
+        after = score_views(out, hold, ign)
         rep["holdout_after"] = after
         gain_db = after["psnr"] - before["psnr"]
         ok = gain_db >= cfg.min_gain_db and after["ssim"] >= before["ssim"] - 0.002
