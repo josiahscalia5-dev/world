@@ -223,3 +223,11 @@ The website (homepage and workspace) belongs to the homepage task and the owner.
   the website bridge, round 5's files (`orbis/pipelines/video.py`, `orbis/render/`, `orbis/correct/`,
   `benchmarks/tum_rgbd.py`), and the website. Shared files: none planned.
 - Nothing is pushed while the repository is public; backups are git bundles in the owner's project files.
+- **17:20 UTC update.** Branch `duet/correction-agent`, newest commit `d375afb` (on top of `c4cbd6e`). Done: the
+  agent (`orbis/agents/image_correction.py`, report version 3) inspects a photo's depth, tries edge snapping, plane
+  flattening and both, keeps one only if the world redraws the photo >= 0.3 dB better and opens no holes, and
+  otherwise keeps the original. v3 adds a gate that leaves clean depth alone (run 1 made 7 of 16 true-depth shots
+  worse). Active now: fresh-shot validation, then real Depth Anything V2 Small runs (Apache-2.0), then
+  `docs/CORRECTION_AGENT.md`. Next planned, still in new files only: a per-region correction agent (fix one area
+  instead of the whole photo). Still missing here: `orbis_all_20261211-1559Z.bundle` (PC-only branches and
+  autosave refs). Nothing pushed.
