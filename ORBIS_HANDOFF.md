@@ -5,7 +5,7 @@ Maintained by Claude Duet. Updated at every checkpoint (`scripts/duet_checkpoint
 `docs/CHECKPOINT.md` (Claude Code's latest state and FIX FIRST list), `DUET_CHANGES.md` (Duet's work in detail)
 and `docs/STATUS.md` (full history and results).
 
-Last updated: 2026-12-11 04:20 UTC (round 4: real TUM RGB-D benchmark, false-cut fix).
+Last updated: 2026-12-11 04:45 UTC (round 4 end of session: TUM benchmark, false-cut fix, edge A/B started, picture-quality work started; owner paused for the day).
 
 ## 1. Where the code is (branches)
 
@@ -157,7 +157,7 @@ routing, viewer paths, Windows delete / lock / orphans), membership and financia
 
 ```
 git fetch origin && git switch duet/precision-inspect   # or start a new duet/<topic> from it
-python -m pytest -q                                       # expect 194 passed, 1 skipped
+python -m pytest -q                                       # expect 234 passed, 1 skipped (Dec 11 04:40 UTC)
 cat ORBIS_HANDOFF.md DUET_CHANGES.md docs/COORDINATION.md docs/CHECKPOINT.md
 scripts/duet_checkpoint.sh "what you did"                 # commit + secret check + push + backup
 ```
@@ -216,3 +216,47 @@ scripts/duet_checkpoint.sh "what you did"                 # commit + secret chec
 - Next: real A/B of `depth_edge_snap` / `depth_plane_flatten` on the 3 clips; lost frames on fast motion (fr1_desk); fr2_desk_with_person window that contains the person; novel-view colour.
 - Other real sets checked: Tanks and Temples (license grant: non-commercial research only), Bonn RGB-D Dynamic (no license stated): both left out.
 - Next weakness queued meanwhile: lens check picked a wrong focal on the moving_object clip when forced on (AbsRel 0.063 -> 0.133).
+
+## Round 4 session end (2026-12-11 04:45 UTC): exactly where things stand
+
+The owner paused at the daily allowance and will continue from another account. Everything below is committed and
+pushed; nothing is left unsaved except scratch data that can be regenerated (TUM downloads, pickled worlds).
+
+**Done this session:** see DUET_CHANGES §12 (TUM RGB-D real-footage benchmark, false scene-cut fix) and §13
+(picture quality, in progress).
+
+**In progress when it stopped (DUET_CHANGES §13):**
+1. Edge A/B: `Settings.video_depth_edges` ("off" default, "snap", "drop") is wired into `video_to_world`. Done:
+   fr1_xyz and fr1_desk with "drop" (depth error -0.6 points, small holes). Not run: fr2 "drop", all "snap",
+   synthetic regression (`python -I benchmarks/run_video_suite.py --prep`). Script: scripts/diag_round4/run_ab.sh.
+2. Picture quality: held-out-frame PSNR/SSIM measured on fr1_xyz (16.6 dB / 0.547). Visibility-aware multi-view
+   colour blending (`blend_colours` in scripts/diag_round4/colour_exp.py) gives SSIM +0.02; not yet moved into
+   `orbis/pipelines/video.py`.
+
+**Highest-priority next steps (owner's 04:27 message: sharp textures, accurate colour, clean edges, held-out
+angles, keep depth accuracy):**
+1. Add held-out-frame PSNR / SSIM (SfM poses, the world's "holdout" views) to `benchmarks/tum_rgbd.py` output,
+   next to the true-camera novel views, so every change is scored on picture quality.
+2. Move multi-view colour blending into the video fusion (behind a setting), score on all 3 clips + synthetic.
+3. Splat optimisation against the photos on CPU (colour, opacity, scale, small position moves) with a small
+   pure-PyTorch differentiable splat renderer (gsplat is Apache-2.0 but needs CUDA; Inria 3DGS is not allowed).
+   Start with colour + opacity only at half resolution; held-out frames must improve, depth metrics must not drop.
+4. Edge band: fill "drop" holes (drop only pixels another frame covers), then finish the A/B.
+5. fr1_desk registration varies between runs (23/24 vs 16/24): fix the COLMAP seed / threads and recheck.
+6. Lens check on moving-object clips (forced on: AbsRel 0.063 -> 0.133).
+7. More real footage: fr2_desk_with_person window with the person; other freely licensed sets (check licence).
+
+**Restore the environment (CPU box):**
+```
+git clone -b duet/precision-inspect https://github.com/josiahscalia5-dev/world && cd world
+python -m venv venv && . venv/bin/activate
+pip install torch transformers pycolmap scipy numba scikit-image opencv-python-headless trimesh xatlas \
+    fast-simplification PyYAML imageio numpy Pillow pytest
+pip install --no-deps -r <(grep -E "^(moge|pipeline|utils3d)" requirements-lock.txt) && pip install -e . --no-deps
+python -m pytest -q                       # 234 passed, 1 skipped
+# TUM data (CC BY 4.0), e.g. fr1_xyz:
+#   https://cvg.cit.tum.de/rgbd/dataset/freiburg1/rgbd_dataset_freiburg1_xyz.tgz  (redirects to webshare.cvg.cit.tum.de)
+python -I benchmarks/tum_rgbd.py <extracted sequence folder> --seconds 10 --out x.png
+```
+Exact package versions of the last Duet venv: backup folder `duet-venv-pip-freeze.txt`. MoGe weights (Ruicheng/moge-2-vits-normal) download from Hugging Face on first use.
+Coordination: Claude Code's overlap check still waits on its `sync/pc-latest` branch; avoid its areas (docs/COORDINATION.md).

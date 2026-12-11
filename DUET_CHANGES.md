@@ -330,6 +330,54 @@ blur); novel-view colour is poor (12-16 dB: splats are blurry and dotty, flying 
 monitors into the background); video prep lowers the fused-surface F-score on fr1_xyz (0.79 -> 0.70); the person
 in fr2_desk_with_person is not in the 20-35 s window (sequence covers it later; to test).
 
+## 13. Picture quality on real footage (round 4, in progress, not finished) 🧪
+
+Owner's priority from 2026-12-11 04:27 UTC: sharp textures, accurate colour, clean edges, no ghosting, smearing or
+floating geometry, measured on held-out camera angles, without losing the depth and camera-path accuracy.
+
+**Added (off by default, so nothing changes unless switched on):** `Settings.video_depth_edges` = "off" |
+"snap" | "drop" (orbis/pipelines/core.py). In `video_to_world` it treats the soft band at depth edges in each
+frame's aligned depth before fusion: "snap" uses `correct.depth_edges.snap_depth_edges` (near or far side by
+colour), "drop" leaves the band out (`edge_band`) so neighbouring frames fill it. `world.meta["video_depth_edges"]`
+records per-frame stats. `benchmarks/tum_rgbd.py` now takes Settings overrides after a bar:
+`--after "default|video_depth_edges=drop"`.
+
+**A/B, real footage (TUM, Dec 11 04:22-04:35 UTC; before = VideoPrep default, after = default + "drop"; JSON in
+results/tum/ab_edges/, pictures in the backup folder compare/ab_edges/).** Only two of six planned runs finished:
+
+| clip | run | depth AbsRel | F@10cm | novel-view depth err | novel-view PSNR | novel-view coverage |
+|---|---|---|---|---|---|---|
+| fr1_xyz | default | 5.9 % | 0.69 | 3.4 % | 13.9 dB | 0.99 |
+| fr1_xyz | + drop | 5.3 % | 0.70 | 3.4 % | 13.1 dB | 0.94 |
+| fr1_desk | default | 5.6 % | 0.85 | 3.3 % | 12.1 dB | 0.95 |
+| fr1_desk | + drop | 5.0 % | 0.84 | 3.2 % | 12.2 dB | 0.92 |
+
+Reading: "drop" lowers depth error by ~0.6 points on both clips and leaves surface F-score and novel-view depth
+about the same, but leaves small holes (coverage -3 to -5 points), which costs colour PSNR on fr1_xyz. Not yet
+run: fr2 with "drop", every "snap" run, and the synthetic-suite regression check. Keep it off until those run
+and the holes are filled (e.g. drop only where a neighbouring frame covers the pixel).
+
+**Picture quality on held-out frames (fr1_xyz, 3 held-out frames whose poses SfM estimated, so no alignment
+error; scripts/diag_round4/colour_exp.py):**
+
+| splats | count | PSNR | SSIM |
+|---|---|---|---|
+| pipeline as it is (stride 2, dedup 3 px) | 273k | 16.6 dB | 0.547 |
+| same + visibility-aware multi-view colour blending | 312k | 16.6 dB | 0.567 |
+| stride 1, dedup 1 px | 2.07M | 16.0 dB | 0.546 |
+| stride 1, dedup 1 px + blending | 2.07M | 16.4 dB | 0.564 |
+| stride 1, dedup 1.5 px + blending | 1.39M | 16.5 dB | 0.569 |
+
+Reading: blending each splat's colour from every frame that sees it unblocked (depth test 3 %, robust weighted
+mean) raises SSIM by ~0.02 at no PSNR cost; more splats alone do not help. The held-out PSNR (~16.6 dB) is the
+honest picture-quality number for now; the 12-16 dB in §12 also includes the error of aligning true cameras. The
+big lever left is optimising the splats against the photos (colour, opacity, size, position), which no part of
+Orbis does yet.
+
+**Found: fr1_desk registration varies between runs.** The same 24 keyframes registered 23/24 in a direct
+`video_to_world` call (04:27 UTC) and 16/24 inside the benchmark (04:29 UTC). Likely COLMAP's multi-threaded
+mapping is not deterministic; to confirm by repeating with a fixed seed / one thread.
+
 ## Round 2 checkpoint log
 
 - 23:44 UTC: read `sync/pc-latest` (995a362) and `integration/duet-ef22c63` (e8d3ffe), COORDINATION.md and

@@ -371,7 +371,7 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
                    "sfm_quality": {k: v for k, v in sfm_q.items() if k != "reproj_px_per_frame"},
                    "rotation_only": fb is not None and fb["kind"] == "rotation",
                    "tracking": "sfm" if fb is None else fb["kind"]})
-    aligned = {}
+    aligned, edge_stats = {}, []
     for i in ids:
         cam = Camera(K, poses[i], W, H)
         r = preds[i]
@@ -384,6 +384,17 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
             sp[v, u] = z
         fit = fit_scale_shift(r.depth, sp, np.isfinite(sp) & r.valid, mode="scale")
         d = np.where(r.valid, r.depth * (fit["scale"] if fit["ok"] else 1.0), np.inf).astype(np.float32)
+        edge_mode = getattr(s, "video_depth_edges", "off")
+        if edge_mode == "snap":
+            from ..correct.depth_edges import snap_depth_edges
+            d, einfo = snap_depth_edges(frames[i], d, r.valid & np.isfinite(d))
+            d = np.where(r.valid, d, np.inf).astype(np.float32)
+            edge_stats.append(einfo)
+        elif edge_mode == "drop":
+            from ..correct.depth_edges import edge_band
+            band = edge_band(d, r.valid & np.isfinite(d))
+            d = np.where(band, np.inf, d).astype(np.float32)
+            edge_stats.append({"dropped_share": round(float(band.mean()), 4)})
         if depth_field and len(uv):
             d, finfo = correct_depth_with_sparse(d, r.valid & np.isfinite(d), uv, z)
             fit = {**fit, "field": finfo}
@@ -398,6 +409,8 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
     else:
         world_field = {"frames_corrected": 0}
     world.meta["depth_field"] = world_field
+    if edge_stats:
+        world.meta["video_depth_edges"] = {"mode": getattr(s, "video_depth_edges", "off"), "frames": edge_stats}
     if prep_info is not None:
         world.meta["video_prep"] = prep_info
     # multi-view consistency filter (neighbouring frames must agree within 5%)

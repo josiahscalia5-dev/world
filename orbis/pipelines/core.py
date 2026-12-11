@@ -53,6 +53,10 @@ class Settings:
     depth_edge_snap: bool = False
     # source photos: pull pixels near the floor, walls and other big planes onto them (orbis/correct/depth_planes.py)
     depth_plane_flatten: bool = False
+    # video frames: what to do with the soft band at depth edges before fusion (Claude Duet, real-footage A/B in
+    # DUET_CHANGES §13): "off", "snap" (take the near or far side by colour) or "drop" (leave the band out;
+    # neighbouring frames fill it)
+    video_depth_edges: str = "off"
     extra: dict = field(default_factory=dict)
 
 

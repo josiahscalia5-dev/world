@@ -1,0 +1,82 @@
+{
+ "clip": "rgbd_dataset_freiburg1_xyz",
+ "notes": {
+  "source": "TUM RGB-D, CC BY 4.0",
+  "start_s": 0.0,
+  "seconds": 10.0,
+  "frames": 95,
+  "camera_path_m": 3.31,
+  "valid_depth_share": 0.798
+ },
+ "label": "real footage, true depth and camera path (TUM RGB-D)",
+ "initial": {
+  "registered": 23,
+  "pose_ate_rmse_m": 0.0098,
+  "scale_error": 0.0086,
+  "sim3_scale": 1.0086,
+  "scale_from": "trajectory",
+  "depth_absrel": 0.0593,
+  "depth_delta1": 0.9837,
+  "chamfer_acc_m": 0.138,
+  "chamfer_comp_m": 0.064,
+  "fscore@5cm": 0.4034,
+  "fscore@10cm": 0.688,
+  "settings": "default",
+  "status": "ok",
+  "seconds": 179.2,
+  "tracking": "sfm",
+  "lens_check": null,
+  "input_frames": 95,
+  "orientation_err_deg": 0.567,
+  "novel_view": {
+   "views": 8,
+   "psnr_db": 13.86,
+   "depth_median_rel_err": 0.0338,
+   "depth_within_10pct": 0.8728,
+   "coverage": 0.9855
+  }
+ },
+ "improved": {
+  "registered": 23,
+  "pose_ate_rmse_m": 0.0098,
+  "scale_error": 0.0073,
+  "sim3_scale": 1.0073,
+  "scale_from": "trajectory",
+  "depth_absrel": 0.0532,
+  "depth_delta1": 0.9957,
+  "chamfer_acc_m": 0.141,
+  "chamfer_comp_m": 0.0692,
+  "fscore@5cm": 0.4025,
+  "fscore@10cm": 0.6993,
+  "settings": "default|video_depth_edges=drop",
+  "status": "ok",
+  "seconds": 206.6,
+  "tracking": "sfm",
+  "lens_check": null,
+  "input_frames": 95,
+  "orientation_err_deg": 0.591,
+  "novel_view": {
+   "views": 8,
+   "psnr_db": 13.08,
+   "depth_median_rel_err": 0.034,
+   "depth_within_10pct": 0.875,
+   "coverage": 0.9394
+  }
+ },
+ "eval_frames": [
+  3,
+  14,
+  25,
+  38,
+  50,
+  63,
+  77,
+  91
+ ],
+ "rows": [
+  3,
+  91
+ ],
+ "picture": "compare/ab_edges/xyz_drop.png",
+ "picture_key": "left to right: real frame (a camera position neither run used), initial reconstruction and improved reconstruction rendered from that true camera, and the improved world's depth error against the Kinect depth (black exact, yellow 25% or more off, grey no reading or nothing rendered); error values are per-picture medians"
+}

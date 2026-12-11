@@ -239,8 +239,12 @@ def run(clip: RealClip, before: str = "none", after: str = "default", rows: int 
     models, settings = _models_and_settings()
     max_frames = len(clip.frames) // candidates
     runs = []
+    from dataclasses import replace
+    base_settings = settings
     for spec in (before, after):
-        prep = _prep(spec)
+        spec_prep, _, spec_set = spec.partition("|")  # "default|video_depth_edges=drop": VideoPrep | Settings
+        settings = replace(base_settings, **dict(kv.split("=") for kv in filter(None, spec_set.split(","))))
+        prep = _prep(spec_prep)
         idx = list(range(len(clip.frames))) if prep is not None and prep.keyframes else \
             list(range(0, len(clip.frames), candidates))[:max_frames]
         sub = _subclip(clip, idx)
