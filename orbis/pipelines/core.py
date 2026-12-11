@@ -57,6 +57,9 @@ class Settings:
     # DUET_CHANGES §13): "off", "snap" (take the near or far side by colour) or "drop" (leave the band out;
     # neighbouring frames fill it)
     video_depth_edges: str = "off"
+    # video frames: give each fused splat a robust, visibility-checked mean of the colours of every captured frame
+    # that sees it, instead of its one source frame's colour (orbis/correct/colour_blend.py; Claude Duet round 5)
+    video_colour_blend: bool = False
     extra: dict = field(default_factory=dict)
 
 

@@ -477,6 +477,17 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
         _, keep = np.unique(key, axis=0, return_index=True)
         world.gaussians = g.subset(np.sort(keep))
         log(f"[fusion] {len(g)} -> {len(world.gaussians)} gaussians after voxel dedup ({vox*100:.1f} cm)")
+    if getattr(s, "video_colour_blend", False) and len(world.gaussians):
+        with st("fusion:colour_blend"):
+            from ..correct.colour_blend import BlendFrame, blend_colours, frame_sharpness
+            cids = [i for i in fuse_ids if colour[i]] or fuse_ids
+            sharp = np.array([frame_sharpness(frames[i]) for i in cids])
+            rel = sharp / max(float(np.median(sharp)), 1e-12)
+            bframes = [BlendFrame(Camera(K, poses[i], W, H), frames[i], aligned[i][0], consistent[i],
+                                  float(np.clip(rel[k], 0.25, 2.0))) for k, i in enumerate(cids)]
+            world.gaussians.colors, bstats = blend_colours(world.gaussians.means, world.gaussians.colors, bframes)
+            world.meta["colour_blend"] = bstats
+            log(f"[fusion] colour blend: {bstats}")
     med = float(np.median([np.median(aligned[i][0][aligned[i][1]]) for i in fuse_ids]))
     world.memory = SpatialMemory(voxel=max(0.02, med / 40), far=med * 4)
     for i in ids:
