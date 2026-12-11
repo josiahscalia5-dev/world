@@ -38,6 +38,11 @@ class Settings:
     seam_max_rel_err: float = 0.15  # quality gate for an expansion step
     seam_soft_max: float = 0.30  # last-attempt fallback limit (flagged as soft_accept in reports)
     bg_layer_px: int = 24  # hidden background continued behind occluding edges (0 = off)
+    # estimated surroundings outside a single photo's frame, as a share of its long side (0 = off); labelled
+    # LABEL_LAYER and counted in world.meta["estimated"] so it is never mistaken for observed geometry (Duet).
+    # On 12 real TUM photos: full-frame PSNR of new views 13.36 -> 15.76 dB, unseen area covered 57% -> 86%,
+    # observed pixels unchanged (-0.02 dB); +1.3 s per photo (results/real/photo_estimated_margin.json)
+    estimated_margin: float = 0.25
     sky_dilate_px: int = 24  # sky dome continued behind silhouettes against the sky
     color_harmonize: bool = True  # Poisson-style colour/exposure seam correction for inpainted regions
     expand_fov_min: float = 70.0  # expansion views use at least this horizontal FOV (fewer, larger steps)
@@ -140,6 +145,10 @@ def lift_view(world: World, image: np.ndarray, cam: Camera, depth: np.ndarray, v
             world.meta["layer_pixels"] += int(lm.sum())
     world.mesh = MeshData.concat([world.mesh] + pieces)
     world.gaussians = GaussianCloud.concat([world.gaussians] + gpieces)
+    if getattr(s, "estimated_margin", 0.0) > 0 and new_mask.all() and valid.any() and not world.views:
+        from ..geometry.estimated_margin import add_estimated_margin
+        add_estimated_margin(world, image, cam, depth, valid, vid, s.estimated_margin, s.mesh_rel_thresh,
+                             s.gauss_stride, s.gauss_sigma)
     v = View(vid, cam, image, np.where(valid, depth, np.inf).astype(np.float32), valid, kind, prompt, meta or {})
     world.views.append(v)
     if world.memory is None:
