@@ -86,3 +86,17 @@ def test_video_to_world_falls_back_to_flow_tracking(monkeypatch, name):
     assert fake.calls <= 16 + 1  # depth for tracking is reused, not computed twice
     m = reconstruction_metrics(world, sc.cams, sc.depths)
     assert m["pose_ate_rmse_m"] < 0.15 and m["depth_delta1"] > 0.9, m
+
+
+def test_every_segment_of_a_cut_video_becomes_a_world(monkeypatch):
+    sc = build("cut", n=24, width=W, height=H)
+    fake = _SfMFails(sc)
+    monkeypatch.setattr(video, "run_sfm", fake.run_sfm)
+    worlds = video.video_to_worlds(sc.name, SimpleNamespace(get=lambda n: fake.geometry), Config().settings,
+                                   frames=sc.frames, log=lambda *a: None)
+    assert [w.meta["segment"]["frames"] for w in worlds] == [[0, 11], [12, 23]]
+    for w in worlds:
+        lo, hi = w.meta["segment"]["frames"]
+        assert all(lo <= v.id <= hi for v in w.views) and len(w.mesh.faces) > 1000
+        m = reconstruction_metrics(w, sc.cams, sc.depths)
+        assert m["pose_ate_rmse_m"] < 0.1, m

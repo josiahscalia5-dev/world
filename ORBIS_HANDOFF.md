@@ -54,6 +54,9 @@ Round 2 (`duet/precision-inspect`):
   (`meta.rotation_only`).
 - ✅🧪 Flow + depth fallback tracker (`orbis/pipelines/flow_track.py`): cel, low-texture and cut clips now make a
   world; all 9 suite scenarios pass with real COLMAP and oracle depth (`meta.tracking` = sfm / rotation / flow).
+- ✅🧪 `video_to_worlds`: one world per scene of a cut video (`VideoPrep.segment` picks one).
+- Real MoGe-2 test: packages installed (moge, utils3d_moge, pipeline, pinned from requirements-lock); weights
+  download from huggingface.co was still refused by this computer's network settings on Dec 11 00:40 UTC.
 - ✅ Checkpoint + backup script `scripts/duet_checkpoint.sh` and this file.
 
 ## 4. Test results (real runs, this environment)
@@ -93,8 +96,7 @@ To recreate: `pip install -e .` on the PC (GPU), or the list above on a CPU box.
 
 1. **Video V3 robust reconstruction** (AI_HANDOFF_BRIEF §3.4): cel, rotation, cut and low-texture clips make no
    world today. Done: SfM quality report, rotation-only fallback, flow + depth fallback (all 9 scenarios make a
-   world with oracle depth). Next: the same run with the real depth model, then reconstructing every segment of a
-   cut video, not only the longest. 🧪
+   world with oracle depth), one world per scene of a cut video. Next: the same run with the real depth model. 🧪
 2. Image reconstruction accuracy: use `orbis.inspect` against held-out views; feed corrections into the pipeline.
 3. Real model test on CPU (depth model via transformers) once weights are checked for license, size and RAM.
 4. Viewer walk mode using `navgrid.json` (proposed for Duet).

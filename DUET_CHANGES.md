@@ -264,6 +264,11 @@ with STATUS §5e; registration and pose error are the point:
 Tests: `tests/test_flow_track.py` (7) and `tests/test_rotation_track.py` (7). Full suite: 212 passed, 1 skipped,
 0 failed (112 s). Next: rerun these four with the real depth model once its weights are on the machine.
 
+**Every scene of a cut video:** `video_to_worlds(...)` reconstructs each segment between cuts (at least 6 input
+frames) as its own world, in video order, with `meta["segment"]`; `VideoPrep(segment=k)` picks one segment for
+`video_to_world`, whose single-world contract is unchanged. Test: the cut scenario gives two worlds, frames 0-11
+and 12-23, each with pose error under 10 cm.
+
 ## Round 2 checkpoint log
 
 - 23:44 UTC: read `sync/pc-latest` (995a362) and `integration/duet-ef22c63` (e8d3ffe), COORDINATION.md and

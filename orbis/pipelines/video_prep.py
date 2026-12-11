@@ -359,6 +359,7 @@ class VideoPrep:
     overlay: bool = True  # static overlays (HUD, letterbox) never become scene
     exposure: bool = True  # per-frame gains from SfM tracks, divided out before depth and fusion
     candidates_per_frame: int = 4  # a video is sampled at max_frames x this, then keyframes are selected
+    segment: int | None = None  # after cuts: which segment to reconstruct (0-based); None = the one with most keyframes
 
 
 def prepare_frames(frames: list[np.ndarray], prep: VideoPrep, max_frames: int,
@@ -381,6 +382,10 @@ def prepare_frames(frames: list[np.ndarray], prep: VideoPrep, max_frames: int,
         if len(sel.segments) > 1:
             per_seg = [[i for i in sel.indices if s[0] <= i <= s[-1]] for s in sel.segments]
             best = max(range(len(per_seg)), key=lambda k: len(per_seg[k]))
+            if prep.segment is not None:
+                if not 0 <= prep.segment < len(sel.segments):
+                    raise ValueError(f"segment {prep.segment} requested, but the video has {len(sel.segments)} segments")
+                best = prep.segment
             seg = sel.segments[best]  # the only place reconstructed: it gets the whole frame budget
             sub = select_keyframes([frames[i] for i in seg], max_frames, ignore=mask)
             log(f"[prep] {len(sel.segments)} segments (cuts before frames {[s[0] for s in sel.segments[1:]]}); "
@@ -393,7 +398,7 @@ def prepare_frames(frames: list[np.ndarray], prep: VideoPrep, max_frames: int,
         fill = sorted(seg[i] for i in blur[:spare])
         keep = sorted(keep + fill)
         info.update(keyframes=keep, geometry_only=fill, segments=[[s[0], s[-1]] for s in sel.segments],
-                    rejected=sel.rejected)
+                    segment=sel.segments.index(seg) if len(sel.segments) > 1 else 0, rejected=sel.rejected)
     else:
         keep = sorted(set(np.linspace(0, n - 1, min(n, max_frames)).round().astype(int).tolist()))
     log(f"[prep] {len(keep)}/{n} frames kept; overlay {info['overlay_area'] * 100:.1f} % of the frame")

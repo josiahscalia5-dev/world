@@ -435,3 +435,34 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
             world.memory.integrate(np.where(consistent[i], d, np.inf), consistent[i], cam, frames[i], sky=np.zeros_like(valid))
     world.meta["holdout_views"] = sorted(fid[i] for i in holdout)
     return world
+
+
+def video_to_worlds(src: str, models, s, max_frames: int = 24, log=print, frames: list[np.ndarray] | None = None,
+                    prep: VideoPrep | None = None, min_segment_frames: int = 6, **kw) -> list[World]:
+    """An edited video can show several places; SfM cannot join them, so `video_to_world` keeps one segment.
+    This reconstructs every segment of at least `min_segment_frames` input frames as its own world (one place per
+    world, in video order). A segment that cannot be reconstructed is logged and skipped. Written by Claude Duet
+    (video V3); `video_to_world` and its single-world contract are unchanged."""
+    from dataclasses import replace
+    prep = prep or VideoPrep()
+    if frames is None:
+        frames = load_frames(src, max_frames, candidates=prep.candidates_per_frame if prep.keyframes else None)
+    from .video_prep import overlay_mask, select_keyframes
+    ov = overlay_mask(frames) if prep.overlay else None
+    sel = select_keyframes(frames, max_frames, ignore=ov.mask if ov is not None and ov.mask.any() else None)
+    worlds = []
+    for k, seg in enumerate(sel.segments):
+        if len(seg) < min_segment_frames:
+            log(f"[segments] segment {k + 1} (frames {seg[0]}-{seg[-1]}) is too short, skipped")
+            continue
+        try:
+            w = video_to_world(src, models, s, max_frames=max_frames, log=log, frames=frames,
+                               prep=replace(prep, segment=k if len(sel.segments) > 1 else None), **kw)
+        except RuntimeError as e:
+            log(f"[segments] segment {k + 1} (frames {seg[0]}-{seg[-1]}) failed: {e}")
+            continue
+        w.meta["segment"] = {"index": k, "of": len(sel.segments), "frames": [seg[0], seg[-1]]}
+        worlds.append(w)
+    if not worlds:
+        raise RuntimeError("no segment of the video could be reconstructed")
+    return worlds
