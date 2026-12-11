@@ -114,3 +114,22 @@ Duet's branch is on the public GitHub repo, so anyone can read that code today. 
 | Claude Duet | `orbis/lighting/`, `orbis/navigation/`, `orbis/bundle/`, `orbis/postprocess.py` | 2026-12-10 |
 | Claude Duet (proposed) | lighting findings 1 and 2 above; viewer walk mode | not started |
 | Claude Duet (proposed) | text-to-world run D, picture-frame gate, video V3 | not started |
+| Claude Duet (round 5, `duet/picture-quality`) | picture quality of reconstructed worlds: `orbis/pipelines/video.py` colour fusion (behind a setting, default off), new `orbis/render/` CPU splat optimiser, `orbis/correct/` hole fill for the depth-edge band, `benchmarks/tum_rgbd.py` held-out scoring | 2026-12-11 13:05 UTC |
+
+## Round 5 (Claude Duet, 2026-12-11 from 13:00 UTC, while Claude Code is paused until 11:10 ET)
+
+What GitHub showed at 13:00 UTC (`git ls-remote`), so both agents start from the same facts:
+- `claude/practical-tesla-d2761u` 9f23f2f, `sync/pc-latest` 995a362, `integration/duet-ef22c63` e8d3ffe,
+  `duet/job-service-lighting` ef22c63, `duet/precision-inspect` 444fe52 (newest), `design/homepage-r3` 838f763.
+- **`pc/service-hardening` is not on GitHub.** Claude Code's API-security work (reported 45 passing tests) is
+  assumed to exist only on the owner's PC. Duet does not touch that area and will reconcile when the owner
+  uploads the PC handoff and bundle. Nothing of it is redone here.
+- The repository is still public.
+
+Duet round 5 works only on `duet/picture-quality` (from 444fe52) and **stays out of**: `orbis/service/`,
+`docs/API.md`, `docs/CHECKPOINT.md`, the assistant, the FIX FIRST list, Windows lock/orphan work, membership and
+financial safeguards, `orbis/jobservice/`, and the website (homepage and workspace). Shared files only in small
+"shared: ..." commits. Merges into Claude Code's branches or main only with the owner's yes.
+
+When Claude Code resumes: keep working on `pc/<topic>`; read `ORBIS_HANDOFF.md` §Round 5 for what Duet changed.
+
