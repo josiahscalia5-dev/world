@@ -18,7 +18,7 @@ from PIL import Image
 
 from ..camera import CameraPath, points_opencv_to_opengl
 from ..geometry.mesh_ops import decimate, repair_mesh
-from ..world import LABEL_SKY, MeshData, World
+from ..world import LABEL_LAYER, LABEL_SKY, MeshData, World
 
 
 # ------------------------------------------------------------------------------------
@@ -86,7 +86,10 @@ def bake_texture(mesh: MeshData, world: World, size: int = 2048):
     # fallback colour: interpolated vertex colours
     Cv = mesh.colors[vmap].astype(np.float64)
     col = b[:, 0:1] * Cv[F[ff, 0]] + b[:, 1:2] * Cv[F[ff, 1]] + b[:, 2:3] * Cv[F[ff, 2]]
-    fview = mesh.face_view[ff]
+    fview = mesh.face_view[ff].copy()
+    # hidden background (behind occluding edges) and estimated surroundings keep their own colours: the photo shows
+    # the occluder at those pixels, so projecting it would paint ghost copies of object edges (Duet, shared fix)
+    fview[mesh.face_label[ff] == LABEL_LAYER] = -1
     views = {v.id: v for v in world.views}
     for vid in np.unique(fview):
         if vid not in views:
@@ -123,7 +126,7 @@ def _textured_trimesh(V, F, uv, tex: Image.Image, name: str):
 
 
 def export_glb(world: World, path: Path, max_faces: int = 200_000, tex_size: int = 2048, collider_faces: int = 20_000,
-               include_sky: bool = True) -> dict:
+               include_sky: bool = True, view_textures: bool = True) -> dict:
     import trimesh
     m = world.mesh
     rep = {}
@@ -132,9 +135,20 @@ def export_glb(world: World, path: Path, max_faces: int = 200_000, tex_size: int
         scene_mesh = decimate(scene_mesh, 1 - max_faces / scene_mesh.n_faces)
     rep["faces"] = scene_mesh.n_faces
     scene = trimesh.Scene()
-    V, F, uv, tex, cov = bake_texture(scene_mesh, world, tex_size)
-    rep["texture_coverage"] = round(cov, 4)
-    scene.add_geometry(_textured_trimesh(V, F, uv, tex, "world"), node_name="world", geom_name="world")
+    rest = scene_mesh
+    if view_textures and world.views:
+        # faces a photo saw use that photo as their texture, at full resolution (Duet, shared fix; see
+        # orbis/export/view_texture.py); only the rest goes through the UV atlas
+        from .view_texture import view_textured_parts
+        parts, rest = view_textured_parts(scene_mesh, world)
+        for vid, sub, uvv, img in parts:
+            nm = f"world-view{vid}"
+            scene.add_geometry(_textured_trimesh(sub.verts, sub.faces, uvv, img, nm), node_name=nm, geom_name=nm)
+        rep["photo_textured_faces"] = int(sum(p[1].n_faces for p in parts))
+    if rest.n_faces:
+        V, F, uv, tex, cov = bake_texture(rest, world, tex_size)
+        rep["texture_coverage"] = round(cov, 4)
+        scene.add_geometry(_textured_trimesh(V, F, uv, tex, "world"), node_name="world", geom_name="world")
     sky = m.keep_faces(m.face_label == LABEL_SKY)
     if include_sky and sky.n_faces:
         if sky.n_faces > 50_000:

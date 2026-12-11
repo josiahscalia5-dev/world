@@ -95,3 +95,28 @@ None moves the edge band by more than 0.1 dB, so defaults stay. A looser cut (0.
 only by stretching surfaces across depth jumps instead of leaving gaps, which looks smeared, so it is not adopted.
 The edge band gap (about 3 dB) comes from the depth model's soft object boundaries and from camera pose error in the
 real frames (several pixels on fr1). A sharper depth model is the likely fix, not mesh settings.
+
+## Exported .glb worlds now keep the photo's sharpness (`benchmarks/glb_roundtrip_check.py`)
+
+The check builds a world, exports it as .glb, loads the file back and renders both
+along the same 48-frame exploration path. The score is PSNR of the .glb against the
+in-memory world, so it measures only what export loses.
+
+Two export problems were found:
+
+1. Hidden background faces (`LABEL_LAYER`) were coloured from the photo, so they
+   took the colour of whatever stands in front of them. Now they keep their own colours.
+2. The single xatlas texture atlas gave most of its area to far and estimated
+   surfaces. On the mansion scene the median photo-seen face got 0 texels, so the
+   .glb looked blocky. Now faces seen in a photo use that photo directly as their
+   texture (`orbis/export/view_texture.py`, nodes `world-view{id}`), the estimated
+   margin uses its own canvas (`world-view{id}-estimated`), and only the rest goes
+   through the baked atlas (`world`).
+
+| Scene | Old exporter mean / min dB | New mean / min dB |
+|---|---|---|
+| AI mansion 184cf9e6 | 16.31 / 15.39 | 28.33 / 26.26 |
+| AI interior 7a316425 | 29.06 / 26.39 | 29.17 / 27.02 |
+| Real TUM desk photo | 30.35 / 29.03 | 33.34 / 31.85 |
+
+`export_glb(..., view_textures=False)` gives the old single-atlas output.

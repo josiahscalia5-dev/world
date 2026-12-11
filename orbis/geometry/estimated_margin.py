@@ -104,6 +104,10 @@ def add_estimated_margin(world, image, cam, depth, valid, vid: int, frac: float 
     g = gaussians_from_rgbd(depth_to_points(np.where(ok, d, 1.0), camb), rgb, ok, camb, view_id=vid,
                             stride=max(gauss_stride, stride), sigma_scale=gauss_sigma * stride, label=LABEL_LAYER)
     world.gaussians = GaussianCloud.concat([world.gaussians, g])
+    # kept (not saved with the world) so the .glb export can texture the margin from this image at full resolution
+    if not hasattr(world, "_estimated_canvas"):
+        world._estimated_canvas = {}
+    world._estimated_canvas[vid] = (camb, rgb, (cam.width, cam.height))
     e = world.meta.setdefault("estimated", {"margin_faces": 0, "note": "estimated surroundings outside the photo"})
     e["margin_faces"] += int(len(F))
     return int(len(F))

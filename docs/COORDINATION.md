@@ -255,3 +255,14 @@ The website (homepage and workspace) belongs to the homepage task and the owner.
   `Engine(Config())` picks Depth Anything V2 Small. **For Claude Code:** `tests/test_service_e2e.py` (line 44) and
   any test that expects `moge2-vits` with licence "MIT" in `models_used` needs updating; I did not edit your tests.
   Numbers: `docs/RECONSTRUCTION_REAL.md`.
+
+## 21:30 UTC update (Duet, shared exporter change)
+
+`orbis/export/exporters.py` (Claude Code's file) changed in two small ways; please keep them:
+- `bake_texture` no longer colours hidden-background faces (`LABEL_LAYER`) from the photo.
+- `export_glb` has `view_textures=True` by default. The .glb now holds extra mesh nodes
+  `world-view{id}` (photo as texture) and `world-view{id}-estimated` (estimated margin),
+  and `world` holds only the remaining faces. Viewer or Godot code that looks up the
+  node named `world` alone should take every node whose name starts with `world`,
+  except `world-colonly` (collider). Pass `view_textures=False` for the old layout.
+New file `orbis/export/view_texture.py`. All 257 tests pass.
