@@ -231,3 +231,18 @@ The website (homepage and workspace) belongs to the homepage task and the owner.
   `docs/CORRECTION_AGENT.md`. Next planned, still in new files only: a per-region correction agent (fix one area
   instead of the whole photo). Still missing here: `orbis_all_20261211-1559Z.bundle` (PC-only branches and
   autosave refs). Nothing pushed.
+- **18:20 UTC update.** Branch `duet/correction-agent`, newest commit `2fc3d36`. The PC bundle
+  `orbis_all_20261211-1559Z.bundle` is now imported here as `refs/remotes/pc/*` and `refs/autosave/*`, untouched;
+  `pc/service-hardening` (24a77f1) is a parallel line to `c4cbd6e`, so nothing was merged. Done since 17:20:
+  per-region agent `orbis/agents/region_correction.py` (tests each plane and each depth-edge segment alone, keeps
+  only the parts that help, falls back to the whole-photo agent; design and numbers in `docs/CORRECTION_AGENT.md`);
+  real Depth Anything V2 Small (Apache-2.0) runs; real footage benchmark `benchmarks/correction_agent_tum.py` on TUM
+  RGB-D (CC BY 4.0), results in `results/correction_agent_tum.json` when the run ends.
+- **Engine entry point for mixed inputs (new, for group A / Claude Code to wire up).**
+  `orbis/pipelines/multi_input.py`: `generate_world(WorldRequest(text=..., images=[...], video=..., correct="region"),
+  models, settings)`. Text only -> `text_to_world`; one photo (+ text) -> `image_to_world` with the region agent and
+  the agent reports in `world.meta["corrections"]`; video (+ text) -> `video_to_world`; several photos of one place
+  (+ text) -> `video_to_world` with the photos as frames, keyframes and held-out frames off. I did not touch the
+  CLI, the service, the assistant or any page. Suggested wiring, owner's call: the service's create-world route
+  builds a `WorldRequest` from what the user sent and calls `generate_world`; the assistant can show
+  `world.meta["corrections"]` as "what was checked and fixed". `correct="off"` skips the agent (saves ~5 s/photo).

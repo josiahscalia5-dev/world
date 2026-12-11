@@ -1,0 +1,76 @@
+{
+ "machine": {
+  "cpus": 4,
+  "device": "cpu"
+ },
+ "rows": [
+  {
+   "kind": "photo",
+   "mode": "off",
+   "stages_s": {
+    "load_model": 5.1,
+    "depth": 0.63,
+    "lift_and_correct": 2.13
+   },
+   "wall_s": 8.11,
+   "cpu_s": 11.0,
+   "peak_rss_mb": 1163,
+   "pixels": 172800,
+   "triangles": 397210
+  },
+  {
+   "kind": "photo",
+   "mode": "photo",
+   "stages_s": {
+    "load_model": 4.28,
+    "depth": 0.44,
+    "lift_and_correct": 16.48
+   },
+   "wall_s": 21.48,
+   "cpu_s": 34.4,
+   "peak_rss_mb": 1359,
+   "pixels": 172800,
+   "triangles": 397210
+  },
+  {
+   "kind": "photo",
+   "mode": "region",
+   "stages_s": {
+    "load_model": 5.6,
+    "depth": 0.48,
+    "lift_and_correct": 56.85
+   },
+   "wall_s": 63.23,
+   "cpu_s": 115.9,
+   "peak_rss_mb": 1374,
+   "pixels": 172800,
+   "triangles": 395277
+  },
+  {
+   "kind": "video",
+   "mode": "off",
+   "stages_s": {
+    "load_model": 5.67,
+    "video_to_world": 6.94
+   },
+   "wall_s": 13.1,
+   "cpu_s": 22.2,
+   "peak_rss_mb": 1349,
+   "frames": 11,
+   "views": 5
+  },
+  {
+   "kind": "video",
+   "mode": "off",
+   "stages_s": {
+    "load_model": 4.93,
+    "video_to_world": 17.51
+   },
+   "wall_s": 23.01,
+   "cpu_s": 43.8,
+   "peak_rss_mb": 1452,
+   "frames": 22,
+   "views": 14
+  }
+ ]
+}

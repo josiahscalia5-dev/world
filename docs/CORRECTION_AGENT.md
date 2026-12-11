@@ -77,6 +77,45 @@ agent kept "regions that helped" 13 times, "whole-photo fix minus regions that h
 whole-photo choice or no change in the rest. Cost: about 3-4 times the whole-photo agent (one scratch lift per
 plane and per edge segment).
 
+## Real photos: TUM RGB-D desk and room (`benchmarks/correction_agent_tum.py`)
+
+12 real Kinect colour photos (6 from freiburg1_desk, 6 from freiburg1_room; TUM RGB-D, CC BY 4.0). Depth Anything V2
+Small predicts depth, fitted to the Kinect depth by scale and shift. Each world is rendered from the true cameras of
+real frames that were not used (taken 0.1 to 0.2 s before or after) and scored on pixels the source photo also saw.
+Results: `results/correction_agent_tum.json`; pictures (source | real unused photo | none | agent | region) were
+saved per photo.
+
+| variant | held-out PSNR (dB) | held-out depth AbsRel | seconds per photo |
+|---|---|---|---|
+| none | 16.95 | 0.0366 | 1.7 |
+| whole-photo agent | 16.95 (+0.00; 3 better, 1 worse, 8 same) | 0.0372 | 12.4 |
+| per-region agent | 16.97 (+0.02; 4 better, 2 worse, 6 same; worst -0.16) | 0.0372 | 42.3 |
+
+**Conclusion: on real photos neither agent changes the result measurably.** The differences are far smaller than the
+gap between any render and the real photo (about 17 dB, from real exposure, blur and sensor noise), and depth AbsRel
+got slightly worse (0.0366 to 0.0372). The gains on simulated rooms (+0.4 to +0.7 dB) came from fixing the kinds of
+error the simulator puts in (ragged edges, bumpy planes); fitted DA-V2 depth on these real photos has few of those.
+So the agents are safe here (worst case -0.37 dB whole-photo, -0.16 dB per region) but not yet useful on real
+photos, and the per-region agent costs about 40 s more per photo for nothing. Recommendation until a real-photo
+win is shown: ship with `correct="photo"` or `"off"` for real photos, and look for the real error elsewhere
+(colour and exposure, areas the photo never saw, large-scale warp of floors and walls, which these edits do not fix).
+
+## Time and memory per world (`benchmarks/world_cost.py`, `results/world_cost.json`)
+
+One fresh process per world, this 4-core CPU container, no GPU, real TUM photos 480 x 360.
+
+| world | wall seconds | CPU seconds | peak memory |
+|---|---|---|---|
+| one photo, no correction | 8.1 (5 of it loading the depth model) | 11 | 1.16 GB |
+| one photo, whole-photo agent | 21.5 | 34 | 1.36 GB |
+| one photo, per-region agent | 63.2 | 116 | 1.37 GB |
+| video, 11 frames used | 13.1 | 22 | 1.35 GB |
+| video, 22 frames used | 23.0 | 44 | 1.45 GB |
+
+Not included: filling unseen areas and expanding the world (inpainting and text-to-image models are not installed
+here and would dominate cost), export, and serving. A model kept loaded in a running service saves the ~5 s load per
+world. These are measurements for planning, not prices.
+
 ## Negative results (kept so nobody repeats them)
 
 * **Whole-image warp correction from planarity** (fit a low-order multiplicative depth warp so planes become flat,
