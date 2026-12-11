@@ -1,0 +1,74 @@
+{
+ "clip": "rgbd_dataset_freiburg3_long_office_household",
+ "notes": {
+  "source": "TUM RGB-D, CC BY 4.0",
+  "start_s": 0.0,
+  "seconds": 20.0,
+  "frames": 90,
+  "camera_path_m": 5.915,
+  "valid_depth_share": 0.828
+ },
+ "depth_input": "model",
+ "label": "real footage (TUM RGB-D, CC BY 4.0); real COLMAP tracking shared by all variants",
+ "variants": {
+  "default": {
+   "seconds": 29.1,
+   "splats": 208679,
+   "colour_blend": null,
+   "holdout": {
+    "psnr": 11.299,
+    "ssim": 0.2535,
+    "coverage": 0.8227,
+    "n": 4
+   },
+   "novel_view": {
+    "views": 8,
+    "psnr_db": 11.94,
+    "depth_median_rel_err": 0.114,
+    "depth_within_10pct": 0.4535,
+    "coverage": 0.8762
+   },
+   "registered": 24,
+   "pose_ate_rmse_m": 0.0067,
+   "depth_absrel": 4291.621,
+   "fscore@10cm": 0.2134
+  },
+  "blend": {
+   "seconds": 21.1,
+   "splats": 208679,
+   "colour_blend": {
+    "share_blended": 0.9965,
+    "mean_views": 2.53,
+    "mean_change": 0.0262
+   },
+   "holdout": {
+    "psnr": 11.396,
+    "ssim": 0.2667,
+    "coverage": 0.8227,
+    "n": 4
+   },
+   "novel_view": {
+    "views": 8,
+    "psnr_db": 12.03,
+    "depth_median_rel_err": 0.114,
+    "depth_within_10pct": 0.4535,
+    "coverage": 0.8762
+   },
+   "registered": 24,
+   "pose_ate_rmse_m": 0.0067,
+   "depth_absrel": 4291.621,
+   "fscore@10cm": 0.2134
+  }
+ },
+ "eval_frames": [
+  1,
+  12,
+  23,
+  35,
+  49,
+  61,
+  72,
+  87
+ ],
+ "picture": "/home/user/work/pics_round2/pq_fr3_model.png"
+}

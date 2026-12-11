@@ -60,6 +60,9 @@ class Settings:
     # video frames: give each fused splat a robust, visibility-checked mean of the colours of every captured frame
     # that sees it, instead of its one source frame's colour (orbis/correct/colour_blend.py; Claude Duet round 5)
     video_colour_blend: bool = False
+    # video frames from a relative depth model: fit disparity scale AND shift to the SfM points per frame instead of
+    # one depth scale (orbis/pipelines/video.py; Duet second account)
+    video_relative_affine: bool = True
     extra: dict = field(default_factory=dict)
 
 

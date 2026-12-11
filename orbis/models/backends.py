@@ -37,7 +37,8 @@ class GeometryResult:
 
 
 class MoGeGeometry:
-    """MoGe-2 (MIT): metric point map + intrinsics + normals + validity mask."""
+    """MoGe-2: metric point map + intrinsics + normals + validity mask. Code MIT; weights CC BY-NC-SA 4.0
+    (non-commercial), so the registry marks it commercial="no"."""
 
     def __init__(self, repo: str, device="cpu", dtype="auto"):
         from moge.model.v2 import MoGeModel
@@ -88,11 +89,15 @@ class DepthAnythingV2Small:
 
 
 REGISTRY.register(ModelCard(
-    name="moge2-vits", task="geometry", source="Ruicheng/moge-2-vits-normal", license="MIT", commercial="yes",
+    # Weights: CC BY-NC-SA 4.0 (Hugging Face model card and the MoGe README, checked 2026-12-11; only the code is MIT),
+    # so not cleared for commercial use. Commercial mode falls back to depth-anything-v2-small (Apache-2.0).
+    name="moge2-vits", task="geometry", source="Ruicheng/moge-2-vits-normal", license="CC-BY-NC-SA-4.0",
+    commercial="no",
     params_m=35.1, ram_gb=0.6, priority=10, est_seconds_cpu=5.5, est_seconds_gpu=0.3,
     tags=("metric", "intrinsics", "normals")), lambda device, dtype: MoGeGeometry("Ruicheng/moge-2-vits-normal", device, dtype))
 REGISTRY.register(ModelCard(
-    name="moge2-vitl", task="geometry", source="Ruicheng/moge-2-vitl-normal", license="MIT", commercial="yes",
+    name="moge2-vitl", task="geometry", source="Ruicheng/moge-2-vitl-normal", license="CC-BY-NC-SA-4.0",
+    commercial="no",
     params_m=331, ram_gb=2.5, devices=("cuda",), priority=20, est_seconds_cpu=40, est_seconds_gpu=0.5,
     tags=("metric", "intrinsics", "normals")), lambda device, dtype: MoGeGeometry("Ruicheng/moge-2-vitl-normal", device, dtype))
 REGISTRY.register(ModelCard(

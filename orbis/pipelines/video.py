@@ -384,6 +384,19 @@ def video_to_world(src: str, models, s, max_frames: int = 24, holdout_every: int
             sp[v, u] = z
         fit = fit_scale_shift(r.depth, sp, np.isfinite(sp) & r.valid, mode="scale")
         d = np.where(r.valid, r.depth * (fit["scale"] if fit["ok"] else 1.0), np.inf).astype(np.float32)
+        if not getattr(r, "metric", True) and getattr(s, "video_relative_affine", True):
+            # relative models (Depth Anything) are defined only up to scale AND shift of disparity, so one depth
+            # scale per frame leaves a different warp in every frame and the fused world smears. Fit both to the
+            # SfM points in disparity (Duet second account; measured in docs/RECONSTRUCTION_REAL.md).
+            fa = fit_scale_shift(r.depth, sp, np.isfinite(sp) & r.valid, mode="affine", space="disparity")
+            if fa["ok"] and fa["n"] >= 30 and fa["scale"] > 0:
+                from ..geometry.align import apply_scale_shift
+                da = apply_scale_shift(r.depth, fa).astype(np.float32)
+                near = float(np.nanpercentile(sp[np.isfinite(sp)], 2)) if np.isfinite(sp).any() else 0.0
+                # keep the fit only where it stays sane (positive, not past 20x the SfM range)
+                ok_px = np.isfinite(da) & (da > 0.3 * near) & (da < 20 * float(np.nanmax(sp)))
+                d = np.where(r.valid & ok_px, da, np.inf).astype(np.float32)
+                fit = fa
         edge_mode = getattr(s, "video_depth_edges", "off")
         if edge_mode == "snap":
             from ..correct.depth_edges import snap_depth_edges
