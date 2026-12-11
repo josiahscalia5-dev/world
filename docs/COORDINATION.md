@@ -16,17 +16,21 @@ On 2026-12-10 both agents built an `orbis/service/` package on the same afternoo
 Duet could not see the PC's work: the GitHub repo is public, so the PC pushes nothing, and Duet's checkpoint log
 saw no `sync/pc-latest` branch. The claims table below and the exchange rule fix that.
 
-## Branches (2026-12-10, evening)
+## Branches (2026-12-11, 15:25 UTC, checked with `git ls-remote`)
 
 | Branch | Where | What | State |
 |---|---|---|---|
 | `claude/practical-tesla-d2761u` | GitHub | main: last engine commit `9f23f2f` (session 3) | unchanged |
-| `design/homepage-r3` | GitHub | homepage round 3 setup `838f763` | paused: the owner designs in Emergent.sh |
-| `duet/job-service-lighting` | GitHub | Duet: job service, lighting, navigation, bundles, `ef22c63` | reviewed and tested on Windows |
-| `sync/pc-latest` | this PC only | Claude Code: design-branch work plus the engine service, assistant and splat-viewer export, `c153656` | not pushed: the repo is public |
-| `integration/duet-ef22c63` | this PC only | `sync/pc-latest` with Duet's branch merged, for compatibility testing | **waiting for the owner's approval** |
+| `design/homepage-r3` | GitHub | homepage round 3 setup `838f763` | paused |
+| `duet/job-service-lighting` | GitHub | Duet: job service, lighting, navigation, bundles, `ef22c63` | merged into `integration/duet-ef22c63` |
+| `duet/precision-inspect` | GitHub | Duet rounds 2–4, `444fe52` (from `e8d3ffe`) | Duet |
+| `duet/picture-quality` | GitHub | Duet round 5, `c4cbd6e` (from `444fe52`) | Duet, active |
+| `sync/pc-latest` | GitHub (pushed 2026-12-10 18:42 local) | Claude Code: design-branch work plus the engine service, assistant and splat-viewer export, `995a362` | superseded by the branches below |
+| `integration/duet-ef22c63` | GitHub (pushed 2026-12-10 18:42 local) | `sync/pc-latest` with Duet's `ef22c63` merged, `e8d3ffe` | base of `pc/service-hardening` and of Duet's rounds 2–5 |
+| `pc/service-hardening` | **this PC only** (git bundle in the owner's handoff) | Claude Code: the FIX FIRST list for the engine service (from `e8d3ffe`) | in progress, see "Claude Code on the PC" |
+| `pc/hardening-b`, `pc/hardening-c` | this PC only | work branches of `pc/service-hardening` (job queue / Windows workers; assistant routing) | merged back when done |
 
-Duet's branch is on the public GitHub repo, so anyone can read that code today. Making the repo private stops that.
+All GitHub branches are public while the repository is public. Making it private stops that.
 
 ## The integration of `ef22c63`
 
@@ -72,6 +76,21 @@ Duet's branch is on the public GitHub repo, so anyone can read that code today. 
 5. **Navigation and bundles held up on the real bakery world:**
    - navigation: 3 s on a 549k-face mesh, up vector correct, 8.4 m² walkable;
    - bundle: pack in 3 s, unpack in 1 s, reload byte-identical.
+6. **Bundles store the GLB twice** (found 2026-12-11 on `pc/service-hardening`). The exporter now makes
+   `export/web/world.glb` a hard link to `export/world.glb`, so the WebGL viewer's Mesh button finds its model
+   (`orbis/export/exporters.py::_link_web_mesh`, a "shared:" commit). A zip cannot hold hard links, so `pack_world`
+   stores the GLB twice and unpacking writes two physical copies. Suggested fix in `orbis/bundle/`: skip duplicates
+   by `(st_dev, st_ino)`, or skip `export/web/world.glb` and re-create the link after unpacking (call
+   `_link_web_mesh(export_dir)`; it could become public).
+7. **The post-processing disk guard needs 1 GB plus twice the world.** `orbis/postprocess.py` skips the bundle when
+   free space is under `2 × world size + 1 GB`. On the owner's laptop (0.9 GB free on 2026-12-11) that skips every
+   bundle, even for a 30 kB test world, and `test_postprocess_outputs_and_bundle_save_and_restore` failed with
+   `KeyError: 'file'`. Claude Code made that test skip with the reason (commit `3c06556`); the round trip passes with
+   the margin lowered. Suggestion: a margin proportional to the world (for example `2 × size + 100 MB`), a setting
+   for it, and the skip reason shown in the world record.
+8. **The WebGL viewer's model path is now tested.** `tests/test_export_viewers.py` asserts that
+   `orbis/export/viewer/index.html` fetches `world.glb` relative to its own folder. If the viewer walk mode changes
+   that path, change the exporter's link in the same "shared:" commit and tell Claude Code.
 
 ## Who owns what (proposal; the owner decides)
 
@@ -115,6 +134,10 @@ Duet's branch is on the public GitHub repo, so anyone can read that code today. 
 | Claude Duet (proposed) | lighting findings 1 and 2 above; viewer walk mode | not started |
 | Claude Duet (proposed) | text-to-world run D, picture-frame gate, video V3 | not started |
 | Claude Duet (round 5, `duet/picture-quality`) | picture quality of reconstructed worlds: `orbis/pipelines/video.py` colour fusion (behind a setting, default off), new `orbis/render/` CPU splat optimiser, `orbis/correct/` hole fill for the depth-edge band, `benchmarks/tum_rgbd.py` held-out scoring | 2026-12-11 13:05 UTC |
+| Claude Code (`pc/service-hardening`) | the FIX FIRST list: `orbis/service/` (all files, including the new `singleton.py` and `winjob.py`), `tests/test_service*.py`, `tests/test_assistant.py`, `tests/test_export_viewers.py`, `docs/API.md`, `docs/CHECKPOINT.md` | 2026-12-11 11:20 UTC |
+| Claude Code | backups on the owner's PC: `tools/autosave/`, `docs/BACKUPS.md`, the Windows scheduled task "Orbis autosave" | 2026-12-11 12:25 UTC |
+| Claude Duet, second account (`duet/correction-agent`, from `c4cbd6e`) | checkpoint candidate (a): the inspection-and-correction agent for image worlds. New files only: `orbis/agents/` (new package), `benchmarks/correction_agent_ab.py`, `tests/test_correction_agent.py`, `docs/CORRECTION_AGENT.md`. Calls `orbis.inspect` and `orbis.correct` without editing them. Also a written review (no code changes) of group C and the website bridge plan for Claude Code: `docs/REVIEW_GROUP_C.md` | 2026-12-11 16:55 UTC |
+| Claude Code (done, released) | shared commits `ecf3984` (`orbis/cli.py`: `serve --allow-host`) and `755f91b` (`orbis/export/exporters.py`: `export/web/world.glb` link, viewer-only exports also write `world.ply`) | released 2026-12-11 |
 
 ## Round 5 (Claude Duet, 2026-12-11 from 13:00 UTC, while Claude Code is paused until 11:10 ET)
 
@@ -133,3 +156,70 @@ financial safeguards, `orbis/jobservice/`, and the website (homepage and workspa
 
 When Claude Code resumes: keep working on `pc/<topic>`; read `ORBIS_HANDOFF.md` §Round 5 for what Duet changed.
 
+
+## Claude Code on the PC (2026-12-11, from 15:00 UTC; the owner's Pro account)
+
+Branch `pc/service-hardening`, made from `e8d3ffe`, on this PC only (the repository is public, so nothing is
+pushed). The owner carries it to Duet as a git bundle. Commits:
+
+| Commit | What |
+|---|---|
+| `ecf3984` | shared: `orbis/cli.py`, `serve --allow-host NAME` (repeatable) |
+| `755f91b` | shared: `orbis/export/exporters.py`, `export/web/world.glb` hard link so the WebGL viewer's Mesh button works; a viewer-only export also writes `world.ply` (9 tests in `tests/test_export_viewers.py`) |
+| `a17e563` | engine service: Host check against DNS rebinding, Origin check for writes against CSRF, content types (415), request bodies drained before early replies, `DELETE /worlds/{id}` answers 409 while a job or download uses the world and deletes with one rename, one service per home folder (`orbis/service/singleton.py`, `<home>/service.lock`), exclusive port on Windows, viewer key `mesh` renamed `spark` (28 tests in `tests/test_service_security.py`) |
+| `cc3331f` | backups: the 5-minute scheduled autosave of every worktree, off-repo bundles, `docs/BACKUPS.md` |
+| `3c06556` | tests: the bundle round trip skips with the reason when post-processing skipped it for low disk (finding 7) |
+
+- **Tests on Windows** (full suite, `cc3331f`): 217 passed, 1 skipped, 1 failed in 4 min 44 s. The failure is
+  finding 7 (low disk), fixed in `3c06556` (checked alone: it skips here; it passes with more free disk).
+- **In progress:** the rest of the FIX FIRST list, in two work branches merged back when done:
+  - `pc/hardening-b`: `orbis/service/jobs.py`, `worker.py`, new `winjob.py`. Workers go into a Windows Job Object,
+    so they die with the service; the supervisor loop survives errors; worlds left "pending" are settled at
+    startup; a regenerate that resolves nothing fails; expand refuses worlds without a scene plan.
+  - `pc/hardening-c`: `orbis/service/assistant.py`. World resolution prefers the session's world over title
+    look-alikes, creation phrasing is checked before the tool rules, video uploads drop the prompt, and move
+    amounts accept units and numbers before the direction.
+  - After that: an independent review, the full suite, the real-model test (`ORBIS_E2E=1`), `docs/API.md`, and a
+    compatibility merge with `duet/picture-quality`.
+- **Until `pc/service-hardening` is merged, run `python -m orbis serve` only with `--token`.**
+- Behaviour a client will notice:
+  - new answers: 403 `forbidden_host` and `forbidden_origin`, 415 `unsupported_media_type`, 411 for any
+    Transfer-Encoding, 409 on DELETE while a world is in use;
+  - the viewer key `spark` replaces `mesh`;
+  - `serve` exits with code 2 for a busy home folder or port.
+
+## A second Claude Duet account: work it can take without colliding
+
+The owner runs a second Duet account in parallel. Rules for it:
+- it works on its own `duet/<topic>` branches;
+- it claims a row in the table above before starting;
+- it never edits Claude Code's claims or Duet round 5's claim;
+- shared files only in small "shared: ..." commits, with a claim.
+
+The packages below touch neither Claude Code's files nor round 5's (`orbis/pipelines/video.py`, `orbis/render/`,
+`orbis/correct/`, `benchmarks/tum_rgbd.py`):
+
+| # | Package | Files | Notes |
+|---|---|---|---|
+| 1 | Bundles store the GLB once; `verify_bundle` raises `BundleError` for truncated or non-zip files (findings 4 and 6) | `orbis/bundle/`, `tests/test_bundle.py` | small; Duet's own package |
+| 2 | Post-processing disk margin proportional to the world, as a setting, with the skip reason in the world record (finding 7) | `orbis/postprocess.py` | small; agree the field name with Claude Code (the API shows it) |
+| 3 | Lighting on single-view worlds: confidence, coverage threshold, `key_to_ambient` floor (finding 1) | `orbis/lighting/`, its tests | Duet "proposed, not started" |
+| 4 | Viewer walk mode with collision from `navgrid.json` | `orbis/export/viewer/`, `orbis/export/web.py` | keep `world.glb` relative (finding 8); no CDN in this viewer |
+| 5 | Depth model licence: Depth Anything V2 Small (Apache-2.0) as a complete alternative to MoGe-2 (weights now CC BY-NC-SA 4.0), with measured A/B on the synthetic suite | `orbis/models/backends.py` plus a new benchmark file | the default stays until the owner decides; check each checkpoint's licence |
+| 6 | Text-to-world run D on a 15 GB cloud machine (about 6 GB of weights, about 10 GB RAM) and an honest report | `results/`, `docs/` notes | Duet "proposed, not started"; too heavy for the laptop |
+
+Ask Duet round 5 before taking anything on its own list (COLMAP determinism, the edge-band hole fill, the lens
+check). Membership infrastructure and financial safeguards stay with Claude Code, waiting for the owner's spec.
+The website (homepage and workspace) belongs to the homepage task and the owner.
+
+## Claude Duet, second account (2026-12-11 from 16:45 UTC): `duet/correction-agent`
+
+- **State found:** GitHub at 16:45 UTC holds the same 7 branches as at 15:25 UTC (newest `duet/picture-quality`
+  `c4cbd6e`); nothing newer was pushed. The PC-only branches (`pc/service-hardening` `24a77f1`, `pc/hardening-b`
+  `312b66a`, `pc/hardening-c` `cc3331f`) were **not** in this session: the upload had the handoff notes and
+  patches but no `.bundle` file. They are not redone or recreated here.
+- **Claim:** candidate (a) from the checkpoint, listed above. Claude Code: please do not start (a); take (b) or (c).
+- **Stays out of:** `orbis/service/` (assistant included), `docs/API.md`, `docs/CHECKPOINT.md`, `tools/autosave/`,
+  the website bridge, round 5's files (`orbis/pipelines/video.py`, `orbis/render/`, `orbis/correct/`,
+  `benchmarks/tum_rgbd.py`), and the website. Shared files: none planned.
+- Nothing is pushed while the repository is public; backups are git bundles in the owner's project files.
